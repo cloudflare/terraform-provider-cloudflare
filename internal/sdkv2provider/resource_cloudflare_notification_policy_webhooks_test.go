@@ -18,7 +18,9 @@ func TestAccCloudflareNotificationPolicyWebhooks(t *testing.T) {
 
 	rnd := generateRandomResourceName()
 	resourceName := "cloudflare_notification_policy_webhooks." + rnd
-	webhooksDestination := "https://example.com"
+	// The API sends a test request to the configured URL on create, so it must
+	// accept POSTs, and it only returns the scheme and host of the stored URL.
+	webhooksDestination := "https://postman-echo.com/..."
 	updatedWebhooksName := "my updated webhooks destination for notifications"
 	accountID := os.Getenv("CLOUDFLARE_ACCOUNT_ID")
 
@@ -52,7 +54,7 @@ func testCheckCloudflareNotificationPolicyWebhooks(name, accountID string) strin
   resource "cloudflare_notification_policy_webhooks" "%[1]s" {
 	account_id  = "%[2]s"
     name        = "my webhooks destination for receiving Cloudflare notifications"
-    url         = "https://example.com"
+    url         = "https://postman-echo.com/post"
     secret      =  "my-secret-key"
   }`, name, accountID)
 }
@@ -62,6 +64,6 @@ func testCheckCloudflareNotificationPolicyWebhooksUpdated(resName, webhooksName,
   resource "cloudflare_notification_policy_webhooks" "%[1]s" {
 	account_id  = "%[3]s"
     name        = "%[2]s"
-	url         = "https://example.com"
+	url         = "https://postman-echo.com/post"
   }`, resName, webhooksName, accountID)
 }
