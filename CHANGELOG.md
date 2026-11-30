@@ -1,3 +1,9 @@
+## 4.52.11 (November 30th, 2026)
+
+BUG FIXES:
+
+* resource/cloudflare_notification_policy_webhooks: stop planning a replacement on every run now that the API returns only the scheme and host of a webhook `url` ([#7482](https://github.com/cloudflare/terraform-provider-cloudflare/pull/7482))
+
 ## 4.52.10 (October 21st, 2026)
 
 BUG FIXES:
