@@ -277,6 +277,9 @@ func (r *ZeroTrustAccessServiceTokenResource) ImportState(ctx context.Context, r
 	}
 
 	data.ID = types.StringValue(path_service_token_id)
+	// The API does not expose a secret version. Start the local rotation
+	// counter at the schema default so import does not schedule an update.
+	data.ClientSecretVersion = types.Float64Value(defaultClientSecretVersion)
 
 	res := new(http.Response)
 	env := ZeroTrustAccessServiceTokenResultEnvelope{*data}
