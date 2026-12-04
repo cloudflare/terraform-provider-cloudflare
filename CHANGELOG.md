@@ -25,6 +25,8 @@ Full Changelog: [v5.29.0...v5.30.0](https://github.com/cloudflare/terraform-prov
 - **ai_search_instance:** `summarization`, `summarization_model` and `system_prompt_index_summarization` are deprecated and ignored during indexing and search. Use `indexing_options.file_summary` instead. Changing `summarization` or `summarization_model` still re-indexes existing files on the next sync.
 - **zero_trust_device_custom_profile, zero_trust_device_default_profile:** the new `always_exclude`, `always_include` and `speed_test_settings` attributes are deprecated and ignored by the API; do not set them.
 - **secrets_store_secret:** `scopes` values are now validated at plan time against the accepted services (`access`, `agents`, `ai_gateway`, `containers`, `dex`, `websearch`, `workers`).
+- **notification_policy_webhooks:** changing `url` or `secret` now replaces the webhook, which gets a new ID. The API's update endpoint applies only `name`, so in v5.29.0 such a change was silently not applied. Notification policies that reference the webhook update in place. After an import, or an upgrade from state that holds the redacted URL, expect one in-place update that stores the configured `url`.
+- **zero_trust_access_application:** import now stores `auto_redirect_to_identity`, `enable_binding_cookie` and `options_preflight_bypass` as null when the API returns `false`, so configurations that omit them import without a diff. A configuration that sets one of them to `false` explicitly sees one in-place update after import.
 
 ### Features
 
@@ -98,6 +100,7 @@ Full Changelog: [v5.29.0...v5.30.0](https://github.com/cloudflare/terraform-prov
 - **email_routing_catch_all, email_routing_rule:** stop rules without a `name` planning an update on every run; keep `tag` known across updates.
 - **hyperdrive_config:** leave `modified_on` unknown when an update is planned.
 - **list, notification_policy:** keep an empty `description` on refresh.
+- **load_balancer_monitor_group:** fix "Provider produced inconsistent result after apply" on every in-place update of `description` or `members`.
 - **load_balancer_pool:** restore an omitted zero `port` and load-shedding percentages.
 - **moq_relay, stream, workers_deployment, zero_trust_access_infrastructure_target, zero_trust_casb_finding_type, zero_trust_tunnel_warp_connector, zone_lockdown:** data sources no longer fail with "RFC3339 string value is null" when an optional time filter is unset.
 - **notification_policy:** keep empty `mechanisms`.
