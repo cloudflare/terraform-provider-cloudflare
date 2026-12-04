@@ -6,6 +6,8 @@ import (
 	"reflect"
 
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/apijson"
+	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/tidwall/gjson"
 )
 
 // sslChanged reports whether the planned ssl object differs from state.
@@ -35,4 +37,16 @@ func sslChanged(plan, state *CustomHostnameSSLModel) bool {
 func marshalWithoutSSLChange(plan, state CustomHostnameModel) ([]byte, error) {
 	plan.SSL = state.SSL
 	return apijson.MarshalForPatch(plan, state)
+}
+
+// importSSLType sets ssl.type from a GET response on import. ssl.type is
+// no_refresh so refresh keeps the configured value when MHS omits it for an
+// uploaded certificate, but import has no configured value to keep.
+func importSSLType(body []byte, data *CustomHostnameModel) {
+	if data.SSL == nil {
+		return
+	}
+	if t := gjson.GetBytes(body, "result.ssl.type"); t.Type == gjson.String {
+		data.SSL.Type = types.StringValue(t.String())
+	}
 }
