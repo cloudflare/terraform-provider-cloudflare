@@ -1474,8 +1474,9 @@ func TestAccCloudflareWorkerScript_ObservabilityTraces(t *testing.T) {
 		ProtoV6ProviderFactories: acctest.TestAccProtoV6ProviderFactories,
 		Steps: []resource.TestStep{
 			{
-				Config:             testAccCloudflareWorkerScriptWithObservabilityTraces(resourceName, accountID),
-				ExpectNonEmptyPlan: true,
+				// Read keeps the API's defaults for unset observability fields out of
+				// state (observability.go), so the plan after apply is empty.
+				Config: testAccCloudflareWorkerScriptWithObservabilityTraces(resourceName, accountID),
 				ConfigStateChecks: []statecheck.StateCheck{
 					statecheck.ExpectKnownValue(name, tfjsonpath.New("script_name"), knownvalue.StringExact(resourceName)),
 					statecheck.ExpectKnownValue(name, tfjsonpath.New("observability").AtMapKey("enabled"), knownvalue.Bool(true)),
