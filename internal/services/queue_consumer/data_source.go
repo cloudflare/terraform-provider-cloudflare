@@ -85,6 +85,7 @@ func (d *QueueConsumerDataSource) Read(ctx context.Context, req datasource.ReadR
 	}
 	data = &env.Result
 	data.ID = data.ConsumerID
+	fillDataSourceScriptName(bytes, data)
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }
