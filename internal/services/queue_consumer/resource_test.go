@@ -311,7 +311,13 @@ func TestAccCloudflareQueueConsumer_HttpPull(t *testing.T) {
 					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("created_on"), knownvalue.NotNull()),
 				},
 			},
-			testAccQueueConsumerImportStep(resourceName),
+			testAccQueueConsumerImportStepIgnore(resourceName,
+				// The create response for an http_pull consumer omits
+				// max_wait_time_ms, so state has null until the next refresh,
+				// while GET (used by import) returns the API default of 5000.
+				// It is computed, so this is not a plan diff.
+				"settings.max_wait_time_ms",
+			),
 			testAccQueueConsumerImportBlockStep(resourceName),
 		},
 	})
@@ -503,6 +509,14 @@ func testAccQueueConsumerImportStep(resourceName string) resource.TestStep {
 		ImportStateVerify:                    true,
 		ImportStateVerifyIdentifierAttribute: "consumer_id",
 	}
+}
+
+// testAccQueueConsumerImportStepIgnore is testAccQueueConsumerImportStep with
+// attributes that may differ between the created state and the imported one.
+func testAccQueueConsumerImportStepIgnore(resourceName string, ignore ...string) resource.TestStep {
+	step := testAccQueueConsumerImportStep(resourceName)
+	step.ImportStateVerifyIgnore = ignore
+	return step
 }
 
 // testAccQueueConsumerImportBlockStep imports with an import block, which
