@@ -64,6 +64,9 @@ func TestAccCloudflareWorkerDataSource_Basic(t *testing.T) {
 					statecheck.ExpectKnownValue(dataSourceName, tfjsonpath.New("logpush"), knownvalue.Bool(false)),
 					statecheck.ExpectKnownValue(dataSourceName, tfjsonpath.New("tags"), knownvalue.SetExact([]knownvalue.Check{})),
 					statecheck.ExpectKnownValue(dataSourceName, tfjsonpath.New("observability"), knownvalue.ObjectExact(map[string]knownvalue.Check{
+						// agents is a nullable object, like issues; the Worker
+						// is created without it, so the API returns null.
+						"agents":             knownvalue.Null(),
 						"enabled":            knownvalue.Bool(false),
 						"head_sampling_rate": knownvalue.Float64Exact(1),
 						"issues":             knownvalue.Null(),
