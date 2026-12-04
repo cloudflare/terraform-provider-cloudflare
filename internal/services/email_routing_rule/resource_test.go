@@ -95,7 +95,7 @@ func TestAccCloudflareEmailRoutingRule_Basic(t *testing.T) {
 	zoneID := os.Getenv("CLOUDFLARE_ZONE_ID")
 
 	resource.Test(t, resource.TestCase{
-		PreCheck:                 func() { acctest.TestAccPreCheck(t) },
+		PreCheck:                 func() { acctest.TestAccPreCheck(t); acctest.TestAccPreCheck_EmailRoutingDestinationAddress(t) },
 		ProtoV6ProviderFactories: acctest.TestAccProtoV6ProviderFactories,
 		Steps: []resource.TestStep{
 			{
@@ -112,7 +112,7 @@ func TestAccCloudflareEmailRoutingRule_Basic(t *testing.T) {
 
 					resource.TestCheckResourceAttr(name, "actions.0.type", "forward"),
 					resource.TestCheckResourceAttr(name, "actions.0.value.#", "1"),
-					resource.TestCheckResourceAttr(name, "actions.0.value.0", "terraform-provider-acct@cloudflare.com"),
+					resource.TestCheckResourceAttr(name, "actions.0.value.0", os.Getenv(consts.EmailRoutingDestinationAddressEnvVarKey)),
 				),
 			},
 		},
@@ -147,8 +147,10 @@ func TestAccCloudflareEmailRoutingRule_Drop(t *testing.T) {
 	})
 }
 
+// The forward destination must be verified in the test account; it comes from
+// CLOUDFLARE_EMAIL_ROUTING_DESTINATION_ADDRESS (see acctest.TestAccPreCheck_EmailRoutingDestinationAddress).
 func testEmailRoutingRuleConfig(resourceID, zoneID string, enabled bool, priority int) string {
-	return acctest.LoadTestCase("emailroutingruleconfig.tf", resourceID, zoneID, enabled, priority)
+	return acctest.LoadTestCase("emailroutingruleconfig.tf", resourceID, zoneID, enabled, priority, os.Getenv(consts.EmailRoutingDestinationAddressEnvVarKey))
 }
 
 func testEmailRoutingRuleConfigDrop(resourceID, zoneID string, enabled bool, priority int) string {
@@ -162,7 +164,7 @@ func TestAccUpgradeEmailRoutingRule_FromPublishedV5(t *testing.T) {
 	config := testEmailRoutingRuleConfig(rnd, zoneID, true, 10)
 
 	resource.Test(t, resource.TestCase{
-		PreCheck: func() { acctest.TestAccPreCheck(t) },
+		PreCheck: func() { acctest.TestAccPreCheck(t); acctest.TestAccPreCheck_EmailRoutingDestinationAddress(t) },
 		Steps: []resource.TestStep{
 			{
 				ExternalProviders: map[string]resource.ExternalProvider{
