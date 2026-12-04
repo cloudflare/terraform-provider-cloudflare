@@ -187,7 +187,11 @@ func TestAccUpgradeAddressMap_FromPublishedV5(t *testing.T) {
 			{
 				ProtoV6ProviderFactories: acctest.TestAccProtoV6ProviderFactories,
 				Config:                   config,
-				ExpectNonEmptyPlan:       true,
+				// Unset ips and memberships now stay null when the API returns
+				// empty lists, so the upgraded state has no drift.
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
 			},
 		},
 	})
