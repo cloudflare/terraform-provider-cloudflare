@@ -80,7 +80,16 @@ func keepEdgeIPsOrder(prior, refreshed customfield.NestedObject[SpectrumApplicat
 		return refreshed
 	}
 	r, d := refreshed.Value(ctx)
-	if d.HasError() || r == nil || r.IPs.IsNullOrUnknown() {
+	if d.HasError() || r == nil || r.IPs.IsUnknown() {
+		return refreshed
+	}
+	// The API omits ips for dynamic edge IPs, so a configured ips = [] would
+	// refresh to null and plan an update on every run.
+	if r.IPs.IsNull() {
+		if len(p.IPs.Elements()) == 0 {
+			r.IPs = p.IPs
+			return customfield.NewObjectMust(ctx, r)
+		}
 		return refreshed
 	}
 	pIPs, rIPs := p.IPs.Elements(), r.IPs.Elements()

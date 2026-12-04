@@ -128,3 +128,31 @@ func TestNullConnectivityForStatic(t *testing.T) {
 		t.Fatalf("static, configured: want plan untouched, got %v", got)
 	}
 }
+
+func TestKeepEdgeIPsOrderEmptyIPsOmittedByAPI(t *testing.T) {
+	ctx := context.Background()
+	// The API omits ips for dynamic edge IPs.
+	refreshed := customfield.NewObjectMust(ctx, &SpectrumApplicationEdgeIPsModel{
+		Connectivity: types.StringValue("all"),
+		Type:         types.StringValue("dynamic"),
+		IPs:          customfield.NullList[types.String](ctx),
+	})
+
+	// Configured ips = []: keep the empty list, not null.
+	got, d := keepEdgeIPsOrder(edgeIPs(ctx, "dynamic"), refreshed).Value(ctx)
+	if d.HasError() {
+		t.Fatal(d)
+	}
+	if got.IPs.IsNull() || len(got.IPs.Elements()) != 0 {
+		t.Fatalf("empty prior ips: want [], got %v", got.IPs)
+	}
+
+	// Prior IPs that the API no longer returns are a real change.
+	got, d = keepEdgeIPsOrder(edgeIPs(ctx, "static", "192.0.2.1"), refreshed).Value(ctx)
+	if d.HasError() {
+		t.Fatal(d)
+	}
+	if !got.IPs.IsNull() {
+		t.Fatalf("non-empty prior ips: want refreshed null, got %v", got.IPs)
+	}
+}
