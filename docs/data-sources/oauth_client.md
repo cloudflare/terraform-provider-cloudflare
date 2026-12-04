@@ -62,3 +62,5 @@ Read-Only:
 - `status` (String) Current verification status for the client URI host.
 Available values: "pending", "in_progress", "verified", "failed".
 - `text` (String) Exact TXT record value that must be added to DNS to prove ownership of the client URI host.
+
+

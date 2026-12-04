@@ -53,3 +53,5 @@ data "cloudflare_page_shield_cookies" "example_page_shield_cookies" {
 - `same_site_attribute` (String) Available values: "lax", "strict", "none".
 - `secure_attribute` (Boolean)
 - `type` (String) Available values: "first_party", "unknown".
+
+

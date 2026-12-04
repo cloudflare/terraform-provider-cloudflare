@@ -3,13 +3,15 @@ page_title: "cloudflare_regional_hostnames Data Source - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  DNS ReadDNS Write
+  DLS: ReadDLS: WriteDNS ReadDNS Write
 ---
 
 # cloudflare_regional_hostnames (Data Source)
 
 Accepted Permissions
 
+- `DLS: Read`
+- `DLS: Write`
 - `DNS Read`
 - `DNS Write`
 
@@ -43,3 +45,5 @@ Read-Only:
 - `id` (String) DNS hostname to be regionalized, must be a subdomain of the zone. Wildcards are supported for one level, e.g `*.example.com`
 - `region_key` (String) Identifying key for the region
 - `routing` (String) Configure which routing method to use for the regional hostname
+
+

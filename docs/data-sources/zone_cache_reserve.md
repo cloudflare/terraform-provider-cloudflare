@@ -37,3 +37,5 @@ data "cloudflare_zone_cache_reserve" "example_zone_cache_reserve" {
 - `modified_on` (String) Last time this setting was modified.
 - `value` (String) Value of the Cache Reserve zone setting.
 Available values: "on", "off".
+
+

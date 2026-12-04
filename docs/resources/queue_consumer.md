@@ -3,15 +3,20 @@ page_title: "cloudflare_queue_consumer Resource - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Queues ReadQueues WriteWorkers Scripts ReadWorkers Scripts Write
+  Queues Metadata ReadQueues ReadQueues WriteWorkers AdminWorkers Content Read-OnlyWorkers EditorWorkers Metadata Read-OnlyWorkers Scripts ReadWorkers Scripts Write
 ---
 
 # cloudflare_queue_consumer (Resource)
 
 Accepted Permissions
 
+- `Queues Metadata Read`
 - `Queues Read`
 - `Queues Write`
+- `Workers Admin`
+- `Workers Content Read-Only`
+- `Workers Editor`
+- `Workers Metadata Read-Only`
 - `Workers Scripts Read`
 - `Workers Scripts Write`
 
@@ -46,13 +51,14 @@ resource "cloudflare_queue_consumer" "example_queue_consumer" {
 ### Optional
 
 - `dead_letter_queue` (String)
-- `script_name` (String) Name of a Worker
+- `script_name` (String) For `type: worker`: Name of a Worker
 - `settings` (Attributes) (see [below for nested schema](#nestedatt--settings))
 
 ### Read-Only
 
 - `consumer_id` (String) A Resource identifier.
 - `created_on` (String)
+- `id` (String) A Resource identifier.
 - `queue_name` (String)
 
 <a id="nestedatt--settings"></a>
@@ -100,3 +106,5 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_queue_consumer.example '<account_id>/<queue_id>/<consumer_id>'
 ```
+
+

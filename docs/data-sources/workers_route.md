@@ -3,13 +3,14 @@ page_title: "cloudflare_workers_route Data Source - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Workers Routes ReadWorkers Routes Write
+  Workers Metadata Read-OnlyWorkers Routes ReadWorkers Routes Write
 ---
 
 # cloudflare_workers_route (Data Source)
 
 Accepted Permissions
 
+- `Workers Metadata Read-Only`
 - `Workers Routes Read`
 - `Workers Routes Write`
 
@@ -38,3 +39,5 @@ data "cloudflare_workers_route" "example_workers_route" {
 - `id` (String) Identifier.
 - `pattern` (String) Pattern to match incoming requests against. [Learn more](https://developers.cloudflare.com/workers/configuration/routing/routes/#matching-behavior).
 - `script` (String) Name of the script to run if the route matches.
+
+

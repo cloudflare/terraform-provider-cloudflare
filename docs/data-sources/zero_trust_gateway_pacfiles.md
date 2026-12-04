@@ -45,3 +45,5 @@ Read-Only:
 - `slug` (String) URL-friendly version of the PAC file name.
 - `updated_at` (String)
 - `url` (String) Unique URL to download the PAC file.
+
+

@@ -49,3 +49,5 @@ Read-Only:
 Available values: "full", "partial", "clear", "default".
 - `public_key` (String) Base64-encoded public key for encrypting payload logs. Null when payload logging is disabled.
 - `updated_at` (String)
+
+

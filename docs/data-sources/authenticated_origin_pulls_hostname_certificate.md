@@ -2,7 +2,7 @@
 page_title: "cloudflare_authenticated_origin_pulls_hostname_certificate Data Source - Cloudflare"
 subcategory: ""
 description: |-
-
+  
 ---
 
 # cloudflare_authenticated_origin_pulls_hostname_certificate (Data Source)
@@ -37,3 +37,5 @@ data "cloudflare_authenticated_origin_pulls_hostname_certificate" "example_authe
 - `status` (String) Status of the certificate or the association.
 Available values: "initializing", "pending_deployment", "pending_deletion", "active", "deleted", "deployment_timed_out", "deletion_timed_out".
 - `uploaded_on` (String) The time when the certificate was uploaded.
+
+

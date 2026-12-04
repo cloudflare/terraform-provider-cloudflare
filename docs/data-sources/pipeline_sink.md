@@ -37,18 +37,25 @@ data "cloudflare_pipeline_sink" "example_pipeline_sink" {
 - `created_at` (String)
 - `format` (Attributes) Defines the output data format of a sink. (see [below for nested schema](#nestedatt--format))
 - `id` (String) Specifies the publid ID of the sink.
+- `latest` (Number) Indicates the latest version of this sink.
 - `modified_at` (String)
 - `name` (String) Defines the name of the Sink.
 - `schema` (Attributes) Defines the schema of the events in the data stream. (see [below for nested schema](#nestedatt--schema))
 - `type` (String) Specifies the type of sink.
 Available values: "r2", "r2_data_catalog", "basin_catalog".
+- `used_by` (Attributes List) Lists the pipelines that use this sink. Omitted when no pipeline uses it. (see [below for nested schema](#nestedatt--used_by))
+- `version` (Number) Indicates the version of this sink.
 
 <a id="nestedatt--filter"></a>
 ### Nested Schema for `filter`
 
 Optional:
 
+- `direction` (String) Sort direction.
+Available values: "asc", "desc".
 - `name` (String) Filters sinks by name (case-insensitive substring).
+- `order_by` (String) Sorts sinks by this field. Defaults to `created_at`.
+Available values: "name", "created_at".
 - `pipeline_id` (String)
 
 
@@ -58,7 +65,11 @@ Optional:
 Read-Only:
 
 - `account_id` (String) Cloudflare Account ID for the bucket
+
+Cloudflare Account ID
 - `bucket` (String) R2 Bucket to write to
+
+The R2 Bucket that hosts this catalog
 - `file_naming` (Attributes) Controls filename prefix/suffix and strategy. (see [below for nested schema](#nestedatt--config--file_naming))
 - `jurisdiction` (String) Jurisdiction this bucket is hosted in
 - `namespace` (String) Table namespace
@@ -102,7 +113,7 @@ Read-Only:
 
 Read-Only:
 
-- `compression` (String) Specifies the compression applied to JSON sink output.
+- `compression` (String) For `type: json`: Specifies the compression applied to JSON sink output.
 Available values: "uncompressed", "gzip", "snappy", "zstd", "lz4".
 - `decimal_encoding` (String) Available values: "number", "string", "bytes".
 - `row_group_bytes` (Number)
@@ -130,3 +141,17 @@ Read-Only:
 - `sql_name` (String)
 - `type` (String) Available values: "int32", "int64", "float32", "float64", "bool", "string", "binary", "timestamp", "json".
 - `unit` (String) Available values: "second", "millisecond", "microsecond", "nanosecond".
+
+
+
+<a id="nestedatt--used_by"></a>
+### Nested Schema for `used_by`
+
+Read-Only:
+
+- `href` (String) Indicates the API URL of the pipeline.
+- `id` (String) Indicates the unique identifier of the pipeline.
+- `type` (String) Indicates the type of resource using this sink.
+Available values: "pipeline".
+
+

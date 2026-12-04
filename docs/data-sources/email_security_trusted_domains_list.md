@@ -61,3 +61,5 @@ Read-Only:
 - `last_modified` (String, Deprecated) Deprecated, use `modified_at` instead. End of life: November 1, 2026.
 - `modified_at` (String)
 - `pattern` (String) The domain pattern to trust, e.g. `example.com`.
+
+

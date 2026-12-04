@@ -3,13 +3,21 @@ page_title: "cloudflare_workers Data Source - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Workers Scripts ReadWorkers Scripts WriteWorkers Tail Read
+  Individual Workers AdminIndividual Workers Content Read-OnlyIndividual Workers EditorIndividual Workers Metadata Read-OnlyWorkers AdminWorkers Content Read-OnlyWorkers EditorWorkers Metadata Read-OnlyWorkers Scripts ReadWorkers Scripts WriteWorkers Tail Read
 ---
 
 # cloudflare_workers (Data Source)
 
 Accepted Permissions
 
+- `Individual Workers Admin`
+- `Individual Workers Content Read-Only`
+- `Individual Workers Editor`
+- `Individual Workers Metadata Read-Only`
+- `Workers Admin`
+- `Workers Content Read-Only`
+- `Workers Editor`
+- `Workers Metadata Read-Only`
 - `Workers Scripts Read`
 - `Workers Scripts Write`
 - `Workers Tail Read`
@@ -61,12 +69,23 @@ Read-Only:
 
 Read-Only:
 
+- `agents` (Attributes) Agents observability settings for the Worker. (see [below for nested schema](#nestedatt--result--observability--agents))
 - `enabled` (Boolean) Whether observability is enabled for the Worker.
 - `head_sampling_rate` (Number) The sampling rate for observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
 - `issues` (Attributes) Real-time Issues settings for the Worker. (see [below for nested schema](#nestedatt--result--observability--issues))
 - `logs` (Attributes) Log settings for the Worker. (see [below for nested schema](#nestedatt--result--observability--logs))
 - `redact_query_string` (Boolean) Whether query strings are removed from request URLs in logs and traces.
 - `traces` (Attributes) Trace settings for the Worker. (see [below for nested schema](#nestedatt--result--observability--traces))
+
+<a id="nestedatt--result--observability--agents"></a>
+### Nested Schema for `result.observability.agents`
+
+Read-Only:
+
+- `enabled` (Boolean) Whether Agents observability is enabled for the Worker.
+- `head_sampling_rate` (Number) The sampling rate for Agents observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
+- `persist` (Boolean) Whether Agents observability data is persisted for the Worker.
+
 
 <a id="nestedatt--result--observability--issues"></a>
 ### Nested Schema for `result.observability.issues`
@@ -149,12 +168,23 @@ Read-Only:
 
 Read-Only:
 
+- `agents` (Attributes) Agents observability settings for the Worker. (see [below for nested schema](#nestedatt--result--previews_base_config--observability--agents))
 - `enabled` (Boolean) Whether observability is enabled for the Worker.
 - `head_sampling_rate` (Number) The sampling rate for observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
 - `issues` (Attributes) Real-time Issues settings for the Worker. (see [below for nested schema](#nestedatt--result--previews_base_config--observability--issues))
 - `logs` (Attributes) Log settings for the Worker. (see [below for nested schema](#nestedatt--result--previews_base_config--observability--logs))
 - `redact_query_string` (Boolean) Whether query strings are removed from request URLs in logs and traces.
 - `traces` (Attributes) Trace settings for the Worker. (see [below for nested schema](#nestedatt--result--previews_base_config--observability--traces))
+
+<a id="nestedatt--result--previews_base_config--observability--agents"></a>
+### Nested Schema for `result.previews_base_config.observability.agents`
+
+Read-Only:
+
+- `enabled` (Boolean) Whether Agents observability is enabled for the Worker.
+- `head_sampling_rate` (Number) The sampling rate for Agents observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
+- `persist` (Boolean) Whether Agents observability data is persisted for the Worker.
+
 
 <a id="nestedatt--result--previews_base_config--observability--issues"></a>
 ### Nested Schema for `result.previews_base_config.observability.issues`
@@ -198,6 +228,8 @@ Read-Only:
 - `host` (String) TCP host and port for targeted placement.
 - `hostname` (String) HTTP hostname for targeted placement.
 - `mode` (String) Enables [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement).
+
+Targeted placement mode.
 Available values: "smart", "targeted".
 - `region` (String) Cloud region for targeted placement in format 'provider:region'.
 - `target` (Attributes List) Array of placement targets (currently limited to single target). (see [below for nested schema](#nestedatt--result--previews_base_config--placement--target))
@@ -304,3 +336,5 @@ Read-Only:
 Read-Only:
 
 - `name` (String) Name of the consumer Worker.
+
+

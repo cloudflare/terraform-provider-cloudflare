@@ -44,3 +44,5 @@ data "cloudflare_api_shield_operation_schema_validation_settings" "example_api_s
   - `none` will skip mitigation for this operation
   - `null` indicates that no operation level mitigation is in place, see Zone Level Schema Validation Settings for mitigation action that will be applied
 Available values: "log", "block", "none".
+
+

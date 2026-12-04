@@ -50,3 +50,5 @@ Read-Only:
 - `id` (String) Store Identifier.
 - `modified` (String) When the secret was modified.
 - `name` (String) The name of the store.
+
+

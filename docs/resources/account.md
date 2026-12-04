@@ -3,17 +3,24 @@ page_title: "cloudflare_account Resource - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Account Firewall Access Rules ReadAccount Firewall Access Rules WriteAccount Settings ReadAccount Settings WriteBilling ReadBilling WriteDDoS Botnet Feed ReadDDoS Botnet Feed WriteDDoS Protection ReadDDoS Protection WriteDNS Firewall ReadDNS Firewall WriteDNS View ReadDNS View WriteLoad Balancers Account ReadLoad Balancers Account WriteLoad Balancing: Monitors and Pools ReadLoad Balancing: Monitors and Pools WriteSCIM ProvisioningTrust and Safety ReadTrust and Safety WriteWorkers KV Storage ReadWorkers KV Storage WriteWorkers R2 Storage ReadWorkers R2 Storage WriteWorkers Scripts ReadWorkers Scripts WriteWorkers Tail ReadZero Trust: PII Read
+  AI Search Index EngineAccount Abuse Protection PII ReadAccount Firewall Access Rules ReadAccount Firewall Access Rules WriteAccount Security Center Insights ReadAccount Security Center Insights WriteAccount Security Insights Partner Integrations ReadAccount Security Insights Partner Integrations WriteAccount Settings ReadAccount Settings WriteAuto Rag Write Run EngineBilling ReadBilling WriteDDoS Botnet Feed ReadDDoS Botnet Feed WriteDDoS Protection ReadDDoS Protection WriteDNS Firewall ReadDNS Firewall WriteDNS View ReadDNS View WriteLoad Balancers Account ReadLoad Balancers Account WriteLoad Balancing: Monitors and Pools ReadLoad Balancing: Monitors and Pools WriteObservability ReadObservability WriteSCIM ProvisioningTrust and Safety ReadTrust and Safety WriteWorkers AdminWorkers Content Read-OnlyWorkers EditorWorkers KV Storage ReadWorkers KV Storage WriteWorkers Metadata Read-OnlyWorkers R2 Storage Metadata ReadWorkers R2 Storage ReadWorkers R2 Storage WriteWorkers Scripts ReadWorkers Scripts WriteWorkers Tail ReadZero Trust: PII Read
 ---
 
 # cloudflare_account (Resource)
 
 Accepted Permissions
 
+- `AI Search Index Engine`
+- `Account Abuse Protection PII Read`
 - `Account Firewall Access Rules Read`
 - `Account Firewall Access Rules Write`
+- `Account Security Center Insights Read`
+- `Account Security Center Insights Write`
+- `Account Security Insights Partner Integrations Read`
+- `Account Security Insights Partner Integrations Write`
 - `Account Settings Read`
 - `Account Settings Write`
+- `Auto Rag Write Run Engine`
 - `Billing Read`
 - `Billing Write`
 - `DDoS Botnet Feed Read`
@@ -28,11 +35,18 @@ Accepted Permissions
 - `Load Balancers Account Write`
 - `Load Balancing: Monitors and Pools Read`
 - `Load Balancing: Monitors and Pools Write`
+- `Observability Read`
+- `Observability Write`
 - `SCIM Provisioning`
 - `Trust and Safety Read`
 - `Trust and Safety Write`
+- `Workers Admin`
+- `Workers Content Read-Only`
+- `Workers Editor`
 - `Workers KV Storage Read`
 - `Workers KV Storage Write`
+- `Workers Metadata Read-Only`
+- `Workers R2 Storage Metadata Read`
 - `Workers R2 Storage Read`
 - `Workers R2 Storage Write`
 - `Workers Scripts Read`
@@ -58,20 +72,22 @@ resource "cloudflare_account" "example_account" {
 
 ### Required
 
-- `name` (String) Account name
+- `name` (String) Account name, limited to 65 UTF-8 bytes.
 
 ### Optional
 
 - `managed_by` (Attributes) Parent container details (see [below for nested schema](#nestedatt--managed_by))
 - `settings` (Attributes) Account settings (see [below for nested schema](#nestedatt--settings))
 - `standalone` (Boolean) Set to `true` and omit `unit` to create a standalone Free Account. If provided, this field must be `true`.
-- `type` (String, Deprecated) Available values: "standard", "enterprise".
+- `type` (String, Deprecated) the type of account being created. For self-serve customers, use standard. for enterprise customers, use enterprise.
+Available values: "standard", "enterprise".
 - `unit` (Attributes) Information related to the tenant unit. Provide its ID and omit `standalone` to create the Account within an Organization. See https://developers.cloudflare.com/tenant/how-to/manage-accounts/. (see [below for nested schema](#nestedatt--unit))
 
 ### Read-Only
 
 - `created_on` (String) Timestamp for the creation of the account
 - `id` (String) Identifier
+- `legacy_flags` (Attributes) Legacy account flags. (see [below for nested schema](#nestedatt--legacy_flags))
 
 <a id="nestedatt--managed_by"></a>
 ### Nested Schema for `managed_by`
@@ -80,6 +96,8 @@ Read-Only:
 
 - `parent_org_id` (String) ID of the parent Organization, if one exists
 - `parent_org_name` (String) Name of the parent Organization, if one exists
+- `root_org_id` (String) ID of the root Organization, if one exists
+- `should_display_parent_orgs` (Boolean) Indicates whether the parent Organization hierarchy should be displayed
 
 
 <a id="nestedatt--settings"></a>
@@ -99,6 +117,23 @@ Optional:
 
 - `id` (String) Tenant unit ID
 
+
+<a id="nestedatt--legacy_flags"></a>
+### Nested Schema for `legacy_flags`
+
+Read-Only:
+
+- `enterprise_zone_quota` (Attributes) Enterprise zone quota for standard and enterprise accounts. Accounts without a quota have a maximum of 0. (see [below for nested schema](#nestedatt--legacy_flags--enterprise_zone_quota))
+
+<a id="nestedatt--legacy_flags--enterprise_zone_quota"></a>
+### Nested Schema for `legacy_flags.enterprise_zone_quota`
+
+Read-Only:
+
+- `available` (Number) Number of additional Enterprise zones available. Returns 0 if the quota is not allocated or is exhausted.
+- `current` (Number) Current number of Enterprise zones.
+- `maximum` (Number) Maximum number of Enterprise zones allowed.
+
 ## Import
 
 Import is supported using the following syntax:
@@ -106,3 +141,5 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_account.example '<account_id>'
 ```
+
+

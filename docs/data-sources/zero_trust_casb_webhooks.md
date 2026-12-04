@@ -3,13 +3,15 @@ page_title: "cloudflare_zero_trust_casb_webhooks Data Source - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Zero Trust ReadZero Trust Write
+  CASB ReadCASB WriteZero Trust ReadZero Trust Write
 ---
 
 # cloudflare_zero_trust_casb_webhooks (Data Source)
 
 Accepted Permissions
 
+- `CASB Read`
+- `CASB Write`
 - `Zero Trust Read`
 - `Zero Trust Write`
 
@@ -60,3 +62,5 @@ Read-Only:
 
 - `key` (String) Header key name (lowercase).
 - `value` (String, Sensitive) Header value. This field is never returned in API responses for security reasons.
+
+

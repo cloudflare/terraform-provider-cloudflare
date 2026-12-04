@@ -49,3 +49,5 @@ Optional:
 - `id` (String) The unique identifier of the filter.
 - `paused` (Boolean) When true, indicates that the filter is currently paused.
 - `ref` (String) The filter ref (a short reference tag) to search for. Must be an exact match.
+
+

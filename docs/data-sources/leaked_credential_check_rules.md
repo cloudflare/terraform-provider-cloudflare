@@ -43,3 +43,5 @@ Read-Only:
 - `id` (String) Defines the unique ID for this custom detection.
 - `password` (String) Defines ehe ruleset expression to use in matching the password in a request.
 - `username` (String) Defines the ruleset expression to use in matching the username in a request.
+
+

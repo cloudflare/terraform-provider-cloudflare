@@ -3,15 +3,18 @@ page_title: "cloudflare_ai_gateway_dynamic_routing Resource - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  AI Gateway ReadAI Gateway Write
+  AI Gateway Metadata ReadAI Gateway ReadAI Gateway WriteAI Search Index EngineAuto Rag Write Run Engine
 ---
 
 # cloudflare_ai_gateway_dynamic_routing (Resource)
 
 Accepted Permissions
 
+- `AI Gateway Metadata Read`
 - `AI Gateway Read`
 - `AI Gateway Write`
+- `AI Search Index Engine`
+- `Auto Rag Write Run Engine`
 
 ## Example Usage
 
@@ -281,3 +284,5 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_ai_gateway_dynamic_routing.example '<account_id>/<gateway_id>/<id>'
 ```
+
+

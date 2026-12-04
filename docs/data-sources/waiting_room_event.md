@@ -57,3 +57,5 @@ data "cloudflare_waiting_room_event" "example_waiting_room_event" {
 Available values: "log", "infinite_queue".
 - `turnstile_mode` (String) If set, the event will override the waiting room's `turnstile_mode` property while it is active. If null, the event will inherit it.
 Available values: "off", "invisible", "visible_non_interactive", "visible_managed".
+
+

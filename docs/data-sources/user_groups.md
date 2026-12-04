@@ -51,7 +51,7 @@ Available values: "asc", "desc".
 Read-Only:
 
 - `created_on` (String) Timestamp for the creation of the user group
-- `id` (String) User Group identifier tag.
+- `id` (String) Identifier of the user group.
 - `modified_on` (String) Last time the user group was modified.
 - `name` (String) Name of the user group.
 - `policies` (Attributes List) Policies attached to the User group (see [below for nested schema](#nestedatt--result--policies))
@@ -125,3 +125,5 @@ Read-Only:
 Read-Only:
 
 - `key` (String) This is a combination of pre-defined resource name and identifier (like Zone ID etc.)
+
+

@@ -2,7 +2,7 @@
 page_title: "cloudflare_r2_bucket_cors Data Source - Cloudflare"
 subcategory: ""
 description: |-
-
+  
 ---
 
 # cloudflare_r2_bucket_cors (Data Source)
@@ -48,3 +48,5 @@ Read-Only:
 - `headers` (List of String) Specifies the value for the Access-Control-Allow-Headers header R2 sets when requesting objects in this bucket from a browser. Cross-origin requests that include custom headers (e.g. x-user-id) should specify these headers as AllowedHeaders.
 - `methods` (List of String) Specifies the value for the Access-Control-Allow-Methods header R2 sets when requesting objects in a bucket from a browser.
 - `origins` (List of String) Specifies the value for the Access-Control-Allow-Origin header R2 sets when requesting objects in a bucket from a browser.
+
+

@@ -53,3 +53,5 @@ Read-Only:
 
 - `total` (Number) Total number of assignable IPs in the subnet.
 - `used` (Number) Number of assigned IPs in the subnet.
+
+

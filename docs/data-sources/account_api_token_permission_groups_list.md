@@ -50,3 +50,5 @@ Available values: "developer_platform", "ai_and_machine_learning", "dns_and_zone
 - `is_selectable` (Boolean) Whether the caller can select this permission group when creating a token.
 - `name` (String) Permission Group Name
 - `scopes` (List of String) Resources to which the Permission Group is scoped
+
+

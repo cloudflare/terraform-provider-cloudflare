@@ -19,6 +19,7 @@ Accepted Permissions
 data "cloudflare_email_security_block_senders" "example_email_security_block_senders" {
   account_id = "023e105f4ecef8ad9ca31a8372d0c353"
   direction = "asc"
+  expired = true
   order = "pattern"
   pattern = "pattern"
   pattern_type = "EMAIL"
@@ -37,6 +38,7 @@ data "cloudflare_email_security_block_senders" "example_email_security_block_sen
 
 - `direction` (String) The sorting direction.
 Available values: "asc", "desc".
+- `expired` (Boolean) Filter to return only expired patterns (`true`) or only patterns that still apply (`false`). Omit to return both.
 - `max_items` (Number) Max items to fetch, default: 1000
 - `order` (String) Field to sort by.
 Available values: "pattern", "created_at".
@@ -56,6 +58,7 @@ Read-Only:
 
 - `comments` (String)
 - `created_at` (String)
+- `expires_at` (String) Timestamp at which the pattern expires. After this time, Email Security ignores the pattern. The value must lie in the future. Send `null` to clear the expiration.
 - `id` (String) Blocked sender pattern identifier.
 - `is_regex` (Boolean) Whether `pattern` is a regular expression instead of a literal value.
 - `last_modified` (String, Deprecated) Deprecated, use `modified_at` instead. End of life: November 1, 2026.
@@ -67,3 +70,5 @@ Read-Only:
 - IP: matches a plain IPv4 or IPv6 address (e.g. `1.2.3.4` or `2606:4700:4700::1111`) or CIDR block (e.g. `1.2.3.0/24` or `2606:4700:4700::/48`). The API rejects private or unique-local, loopback, link-local, unspecified, and IPv4 broadcast addresses, including their IPv4-mapped IPv6 equivalents.
 - UNKNOWN: deprecated; you cannot use this when creating or updating policies, but it may appear on existing entries.
 Available values: "EMAIL", "DOMAIN", "IP", "UNKNOWN".
+
+

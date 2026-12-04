@@ -2,7 +2,7 @@
 page_title: "cloudflare_zero_trust_device_settings Data Source - Cloudflare"
 subcategory: ""
 description: |-
-
+  
 ---
 
 # cloudflare_zero_trust_device_settings (Data Source)
@@ -33,5 +33,8 @@ data "cloudflare_zero_trust_device_settings" "example_zero_trust_device_settings
 - `external_emergency_signal_url` (String) The HTTPS URL from which to fetch the emergency disconnect signal. Must use HTTPS and have an IPv4 or IPv6 address as the host.
 - `gateway_proxy_enabled` (Boolean) Enable gateway proxy filtering on TCP.
 - `gateway_udp_proxy_enabled` (Boolean) Enable gateway proxy filtering on UDP.
+- `id` (String) The ID of this resource.
 - `root_certificate_installation_enabled` (Boolean) Enable installation of cloudflare managed root certificate.
 - `use_zt_virtual_ip` (Boolean) Enable using CGNAT virtual IPv4.
+
+

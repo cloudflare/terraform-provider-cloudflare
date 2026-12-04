@@ -3,13 +3,22 @@ page_title: "cloudflare_workflows Data Source - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Workers Scripts ReadWorkers Scripts WriteWorkers Tail Read
+  Granular Workers Scripts ReadIndividual Workers AdminIndividual Workers Content Read-OnlyIndividual Workers EditorIndividual Workers Metadata Read-OnlyWorkers AdminWorkers Content Read-OnlyWorkers EditorWorkers Metadata Read-OnlyWorkers Scripts ReadWorkers Scripts WriteWorkers Tail Read
 ---
 
 # cloudflare_workflows (Data Source)
 
 Accepted Permissions
 
+- `Granular Workers Scripts Read`
+- `Individual Workers Admin`
+- `Individual Workers Content Read-Only`
+- `Individual Workers Editor`
+- `Individual Workers Metadata Read-Only`
+- `Workers Admin`
+- `Workers Content Read-Only`
+- `Workers Editor`
+- `Workers Metadata Read-Only`
 - `Workers Scripts Read`
 - `Workers Scripts Write`
 - `Workers Tail Read`
@@ -45,6 +54,8 @@ Read-Only:
 - `created_on` (String)
 - `id` (String)
 - `instances` (Map of Number)
+- `jurisdiction` (String) Jurisdiction where instances of this workflow run and store data. Set when the workflow is created and cannot be changed.
+Available values: "eu", "fedramp", "us".
 - `modified_on` (String)
 - `name` (String)
 - `schedules` (Attributes List) (see [below for nested schema](#nestedatt--result--schedules))
@@ -59,3 +70,5 @@ Read-Only:
 
 - `cron` (String)
 - `next_instance` (String)
+
+

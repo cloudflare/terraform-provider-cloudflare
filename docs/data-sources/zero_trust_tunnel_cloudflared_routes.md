@@ -68,3 +68,5 @@ Available values: "cfd_tunnel", "warp_connector", "warp", "magic", "ip_sec", "gr
 - `tunnel_name` (String) A user-friendly name for a tunnel.
 - `virtual_network_id` (String) UUID of the virtual network.
 - `virtual_network_name` (String) A user-friendly name for the virtual network.
+
+

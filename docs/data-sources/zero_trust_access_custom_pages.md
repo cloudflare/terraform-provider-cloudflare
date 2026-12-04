@@ -3,7 +3,7 @@ page_title: "cloudflare_zero_trust_access_custom_pages Data Source - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Access: Custom Pages ReadAccess: Custom Pages Write
+  Access: Custom Pages ReadAccess: Custom Pages WriteZero Trust ReadZero Trust Write
 ---
 
 # cloudflare_zero_trust_access_custom_pages (Data Source)
@@ -12,6 +12,8 @@ Accepted Permissions
 
 - `Access: Custom Pages Read`
 - `Access: Custom Pages Write`
+- `Zero Trust Read`
+- `Zero Trust Write`
 
 ## Example Usage
 
@@ -54,3 +56,5 @@ Read-Only:
 - `message` (String) Human-readable description of the finding.
 - `ref` (String) Optional pointer to the part of the template the finding refers to.
 - `tier` (String) The validation tier that produced the finding (e.g. html, liquid).
+
+

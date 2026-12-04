@@ -3,7 +3,7 @@ page_title: "cloudflare_zero_trust_access_mtls_hostname_settings Data Source - C
 subcategory: ""
 description: |-
   Accepted Permissions
-  Access: Mutual TLS Certificates ReadAccess: Mutual TLS Certificates Write
+  Access: Mutual TLS Certificates ReadAccess: Mutual TLS Certificates WriteZero Trust ReadZero Trust Write
 ---
 
 # cloudflare_zero_trust_access_mtls_hostname_settings (Data Source)
@@ -12,6 +12,8 @@ Accepted Permissions
 
 - `Access: Mutual TLS Certificates Read`
 - `Access: Mutual TLS Certificates Write`
+- `Zero Trust Read`
+- `Zero Trust Write`
 
 ## Example Usage
 
@@ -35,3 +37,5 @@ data "cloudflare_zero_trust_access_mtls_hostname_settings" "example_zero_trust_a
 - `china_network` (Boolean) Request client certificates for this hostname in China. Can only be set to true if this zone is china network enabled.
 - `client_certificate_forwarding` (Boolean) Client Certificate Forwarding is a feature that takes the client cert provided by the eyeball to the edge, and forwards it to the origin as a HTTP header to allow logging on the origin.
 - `hostname` (String) The hostname that these settings apply to.
+
+

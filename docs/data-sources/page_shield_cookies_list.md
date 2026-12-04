@@ -101,3 +101,5 @@ Read-Only:
 - `same_site_attribute` (String) Available values: "lax", "strict", "none".
 - `secure_attribute` (Boolean)
 - `type` (String) Available values: "first_party", "unknown".
+
+

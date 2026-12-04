@@ -3,7 +3,7 @@ page_title: "cloudflare_calls_turn_app Resource - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Calls ReadCalls Write
+  Calls ReadCalls WriteRealtimeRealtime AdminRealtime Read
 ---
 
 # cloudflare_calls_turn_app (Resource)
@@ -12,6 +12,9 @@ Accepted Permissions
 
 - `Calls Read`
 - `Calls Write`
+- `Realtime`
+- `Realtime Admin`
+- `Realtime Read`
 
 ## Example Usage
 
@@ -48,3 +51,5 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_calls_turn_app.example '<account_id>/<key_id>'
 ```
+
+

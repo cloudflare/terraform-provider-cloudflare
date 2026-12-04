@@ -3,13 +3,14 @@ page_title: "cloudflare_image_variant Data Source - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Images ReadImages Write
+  Images Metadata ReadImages ReadImages Write
 ---
 
 # cloudflare_image_variant (Data Source)
 
 Accepted Permissions
 
+- `Images Metadata Read`
 - `Images Read`
 - `Images Write`
 
@@ -58,3 +59,5 @@ Available values: "scale-down", "contain", "cover", "crop", "pad".
 - `metadata` (String) What EXIF data should be preserved in the output image.
 Available values: "keep", "copyright", "none".
 - `width` (Number) Maximum width in image pixels.
+
+

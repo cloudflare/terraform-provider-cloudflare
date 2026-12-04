@@ -3,13 +3,16 @@ page_title: "cloudflare_r2_bucket_event_notification Data Source - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Workers R2 Storage ReadWorkers R2 Storage Write
+  AI Search Index EngineAuto Rag Write Run EngineWorkers R2 Storage Metadata ReadWorkers R2 Storage ReadWorkers R2 Storage Write
 ---
 
 # cloudflare_r2_bucket_event_notification (Data Source)
 
 Accepted Permissions
 
+- `AI Search Index Engine`
+- `Auto Rag Write Run Engine`
+- `Workers R2 Storage Metadata Read`
 - `Workers R2 Storage Read`
 - `Workers R2 Storage Write`
 
@@ -48,3 +51,5 @@ Read-Only:
 - `prefix` (String) Notifications will be sent only for objects with this prefix.
 - `rule_id` (String) Rule ID.
 - `suffix` (String) Notifications will be sent only for objects with this suffix.
+
+

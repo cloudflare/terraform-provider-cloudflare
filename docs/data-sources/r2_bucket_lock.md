@@ -2,7 +2,7 @@
 page_title: "cloudflare_r2_bucket_lock Data Source - Cloudflare"
 subcategory: ""
 description: |-
-
+  
 ---
 
 # cloudflare_r2_bucket_lock (Data Source)
@@ -48,3 +48,5 @@ Read-Only:
 - `date` (String)
 - `max_age_seconds` (Number)
 - `type` (String) Available values: "Age", "Date", "Indefinite".
+
+

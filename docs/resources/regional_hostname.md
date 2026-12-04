@@ -3,13 +3,15 @@ page_title: "cloudflare_regional_hostname Resource - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  DNS ReadDNS Write
+  DLS: ReadDLS: WriteDNS ReadDNS Write
 ---
 
 # cloudflare_regional_hostname (Resource)
 
 Accepted Permissions
 
+- `DLS: Read`
+- `DLS: Write`
 - `DNS Read`
 - `DNS Write`
 
@@ -49,3 +51,5 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_regional_hostname.example '<zone_id>/<hostname>'
 ```
+
+

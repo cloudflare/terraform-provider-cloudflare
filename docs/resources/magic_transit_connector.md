@@ -2,7 +2,7 @@
 page_title: "cloudflare_magic_transit_connector Resource - Cloudflare"
 subcategory: ""
 description: |-
-
+  
 ---
 
 # cloudflare_magic_transit_connector (Resource)
@@ -66,3 +66,5 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_magic_transit_connector.example '<account_id>/<connector_id>'
 ```
+
+

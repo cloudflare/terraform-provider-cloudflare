@@ -3,13 +3,14 @@ page_title: "cloudflare_workers_kv_namespace Resource - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Workers KV Storage ReadWorkers KV Storage Write
+  Workers KV Storage Metadata ReadWorkers KV Storage ReadWorkers KV Storage Write
 ---
 
 # cloudflare_workers_kv_namespace (Resource)
 
 Accepted Permissions
 
+- `Workers KV Storage Metadata Read`
 - `Workers KV Storage Read`
 - `Workers KV Storage Write`
 
@@ -51,3 +52,5 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_workers_kv_namespace.example '<account_id>/<namespace_id>'
 ```
+
+

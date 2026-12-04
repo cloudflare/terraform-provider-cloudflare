@@ -2,7 +2,7 @@
 page_title: "cloudflare_r2_bucket Data Source - Cloudflare"
 subcategory: ""
 description: |-
-
+  
 ---
 
 # cloudflare_r2_bucket (Data Source)
@@ -40,3 +40,5 @@ Available values: "apac", "eeur", "enam", "weur", "wnam", "oc".
 - `name` (String) Name of the bucket.
 - `storage_class` (String) Storage class for newly uploaded objects, unless specified otherwise.
 Available values: "Standard", "InfrequentAccess".
+
+

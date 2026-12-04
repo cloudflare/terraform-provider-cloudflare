@@ -80,8 +80,8 @@ Available values: "cloudflare.standard", "cloudflare.advanced", "custom.account"
 
 Optional:
 
-- `nameserver_set_id` (String) Identifier of the account-owned Custom Nameserver Set to use for this zone.
-- `ns_set` (Number) Configured nameserver set number to use for this zone.
+- `nameserver_set_id` (String) For `type: custom`: Identifier of the account-owned Custom Nameserver Set to use for this zone.
+- `ns_set` (Number) For `type: custom.account` or `type: custom.tenant` or `type: custom.zone`: Configured nameserver set number to use for this zone.
 
 
 <a id="nestedatt--soa"></a>

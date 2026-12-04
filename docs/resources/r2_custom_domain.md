@@ -3,13 +3,16 @@ page_title: "cloudflare_r2_custom_domain Resource - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Workers R2 Storage ReadWorkers R2 Storage Write
+  AI Search Index EngineAuto Rag Write Run EngineWorkers R2 Storage Metadata ReadWorkers R2 Storage ReadWorkers R2 Storage Write
 ---
 
 # cloudflare_r2_custom_domain (Resource)
 
 Accepted Permissions
 
+- `AI Search Index Engine`
+- `Auto Rag Write Run Engine`
+- `Workers R2 Storage Metadata Read`
 - `Workers R2 Storage Read`
 - `Workers R2 Storage Write`
 
@@ -71,3 +74,5 @@ $ terraform import cloudflare_r2_custom_domain.example '<account_id>/<bucket_nam
 # Import a domain on a bucket in another jurisdiction, such as eu or fedramp
 $ terraform import cloudflare_r2_custom_domain.example '<account_id>/<bucket_name>/<domain>/<jurisdiction>'
 ```
+
+

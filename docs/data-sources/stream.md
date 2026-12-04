@@ -3,13 +3,15 @@ page_title: "cloudflare_stream Data Source - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Stream ReadStream Write
+  AI Search Index EngineStream Metadata ReadStream ReadStream Write
 ---
 
 # cloudflare_stream (Data Source)
 
 Accepted Permissions
 
+- `AI Search Index Engine`
+- `Stream Metadata Read`
 - `Stream Read`
 - `Stream Write`
 
@@ -36,7 +38,10 @@ data "cloudflare_stream" "example_stream" {
 - `clipped_from` (String) The unique identifier of the source video this video was clipped from.
 - `created` (String) The date and time the media item was created.
 - `creator` (String) A user-defined identifier for the media creator.
+- `customer_code` (String) The account's unique customer code.
 - `duration` (Number) The duration of the video in seconds. A value of `-1` means the duration is unknown. The duration becomes available after the upload and before the video is ready.
+- `encoding_mode` (String) Specifies whether to generate a preview rendition before the standard encoding ladder. `default` generates only the standard encoding ladder. `previewFirst` generates a preview rendition first.
+Available values: "default", "previewFirst".
 - `input` (Attributes) (see [below for nested schema](#nestedatt--input))
 - `live_input` (String) The live input ID used to upload a video with Stream Live.
 - `max_duration_seconds` (Number) The maximum duration in seconds for a video upload. Can be set for a video that is not yet uploaded to limit its duration. Uploads that exceed the specified duration will fail during processing. A value of `-1` means the value is unknown.
@@ -45,6 +50,8 @@ data "cloudflare_stream" "example_stream" {
 - `modified` (String) The date and time the media item was last modified.
 - `playback` (Attributes) (see [below for nested schema](#nestedatt--playback))
 - `preview` (String) The video's preview page URI. This field is omitted until encoding is complete.
+- `preview_status` (String) Reports the current status of preview generation. This value is `null` when `encodingMode` is `default`.
+Available values: "pending", "ready", "error", "not-eligible-container", "not-eligible-video-codec", "not-eligible-audio-codec", "not-eligible-resolution", "not-eligible-bitrate", "not-eligible-gop", "not-eligible-pixel-format", "not-eligible-edit-list".
 - `public_details` (Attributes) Public details for the video including title, share link, channel link, and logo. (see [below for nested schema](#nestedatt--public_details))
 - `ready_to_stream` (Boolean) Indicates whether the video is playable. The field is empty if the video is not ready for viewing or the live stream is still in progress.
 - `ready_to_stream_at` (String) Indicates the time at which the video became playable. The field is empty if the video is not ready for viewing or the live stream is still in progress.
@@ -117,3 +124,5 @@ Read-Only:
 - `size` (Number) The size of the image in bytes.
 - `uid` (String) The unique identifier for a watermark profile.
 - `width` (Number) The width of the image in pixels.
+
+

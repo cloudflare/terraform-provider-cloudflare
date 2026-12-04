@@ -3,13 +3,14 @@ page_title: "cloudflare_images Data Source - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Images ReadImages Write
+  Images Metadata ReadImages ReadImages Write
 ---
 
 # cloudflare_images (Data Source)
 
 Accepted Permissions
 
+- `Images Metadata Read`
 - `Images Read`
 - `Images Write`
 
@@ -54,3 +55,5 @@ Read-Only:
 - `require_signed_urls` (Boolean) Indicates whether the image can be a accessed only using it's UID. If set to true, a signed token needs to be generated with a signing key to view the image.
 - `uploaded` (String) When the media item was uploaded.
 - `variants` (List of String) Object specifying available variants for an image.
+
+

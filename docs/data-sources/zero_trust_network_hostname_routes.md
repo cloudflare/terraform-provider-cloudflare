@@ -60,3 +60,5 @@ Read-Only:
 Available values: "cfd_tunnel", "warp_connector", "warp", "magic", "ip_sec", "gre", "cni".
 - `tunnel_id` (String) UUID of the tunnel.
 - `tunnel_name` (String) A user-friendly name for a tunnel.
+
+

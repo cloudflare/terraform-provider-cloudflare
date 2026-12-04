@@ -36,7 +36,7 @@ data "cloudflare_email_routing_rule" "example_email_routing_rule" {
 - `actions` (Attributes List) List actions patterns. (see [below for nested schema](#nestedatt--actions))
 - `enabled` (Boolean) Routing rule status.
 - `id` (String) Routing rule identifier.
-- `matchers` (Attributes List) Matching patterns to forward to your actions. (see [below for nested schema](#nestedatt--matchers))
+- `matchers` (Attributes List) Matching patterns to forward to your actions. Creating or updating a rule requires exactly one matcher. (see [below for nested schema](#nestedatt--matchers))
 - `name` (String) Routing rule name.
 - `priority` (Number) Priority of the routing rule.
 - `source` (String) Who manages the rule. `api` covers dashboard, generic API, and Terraform;
@@ -68,8 +68,10 @@ Available values: "drop", "forward", "worker".
 
 Read-Only:
 
-- `field` (String) Field for type matcher.
+- `field` (String) Field for type matcher. Required for `literal` matchers, and must be `to`.
 Available values: "to".
 - `type` (String) Type of matcher.
 Available values: "all", "literal".
 - `value` (String) Value for matcher.
+
+

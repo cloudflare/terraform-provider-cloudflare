@@ -2,12 +2,16 @@
 page_title: "cloudflare_zero_trust_gateway_logging Data Source - Cloudflare"
 subcategory: ""
 description: |-
-
+  Accepted Permissions
+  Zero Trust ReadZero Trust Write
 ---
 
 # cloudflare_zero_trust_gateway_logging (Data Source)
 
+Accepted Permissions
 
+- `Zero Trust Read`
+- `Zero Trust Write`
 
 ## Example Usage
 
@@ -64,3 +68,5 @@ Read-Only:
 
 - `log_all` (Boolean) Specify whether to log all requests to this service.
 - `log_blocks` (Boolean) Specify whether to log only blocking requests to this service.
+
+

@@ -2,7 +2,7 @@
 page_title: "cloudflare_zero_trust_device_default_profile Data Source - Cloudflare"
 subcategory: ""
 description: |-
-
+  
 ---
 
 # cloudflare_zero_trust_device_default_profile (Data Source)
@@ -32,8 +32,11 @@ data "cloudflare_zero_trust_device_default_profile" "example_zero_trust_device_d
 - `auto_connect` (Number) The amount of time in seconds to reconnect after having been disabled.
 - `captive_portal` (Number) Turn on the captive portal after the specified amount of time.
 - `default` (Boolean) Whether the policy will be applied to matching devices.
+- `description` (String) A description of the profile.
 - `disable_auto_fallback` (Boolean) If the `dns_server` field of a fallback domain is not present, the client will fall back to a best guess of the default/system DNS resolvers unless this policy option is set to `true`.
 - `dns_search_suffixes` (Attributes List) List of DNS search suffixes to apply to clients. Suffixes are evaluated in order. Use an empty array to clear. (see [below for nested schema](#nestedatt--dns_search_suffixes))
+- `enable_device_credential_authentication` (Boolean) Determines whether the WARP client can silently reauthenticate the user with device credentials (Microsoft Entra) instead of prompting for browser-based reauthentication.
+- `enable_netbt` (Boolean) Determines whether NetBIOS over TCP/IP (NetBT) is enabled on the WARP tunnel interface. (Windows only). NetBT is disabled by default for security reasons.
 - `enabled` (Boolean) Whether the policy will be applied to matching devices.
 - `exclude` (Attributes List) List of routes excluded in the WARP client's tunnel. (see [below for nested schema](#nestedatt--exclude))
 - `exclude_office_ips` (Boolean) Whether to add Microsoft IPs to Split Tunnel exclusions.
@@ -41,8 +44,10 @@ data "cloudflare_zero_trust_device_default_profile" "example_zero_trust_device_d
 - `gateway_unique_id` (String)
 - `id` (String) The ID of this resource.
 - `include` (Attributes List) List of routes included in the WARP client's tunnel. (see [below for nested schema](#nestedatt--include))
+- `lan_allow_minutes` (Number) The amount of time in minutes a user is allowed access to their LAN. A value of 0 will allow LAN access until the next WARP reconnection, such as a reboot or a laptop waking from sleep. Note that this field is omitted from the response if null or unset.
+- `lan_allow_subnet_size` (Number) The size of the subnet for the local access network. Note that this field is omitted from the response if null or unset.
 - `policy_id` (String)
-- `profile_type` (String) The client type to which the device settings profile applies. This field is set when the profile is created and cannot be changed.
+- `profile_type` (String) The client type to which the device settings profile applies. This field is set when the profile is created, cannot be changed, and is ignored on updates.
 Available values: "warp", "browser_extension".
 - `register_interface_ip_with_dns` (Boolean) Determines if the operating system will register WARP's local interface IP with your on-premises DNS server.
 - `sccm_vpn_boundary_support` (Boolean) Determines whether the WARP client indicates to SCCM that it is inside a VPN boundary. (Windows only).
@@ -108,3 +113,5 @@ Read-Only:
 
 - `allowed` (List of String) List of virtual network IDs the device is allowed to access. When virtual_networks is set, at least one entry is required.
 - `default` (String) The default virtual network ID. Must be included in the `allowed` list.
+
+

@@ -2,7 +2,7 @@
 page_title: "cloudflare_zero_trust_casb_integration Data Source - Cloudflare"
 subcategory: ""
 description: |-
-
+  
 ---
 
 # cloudflare_zero_trust_casb_integration (Data Source)
@@ -72,3 +72,5 @@ Read-Only:
 
 - `components` (Map of String)
 - `link` (String)
+
+

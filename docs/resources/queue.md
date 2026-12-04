@@ -3,15 +3,20 @@ page_title: "cloudflare_queue Resource - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Queues ReadQueues WriteWorkers Scripts ReadWorkers Scripts Write
+  Queues Metadata ReadQueues ReadQueues WriteWorkers AdminWorkers Content Read-OnlyWorkers EditorWorkers Metadata Read-OnlyWorkers Scripts ReadWorkers Scripts Write
 ---
 
 # cloudflare_queue (Resource)
 
 Accepted Permissions
 
+- `Queues Metadata Read`
 - `Queues Read`
 - `Queues Write`
+- `Workers Admin`
+- `Workers Content Read-Only`
+- `Workers Editor`
+- `Workers Metadata Read-Only`
 - `Workers Scripts Read`
 - `Workers Scripts Write`
 
@@ -22,6 +27,10 @@ resource "cloudflare_queue" "example_queue" {
   account_id = "023e105f4ecef8ad9ca31a8372d0c353"
   queue_name = "example-queue"
   jurisdiction = "eu"
+  settings = {
+    delivery_delay = 5
+    message_retention_period = 3600
+  }
 }
 ```
 
@@ -36,7 +45,7 @@ resource "cloudflare_queue" "example_queue" {
 ### Optional
 
 - `jurisdiction` (String) Available values: "eu", "us", "fedramp".
-- `settings` (Attributes) (see [below for nested schema](#nestedatt--settings))
+- `settings` (Attributes) Optional delivery and message retention settings for the new queue. (see [below for nested schema](#nestedatt--settings))
 
 ### Read-Only
 
@@ -68,7 +77,7 @@ Read-Only:
 - `created_on` (String)
 - `dead_letter_queue` (String) Name of the dead letter queue, or empty string if not configured
 - `queue_name` (String)
-- `script_name` (String) Name of a Worker
+- `script_name` (String) For `type: worker`: Name of a Worker
 - `settings` (Attributes) (see [below for nested schema](#nestedatt--consumers--settings))
 - `type` (String) Available values: "worker", "http_pull".
 
@@ -102,3 +111,5 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_queue.example '<account_id>/<queue_id>'
 ```
+
+

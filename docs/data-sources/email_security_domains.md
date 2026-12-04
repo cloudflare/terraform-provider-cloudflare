@@ -104,3 +104,5 @@ Read-Only:
 - `timestamp` (String)
 - `total_emails_processed` (Number)
 - `total_emails_processed_previous` (Number)
+
+

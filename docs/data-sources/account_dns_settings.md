@@ -77,3 +77,5 @@ Read-Only:
 - `retry` (Number) Time in seconds after which secondary servers should retry queries after the primary server was unresponsive.
 - `rname` (String) The email address of the zone administrator, with the first label representing the local part of the email address.
 - `ttl` (Number) The time to live (TTL) of the SOA record itself.
+
+

@@ -58,3 +58,5 @@ Read-Only:
 - `lat` (Number) Latitude of the CF1 Site.
 - `long` (Number) Longitude of the CF1 Site.
 - `name` (String) Name of nearest town, city, or village.
+
+

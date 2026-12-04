@@ -3,13 +3,19 @@ page_title: "cloudflare_zone_setting Resource - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Zone Settings ReadZone Settings Write
+  Workers AdminWorkers Content Read-OnlyWorkers EditorWorkers Metadata Read-OnlyWorkers Routes ReadWorkers Routes WriteZone Settings ReadZone Settings Write
 ---
 
 # cloudflare_zone_setting (Resource)
 
 Accepted Permissions
 
+- `Workers Admin`
+- `Workers Content Read-Only`
+- `Workers Editor`
+- `Workers Metadata Read-Only`
+- `Workers Routes Read`
+- `Workers Routes Write`
 - `Zone Settings Read`
 - `Zone Settings Write`
 
@@ -26,13 +32,14 @@ The following table lists all valid `setting_id` values. Some settings may requi
 
 | Setting ID | Value Type | Description |
 |---|---|---|
-| `0rtt` | `"on"` / `"off"` | 0-RTT session resumption enabled for this zone. |
+| `0rtt` | `"on"` / `"off"` | 0-RTT session resumption enabled for this zone. Changing this setting does no... |
 | `advanced_ddos` | `"on"` / `"off"` | Advanced protection from Distributed Denial of Service (DDoS) attacks on your... |
 | `aegis` | Object | Aegis provides dedicated egress IPs (from Cloudflare to your origin) for your... |
 | `always_online` | `"on"` / `"off"` | When enabled, Cloudflare serves limited copies of web pages available from th... |
 | `always_use_https` | `"on"` / `"off"` | Reply to all requests for URLs that use "http" with a 301 redirect to the equ... |
 | `automatic_https_rewrites` | `"on"` / `"off"` | Enable the Automatic HTTPS Rewrites feature for this zone. |
 | `automatic_platform_optimization` | Object | [Automatic Platform Optimization for WordPress](https://developers.cloudflare... |
+| `avif` | `"on"` / `"off"` | When the client requesting the image supports the AVIF image codec, and AVIF ... |
 | `brotli` | `"on"` / `"off"` | When the client requesting an asset supports the Brotli compression algorithm... |
 | `browser_cache_ttl` | Number | Browser Cache TTL (in seconds) specifies how long Cloudflare-cached resources... |
 | `browser_check` | `"on"` / `"off"` | Browser Integrity Check is similar to Bad Behavior and looks for common HTTP ... |
@@ -81,7 +88,7 @@ The following table lists all valid `setting_id` values. Some settings may requi
 | `ssl` | `"off"`, `"flexible"`, `"full"`, `"strict"` | SSL encrypts your visitor's connection and safeguards credit card numbers and... |
 | `ssl_recommender` | Uses `enabled` attr | Enrollment in the SSL/TLS Recommender service which tries to detect and recom... |
 | `tls_1_2_only` | `"on"` / `"off"` | Only allows TLS1.2. |
-| `tls_1_3` | `"on"`, `"off"`, `"zrt"` | Enables Crypto TLS 1.3 feature for a zone. |
+| `tls_1_3` | `"on"`, `"off"`, `"zrt"` | Enables Crypto TLS 1.3 feature for a zone. This setting also controls 0-RTT. ... |
 | `tls_client_auth` | `"on"` / `"off"` | TLS Client Auth requires Cloudflare to connect to your origin server using a ... |
 | `transformations` | `"on"`, `"off"`, `"open"` | Media Transformations provides on-demand resizing, conversion and optimizatio... |
 | `transformations_allowed_origins` | String | Media Transformations Allowed Origins restricts transformations for images an... |
@@ -367,10 +374,12 @@ resource "cloudflare_zone_setting" "browser_cache" {
 
 ### Read-Only
 
-- `editable` (Boolean) Whether or not this setting can be modified for this zone (based on your Cloudflare plan level).
+- `editable` (Boolean) For `id: 0rtt` or `id: advanced_ddos` or `id: always_online` or `id: always_use_https` or `id: automatic_https_rewrites` or `id: brotli` or `id: browser_cache_ttl` or `id: browser_check` or `id: cache_level` or `id: challenge_ttl` or `id: china_network_enabled` or `id: content_converter` or `id: ciphers` or `id: cname_flattening` or `id: development_mode` or `id: early_hints` or `id: edge_cache_ttl` or `id: email_obfuscation` or `id: h2_prioritization` or `id: hotlink_protection` or `id: http2` or `id: http3` or `id: image_resizing` or `id: ip_geolocation` or `id: ipv6` or `id: max_upload` or `id: min_tls_version` or `id: mirage` or `id: nel` or `id: opportunistic_encryption` or `id: opportunistic_onion` or `id: orange_to_orange` or `id: origin_error_page_pass_thru` or `id: polish` or `id: prefetch_preload` or `id: pre_render` or `id: privacy_pass` or `id: proxy_read_timeout` or `id: pseudo_ipv4` or `id: redirects_for_ai_training` or `id: replace_insecure_js` or `id: response_buffering` or `id: rocket_loader` or `id: automatic_platform_optimization` or `id: search_for_agents` or `id: security_header` or `id: security_level` or `id: server_side_exclude` or `id: sha1_support` or `id: sort_query_string_for_cache` or `id: ssl` or `id: tls_1_2_only` or `id: tls_1_3` or `id: tls_client_auth` or `id: transformations` or `id: transformations_allowed_origins` or `id: true_client_ip_header` or `id: waf` or `id: webmcp_enabled` or `id: webmcp_mcp_url` or `id: webmcp_packs` or `id: webp` or `id: avif` or `id: websockets`: Whether or not this setting can be modified for this zone (based on your Cloudflare plan level).
 - `id` (String) Setting name
-- `modified_on` (String) last time this setting was modified.
-- `time_remaining` (Number) Value of the zone setting.
+- `modified_on` (String) For `id: 0rtt` or `id: advanced_ddos` or `id: always_online` or `id: always_use_https` or `id: automatic_https_rewrites` or `id: brotli` or `id: browser_cache_ttl` or `id: browser_check` or `id: cache_level` or `id: challenge_ttl` or `id: china_network_enabled` or `id: content_converter` or `id: ciphers` or `id: cname_flattening` or `id: development_mode` or `id: early_hints` or `id: edge_cache_ttl` or `id: email_obfuscation` or `id: h2_prioritization` or `id: hotlink_protection` or `id: http2` or `id: http3` or `id: image_resizing` or `id: ip_geolocation` or `id: ipv6` or `id: max_upload` or `id: min_tls_version` or `id: mirage` or `id: nel` or `id: opportunistic_encryption` or `id: opportunistic_onion` or `id: orange_to_orange` or `id: origin_error_page_pass_thru` or `id: polish` or `id: prefetch_preload` or `id: pre_render` or `id: privacy_pass` or `id: proxy_read_timeout` or `id: pseudo_ipv4` or `id: redirects_for_ai_training` or `id: replace_insecure_js` or `id: response_buffering` or `id: rocket_loader` or `id: automatic_platform_optimization` or `id: search_for_agents` or `id: security_header` or `id: security_level` or `id: server_side_exclude` or `id: sha1_support` or `id: sort_query_string_for_cache` or `id: ssl` or `id: tls_1_2_only` or `id: tls_1_3` or `id: tls_client_auth` or `id: transformations` or `id: transformations_allowed_origins` or `id: true_client_ip_header` or `id: waf` or `id: webmcp_enabled` or `id: webmcp_mcp_url` or `id: webmcp_packs` or `id: webp` or `id: avif` or `id: websockets`: last time this setting was modified.
+
+For `id: aegis` or `id: origin_h2_max_streams` or `id: origin_max_http_version`: Last time this setting was modified.
+- `time_remaining` (Number) For `id: development_mode`: Value of the zone setting.
 Notes: The interval (in seconds) from when development mode expires (positive integer) or last expired (negative integer) for the domain. If development mode has never been enabled, this value is false.
 
 ## Import
@@ -380,3 +389,4 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_zone_setting.example '<zone_id>/<setting_id>'
 ```
+

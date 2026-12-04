@@ -52,3 +52,5 @@ data "cloudflare_page_shield_connections" "example_page_shield_connections" {
 - `url` (String)
 - `url_contains_cdn_cgi_path` (Boolean)
 - `url_reported_malicious` (Boolean)
+
+

@@ -53,3 +53,5 @@ Read-Only:
 - `id` (String) Account member identifier.
 - `status` (String) The member's status in the account.
 Available values: "accepted", "pending".
+
+

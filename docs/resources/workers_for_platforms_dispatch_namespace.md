@@ -3,13 +3,18 @@ page_title: "cloudflare_workers_for_platforms_dispatch_namespace Resource - Clou
 subcategory: ""
 description: |-
   Accepted Permissions
-  Workers Scripts ReadWorkers Scripts WriteWorkers Tail Read
+  Workers AdminWorkers Content Read-OnlyWorkers EditorWorkers Metadata Read-OnlyWorkers Namespace AdminWorkers Scripts ReadWorkers Scripts WriteWorkers Tail Read
 ---
 
 # cloudflare_workers_for_platforms_dispatch_namespace (Resource)
 
 Accepted Permissions
 
+- `Workers Admin`
+- `Workers Content Read-Only`
+- `Workers Editor`
+- `Workers Metadata Read-Only`
+- `Workers Namespace Admin`
 - `Workers Scripts Read`
 - `Workers Scripts Write`
 - `Workers Tail Read`
@@ -20,6 +25,7 @@ Accepted Permissions
 resource "cloudflare_workers_for_platforms_dispatch_namespace" "example_workers_for_platforms_dispatch_namespace" {
   account_id = "023e105f4ecef8ad9ca31a8372d0c353"
   name = "my-dispatch-namespace"
+  trusted_workers = false
 }
 ```
 
@@ -53,3 +59,5 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_workers_for_platforms_dispatch_namespace.example '<account_id>/<dispatch_namespace>'
 ```
+
+

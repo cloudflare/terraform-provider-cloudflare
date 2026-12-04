@@ -44,3 +44,5 @@ Read-Only:
 - `name` (String) The name of the peer.
 - `port` (Number) DNS port of primary or secondary nameserver, depending on what zone this peer is linked to.
 - `tsig_id` (String) TSIG authentication will be used for zone transfer if configured.
+
+

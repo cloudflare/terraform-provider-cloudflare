@@ -3,13 +3,15 @@ page_title: "cloudflare_zero_trust_casb_policy Data Source - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Zero Trust ReadZero Trust Write
+  CASB ReadCASB WriteZero Trust ReadZero Trust Write
 ---
 
 # cloudflare_zero_trust_casb_policy (Data Source)
 
 Accepted Permissions
 
+- `CASB Read`
+- `CASB Write`
 - `Zero Trust Read`
 - `Zero Trust Write`
 
@@ -74,3 +76,5 @@ Read-Only:
 
 - `display_name` (String) Display name/label of the webhook configuration.
 - `webhook_config_id` (String) Unique identifier for the webhook configuration.
+
+

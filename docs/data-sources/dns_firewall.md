@@ -80,3 +80,5 @@ Read-Only:
 
 - `enabled` (Boolean) When enabled, automatically mitigate random-prefix attacks to protect upstream DNS servers
 - `only_when_upstream_unhealthy` (Boolean) Only mitigate attacks when upstream servers seem unhealthy
+
+

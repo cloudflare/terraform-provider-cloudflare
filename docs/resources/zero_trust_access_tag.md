@@ -2,12 +2,20 @@
 page_title: "cloudflare_zero_trust_access_tag Resource - Cloudflare"
 subcategory: ""
 description: |-
-
+  Accepted Permissions
+  Access: Apps and Policies ReadAccess: Apps and Policies WriteAccess: Tags ReadAccess: Tags WriteZero Trust ReadZero Trust Write
 ---
 
 # cloudflare_zero_trust_access_tag (Resource)
 
+Accepted Permissions
 
+- `Access: Apps and Policies Read`
+- `Access: Apps and Policies Write`
+- `Access: Tags Read`
+- `Access: Tags Write`
+- `Zero Trust Read`
+- `Zero Trust Write`
 
 ## Example Usage
 
@@ -37,3 +45,5 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_zero_trust_access_tag.example '<account_id>/<tag_name>'
 ```
+
+

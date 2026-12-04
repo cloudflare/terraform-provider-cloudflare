@@ -42,3 +42,5 @@ Not applicable for primary zones.
 - `name` (String) Zone name.
 - `peers` (Set of String) A list of peer tags.
 - `soa_serial` (Number) The serial number of the SOA for the given zone.
+
+

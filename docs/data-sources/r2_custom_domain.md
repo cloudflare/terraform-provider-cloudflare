@@ -3,13 +3,16 @@ page_title: "cloudflare_r2_custom_domain Data Source - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Workers R2 Storage ReadWorkers R2 Storage Write
+  AI Search Index EngineAuto Rag Write Run EngineWorkers R2 Storage Metadata ReadWorkers R2 Storage ReadWorkers R2 Storage Write
 ---
 
 # cloudflare_r2_custom_domain (Data Source)
 
 Accepted Permissions
 
+- `AI Search Index Engine`
+- `Auto Rag Write Run Engine`
+- `Workers R2 Storage Metadata Read`
 - `Workers R2 Storage Read`
 - `Workers R2 Storage Write`
 
@@ -51,3 +54,5 @@ Read-Only:
 Available values: "pending", "active", "deactivated", "blocked", "error", "unknown".
 - `ssl` (String) SSL certificate status.
 Available values: "initializing", "pending", "active", "deactivated", "error", "unknown".
+
+

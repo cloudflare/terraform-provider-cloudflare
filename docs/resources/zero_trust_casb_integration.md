@@ -174,7 +174,7 @@ Optional:
 
 Required:
 
-- `api_key` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Anthropic Admin API key. This value is write-only and is never persisted to Terraform state.
+- `api_key` (String, Sensitive) Anthropic Admin API key. This value is write-only and is never persisted to Terraform state.
 
 Optional:
 
@@ -186,7 +186,7 @@ Optional:
 
 Required:
 
-- `compliance_api_key` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Anthropic Compliance API key. This value is write-only and is never persisted to Terraform state.
+- `compliance_api_key` (String, Sensitive) Anthropic Compliance API key. This value is write-only and is never persisted to Terraform state.
 
 Optional:
 
@@ -198,7 +198,7 @@ Optional:
 
 Required:
 
-- `api_key` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Anthropic Workspace API key. This value is write-only and is never persisted to Terraform state.
+- `api_key` (String, Sensitive) Anthropic Workspace API key. This value is write-only and is never persisted to Terraform state.
 - `tenant_id` (String) Workspace ID, found in the Anthropic Console URL after /workspaces/.
 
 
@@ -248,7 +248,7 @@ Optional:
 
 Required:
 
-- `service_account_key_json` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Contents of a Google service account JSON key file. This value is write-only and is never persisted to Terraform state.
+- `service_account_key_json` (String, Sensitive) Contents of a Google service account JSON key file. This value is write-only and is never persisted to Terraform state.
 
 
 
@@ -265,7 +265,7 @@ Optional:
 Required:
 
 - `administrator_email` (String) A Google Workspace super administrator email address.
-- `service_account_key_json` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) Contents of a Google service account JSON key file. This value is write-only and is never persisted to Terraform state.
+- `service_account_key_json` (String, Sensitive) Contents of a Google service account JSON key file. This value is write-only and is never persisted to Terraform state.
 
 
 
@@ -282,14 +282,14 @@ Optional:
 
 Required:
 
-- `admin_api_key` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) OpenAI Admin API key with api.management.read access. This value is write-only and is never persisted to Terraform state.
-- `compliance_api_key` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) OpenAI Compliance API key for audit logs. This value is write-only and is never persisted to Terraform state.
+- `admin_api_key` (String, Sensitive) OpenAI Admin API key with api.management.read access. This value is write-only and is never persisted to Terraform state.
+- `compliance_api_key` (String, Sensitive) OpenAI Compliance API key for audit logs. This value is write-only and is never persisted to Terraform state.
 - `organization_id` (String) OpenAI Organization ID.
 - `workspace_id` (String) OpenAI Workspace ID for compliance data.
 
 Optional:
 
-- `project_api_key` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) OpenAI Project API key, used for DLP. This value is write-only and is never persisted to Terraform state.
+- `project_api_key` (String, Sensitive) OpenAI Project API key, used for DLP. This value is write-only and is never persisted to Terraform state.
 - `project_id` (String) OpenAI Project ID, used for DLP.
 
 
@@ -298,12 +298,12 @@ Optional:
 
 Required:
 
-- `admin_api_key` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) OpenAI Admin API key with api.management.read access. This value is write-only and is never persisted to Terraform state.
+- `admin_api_key` (String, Sensitive) OpenAI Admin API key with api.management.read access. This value is write-only and is never persisted to Terraform state.
 - `organization_id` (String) OpenAI Organization ID.
 
 Optional:
 
-- `project_api_key` (String, Sensitive, [Write-only](https://developer.hashicorp.com/terraform/language/resources/ephemeral#write-only-arguments)) OpenAI Project API key, used for DLP. This value is write-only and is never persisted to Terraform state.
+- `project_api_key` (String, Sensitive) OpenAI Project API key, used for DLP. This value is write-only and is never persisted to Terraform state.
 - `project_id` (String) OpenAI Project ID, used for DLP.
 
 ## Import
@@ -314,3 +314,5 @@ Import is supported using the following syntax:
 # Define the resource with its vendor, authentication method, and credentials before importing.
 $ terraform import cloudflare_zero_trust_casb_integration.example '<account_id>/<id>'
 ```
+
+

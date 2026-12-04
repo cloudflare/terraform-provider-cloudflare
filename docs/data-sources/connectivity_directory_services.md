@@ -2,12 +2,17 @@
 page_title: "cloudflare_connectivity_directory_services Data Source - Cloudflare"
 subcategory: ""
 description: |-
-
+  Accepted Permissions
+  Connectivity Directory AdminConnectivity Directory BindConnectivity Directory Read
 ---
 
 # cloudflare_connectivity_directory_services (Data Source)
 
+Accepted Permissions
 
+- `Connectivity Directory Admin`
+- `Connectivity Directory Bind`
+- `Connectivity Directory Read`
 
 ## Example Usage
 
@@ -44,9 +49,7 @@ Read-Only:
 - `name` (String)
 - `service_id` (String)
 - `tcp_port` (Number)
-- `tls_settings` (Attributes) TLS settings for a connectivity service.
-
-If omitted, the default mode (`verify_full`) is used. (see [below for nested schema](#nestedatt--result--tls_settings))
+- `tls_settings` (Attributes) TLS settings for a connectivity service. (see [below for nested schema](#nestedatt--result--tls_settings))
 - `type` (String) Available values: "tcp", "http".
 - `updated_at` (String)
 
@@ -89,3 +92,10 @@ Read-Only:
 - `"verify_full"` — verify certificate chain and hostname (default)
 - `"verify_ca"` — verify certificate chain only, skip hostname check
 - `"disabled"` — do not verify the server certificate at all
+
+`disabled` cannot be combined with `certificate_authority`: a custom CA is
+only used to verify the server certificate.
+- `certificate_authority` (String) UUID of the custom CA certificate or chain.
+- `client_certificate` (String) UUID of the mTLS client certificate and private key.
+
+

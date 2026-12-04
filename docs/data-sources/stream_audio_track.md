@@ -3,13 +3,15 @@ page_title: "cloudflare_stream_audio_track Data Source - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Stream ReadStream Write
+  AI Search Index EngineStream Metadata ReadStream ReadStream Write
 ---
 
 # cloudflare_stream_audio_track (Data Source)
 
 Accepted Permissions
 
+- `AI Search Index Engine`
+- `Stream Metadata Read`
 - `Stream Read`
 - `Stream Write`
 
@@ -44,3 +46,5 @@ Read-Only:
 - `status` (String) Specifies the processing status of the video.
 Available values: "queued", "ready", "error".
 - `uid` (String) A Cloudflare-generated unique identifier for a media item.
+
+

@@ -47,3 +47,5 @@ Available values: "ip", "redirect", "hostname", "asn".
 - `name` (String) An informative name for the list. Use this name in filter and rule expressions.
 - `num_items` (Number) The number of items in the list.
 - `num_referencing_filters` (Number) The number of [filters](/api/resources/filters/) referencing the list.
+
+

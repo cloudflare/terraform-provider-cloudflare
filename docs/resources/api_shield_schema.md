@@ -84,3 +84,4 @@ Read-Only:
 - `code` (Number) Code that identifies the event that occurred.
 - `locations` (List of String) JSONPath location(s) in the schema where these events were encountered.  See [https://goessner.net/articles/JsonPath/](https://goessner.net/articles/JsonPath/) for JSONPath specification.
 - `message` (String) Diagnostic message that describes the event.
+

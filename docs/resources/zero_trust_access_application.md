@@ -2,7 +2,7 @@
 page_title: "cloudflare_zero_trust_access_application Resource - Cloudflare"
 subcategory: ""
 description: |-
-
+  
 ---
 
 # cloudflare_zero_trust_access_application (Resource)
@@ -169,7 +169,7 @@ resource "cloudflare_zero_trust_access_application" "infrastructure_application_
 - `policies` (Attributes List) The policies that Access applies to the application, in ascending order of precedence. Items can reference existing policies or create new policies exclusive to the application. (see [below for nested schema](#nestedatt--policies))
 - `read_service_tokens_from_header` (String) Allows matching Access Service Tokens passed HTTP in a single header with this name.
 This works as an alternative to the (CF-Access-Client-Id, CF-Access-Client-Secret) pair of headers.
-The header value will be interpreted as a json object similar to:
+The header value will be interpreted as a json object similar to: 
   {
     "cf-access-client-id": "88bf3b6d86161464f6509f7219099e57.access.example.com",
     "cf-access-client-secret": "bdd31cbc4dec990953e39163fbbb194c93313ca9f0a6e420346af9d326b1d2a5"
@@ -233,6 +233,7 @@ Required:
 - `behavior` (String) The behavior to apply to matching requests.
 Available value: "public".
 - `path_pattern` (String) The request path pattern to match. Wildcards (`*`) are supported, but each path segment may have at most one wildcard. Unlike the `uri` in public destinations, override path patterns do not implicitly cover subpaths; to do that, use a wildcard.
+
 
 
 <a id="nestedatt--footer_links"></a>
@@ -1273,3 +1274,5 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_zero_trust_access_application.example '<{accounts|zones}/{account_id|zone_id}>/<app_id>'
 ```
+
+

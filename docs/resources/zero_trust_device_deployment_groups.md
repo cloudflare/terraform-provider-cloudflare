@@ -2,12 +2,16 @@
 page_title: "cloudflare_zero_trust_device_deployment_groups Resource - Cloudflare"
 subcategory: ""
 description: |-
-
+  Accepted Permissions
+  Zero Trust ReadZero Trust Write
 ---
 
 # cloudflare_zero_trust_device_deployment_groups (Resource)
 
+Accepted Permissions
 
+- `Zero Trust Read`
+- `Zero Trust Write`
 
 ## Example Usage
 
@@ -57,3 +61,5 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_zero_trust_device_deployment_groups.example '<account_id>/<group_id>'
 ```
+
+

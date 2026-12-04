@@ -3,15 +3,20 @@ page_title: "cloudflare_queue Data Source - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Queues ReadQueues WriteWorkers Scripts ReadWorkers Scripts Write
+  Queues Metadata ReadQueues ReadQueues WriteWorkers AdminWorkers Content Read-OnlyWorkers EditorWorkers Metadata Read-OnlyWorkers Scripts ReadWorkers Scripts Write
 ---
 
 # cloudflare_queue (Data Source)
 
 Accepted Permissions
 
+- `Queues Metadata Read`
 - `Queues Read`
 - `Queues Write`
+- `Workers Admin`
+- `Workers Content Read-Only`
+- `Workers Editor`
+- `Workers Metadata Read-Only`
 - `Workers Scripts Read`
 - `Workers Scripts Write`
 
@@ -57,7 +62,7 @@ Read-Only:
 - `created_on` (String)
 - `dead_letter_queue` (String) Name of the dead letter queue, or empty string if not configured
 - `queue_name` (String)
-- `script_name` (String) Name of a Worker
+- `script_name` (String) For `type: worker`: Name of a Worker
 - `settings` (Attributes) (see [below for nested schema](#nestedatt--consumers--settings))
 - `type` (String) Available values: "worker", "http_pull".
 
@@ -93,3 +98,5 @@ Read-Only:
 - `delivery_delay` (Number) Number of seconds to delay delivery of all messages to consumers.
 - `delivery_paused` (Boolean) Indicates if message delivery to consumers is currently paused.
 - `message_retention_period` (Number) Number of seconds after which an unconsumed message will be delayed.
+
+

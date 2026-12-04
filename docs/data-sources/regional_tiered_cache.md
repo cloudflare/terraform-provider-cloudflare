@@ -37,3 +37,5 @@ data "cloudflare_regional_tiered_cache" "example_regional_tiered_cache" {
 - `modified_on` (String) Last time this setting was modified.
 - `value` (String) Value of the Regional Tiered Cache zone setting.
 Available values: "on", "off".
+
+

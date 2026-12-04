@@ -2,12 +2,16 @@
 page_title: "cloudflare_zero_trust_gateway_proxy_endpoint Data Source - Cloudflare"
 subcategory: ""
 description: |-
-
+  Accepted Permissions
+  Zero Trust ReadZero Trust Write
 ---
 
 # cloudflare_zero_trust_gateway_proxy_endpoint (Data Source)
 
+Accepted Permissions
 
+- `Zero Trust Read`
+- `Zero Trust Write`
 
 ## Example Usage
 
@@ -31,7 +35,7 @@ data "cloudflare_zero_trust_gateway_proxy_endpoint" "example_zero_trust_gateway_
 
 - `created_at` (String)
 - `id` (String) The ID of this resource.
-- `ips` (List of String) Specify the list of CIDRs to restrict ingress connections.
+- `ips` (List of String) For `kind: ip`: Specify the list of CIDRs to restrict ingress connections.
 - `kind` (String) The proxy endpoint kind
 Available values: "ip", "identity".
 - `name` (String) Specify the name of the proxy endpoint.
@@ -70,3 +74,5 @@ results is unspecified. Supported values:
 Available values: "name", "created_at", "updated_at".
 - `search` (String) Case-insensitive substring match on the endpoint name. When combined
 with `filter`, both must match (logical AND).
+
+

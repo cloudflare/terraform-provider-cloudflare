@@ -44,3 +44,5 @@ Available values: "aws_s3", "cloudflare_r2", "gcp_storage", "azure_storage", "oc
 Read-Only:
 
 - `host` (String) Host to perform Cloud Connection to
+
+

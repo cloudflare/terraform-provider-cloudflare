@@ -43,7 +43,7 @@ Read-Only:
 - `actions` (Attributes List) List actions patterns. (see [below for nested schema](#nestedatt--result--actions))
 - `enabled` (Boolean) Routing rule status.
 - `id` (String) Routing rule identifier.
-- `matchers` (Attributes List) Matching patterns to forward to your actions. (see [below for nested schema](#nestedatt--result--matchers))
+- `matchers` (Attributes List) Matching patterns to forward to your actions. Creating or updating a rule requires exactly one matcher. (see [below for nested schema](#nestedatt--result--matchers))
 - `name` (String) Routing rule name.
 - `priority` (Number) Priority of the routing rule.
 - `tag` (String, Deprecated) Routing rule tag. (Deprecated, replaced by routing rule identifier)
@@ -63,8 +63,10 @@ Available values: "drop", "forward", "worker".
 
 Read-Only:
 
-- `field` (String) Field for type matcher.
+- `field` (String) Field for type matcher. Required for `literal` matchers, and must be `to`.
 Available values: "to".
 - `type` (String) Type of matcher.
 Available values: "all", "literal".
 - `value` (String) Value for matcher.
+
+

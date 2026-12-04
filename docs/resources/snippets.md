@@ -2,7 +2,7 @@
 page_title: "cloudflare_snippets Resource - Cloudflare"
 subcategory: ""
 description: |-
-
+  
 ---
 
 # cloudflare_snippets (Resource)

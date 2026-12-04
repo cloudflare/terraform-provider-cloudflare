@@ -3,7 +3,7 @@ page_title: "cloudflare_notification_policy Resource - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Account Settings ReadAccount Settings WriteNotifications ReadNotifications WriteZero Trust: PII Read
+  Account Settings ReadAccount Settings WriteNotifications ReadNotifications WriteObservability ReadObservability WriteZero Trust: PII Read
 ---
 
 # cloudflare_notification_policy (Resource)
@@ -14,6 +14,8 @@ Accepted Permissions
 - `Account Settings Write`
 - `Notifications Read`
 - `Notifications Write`
+- `Observability Read`
+- `Observability Write`
 - `Zero Trust: PII Read`
 
 ## Example Usage
@@ -44,12 +46,18 @@ resource "cloudflare_notification_policy" "example_notification_policy" {
     affected_locations = ["string"]
     airport_code = ["string"]
     alert_trigger_preferences = ["string"]
+    alert_trigger_preferences_long_window = ["4h"]
+    alert_trigger_preferences_minimum_threshold = ["string"]
+    alert_trigger_preferences_operator = [">"]
+    alert_trigger_preferences_short_window = ["5m"]
     alert_trigger_preferences_value = ["string"]
+    check_id = ["699d9864-2c56-4d2e-855e-9661899b7252"]
     enabled = ["string"]
     environment = ["string"]
     event = ["string"]
     event_source = ["string"]
     event_type = ["string"]
+    execution_interval = ["5m"]
     group_by = ["string"]
     health_check_id = ["string"]
     incident_impact = ["INCIDENT_IMPACT_NONE"]
@@ -66,16 +74,19 @@ resource "cloudflare_notification_policy" "example_notification_policy" {
     product = ["string"]
     project_id = ["string"]
     protocol = ["string"]
+    query_id = ["string"]
     query_tag = ["string"]
     requests_per_second = ["string"]
     selectors = ["string"]
     services = ["string"]
     slo = ["99.9"]
+    source = ["sql_api"]
     status = ["string"]
     target_hostname = ["string"]
     target_ip = ["string"]
     target_zone_name = ["string"]
     token_id = ["x"]
+    total_spend_dollars = ["100"]
     traffic_exclusions = ["security_events"]
     tunnel_id = ["string"]
     tunnel_name = ["string"]
@@ -160,6 +171,7 @@ Optional:
 - `alert_trigger_preferences_operator` (List of String) Used for configuring custom_analytics, which requires it. Takes exactly one value, the operator that compares the result with alert_trigger_preferences_value. It must be `<` unless alert_trigger_preferences is threshold.
 - `alert_trigger_preferences_short_window` (List of String) Usage depends on specific alert type. Takes at most one value, a duration such as `5m`. custom_analytics requires it, and it must be at least 1m there. queues_lag_alert requires it, at least 5m.
 - `alert_trigger_preferences_value` (List of String) Usage depends on specific alert type
+- `check_id` (List of String) Used for configuring magic_endpoint_healthcheck_alert. Takes one or more health check IDs, each a UUID. That alert type requires check_id together with alert_trigger_preferences set to slo, a numeric alert_trigger_preferences_value, and selectors set to failures.
 - `enabled` (List of String) Used for configuring load_balancing_pool_enablement_alert
 - `environment` (List of String) Used for configuring pages_event_alert
 - `event` (List of String) Used for configuring pages_event_alert
@@ -182,6 +194,7 @@ Optional:
 - `product` (List of String) Used for configuring billing_usage_alert
 - `project_id` (List of String) Used for configuring pages_event_alert
 - `protocol` (List of String) Used for configuring advanced_ddos_attack_l4_alert
+- `query_id` (List of String) Used for configuring stakeout_saved_query_daily_digest_alert and stakeout_saved_query_immediate_alert, which require it. Takes exactly one value, the saved query ID.
 - `query_tag` (List of String) Usage depends on specific alert type
 - `requests_per_second` (List of String) Used for configuring advanced_ddos_attack_l7_alert
 - `selectors` (List of String) Usage depends on specific alert type
@@ -208,3 +221,5 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_notification_policy.example '<account_id>/<policy_id>'
 ```
+
+

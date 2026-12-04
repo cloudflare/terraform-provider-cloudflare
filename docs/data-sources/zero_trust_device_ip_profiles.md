@@ -48,3 +48,5 @@ Read-Only:
 - `precedence` (Number) The precedence of the Device IP profile. Lower values indicate higher precedence. Device IP profile will be evaluated in ascending order of this field.
 - `subnet_id` (String) The ID of the Subnet.
 - `updated_at` (String) The RFC3339Nano timestamp when the Device IP profile was last updated.
+
+

@@ -39,3 +39,5 @@ data "cloudflare_dns_zone_transfers_tsig" "example_dns_zone_transfers_tsig" {
 - `id` (String) The ID of this resource.
 - `name` (String) TSIG key name.
 - `secret` (String, Sensitive) TSIG secret.
+
+

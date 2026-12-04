@@ -3,13 +3,14 @@ page_title: "cloudflare_workers_kv_namespace Data Source - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Workers KV Storage ReadWorkers KV Storage Write
+  Workers KV Storage Metadata ReadWorkers KV Storage ReadWorkers KV Storage Write
 ---
 
 # cloudflare_workers_kv_namespace (Data Source)
 
 Accepted Permissions
 
+- `Workers KV Storage Metadata Read`
 - `Workers KV Storage Read`
 - `Workers KV Storage Write`
 
@@ -50,3 +51,5 @@ Optional:
 Available values: "asc", "desc".
 - `order` (String) Namespace field to sort by (`id` or `title`).
 Available values: "id", "title".
+
+

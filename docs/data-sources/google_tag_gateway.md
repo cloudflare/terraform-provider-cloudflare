@@ -33,7 +33,9 @@ data "cloudflare_google_tag_gateway" "example_google_tag_gateway" {
 
 - `enabled` (Boolean) Enables or disables Google Tag Gateway for this zone.
 - `endpoint` (String) Specifies the endpoint path for proxying Google Tag Manager requests. Use an absolute path starting with '/', with no nested paths and alphanumeric characters only (e.g. /metrics).
-- `hide_original_ip` (Boolean) Hides the original client IP address from Google when enabled.
+- `hide_original_ip` (Boolean, Deprecated) Deprecated. This value is stored but has no effect on traffic. Optional in requests: if omitted, the previously stored value is kept. Responses always include it.
 - `id` (String) Identifier.
 - `measurement_id` (String) Specify the Google Tag Manager container or measurement ID (e.g. GTM-XXXXXXX or G-XXXXXXXXXX).
 - `set_up_tag` (Boolean) Set up the associated Google Tag on the zone automatically when enabled.
+
+

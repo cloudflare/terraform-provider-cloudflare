@@ -38,6 +38,7 @@ resource "cloudflare_pipeline" "example_pipeline" {
 - `failure_reason` (String) Indicates the reason for the failure of the Pipeline.
 - `id` (String) Indicates a unique identifier for this pipeline.
 - `modified_at` (String)
+- `outdated` (Boolean) Indicates that a stream or sink has a newer version than the one this pipeline uses. Update Pipeline Tables moves the pipeline to the latest versions.
 - `status` (String) Indicates the current status of the Pipeline.
 - `tables` (Attributes List) List of streams and sinks used by this pipeline. (see [below for nested schema](#nestedatt--tables))
 
@@ -60,3 +61,5 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_pipeline.example '<account_id>/<pipeline_id>'
 ```
+
+

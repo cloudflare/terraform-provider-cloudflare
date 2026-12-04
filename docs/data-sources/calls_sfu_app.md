@@ -3,7 +3,7 @@ page_title: "cloudflare_calls_sfu_app Data Source - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Calls ReadCalls Write
+  Calls ReadCalls WriteRealtimeRealtime AdminRealtime Read
 ---
 
 # cloudflare_calls_sfu_app (Data Source)
@@ -12,6 +12,9 @@ Accepted Permissions
 
 - `Calls Read`
 - `Calls Write`
+- `Realtime`
+- `Realtime Admin`
+- `Realtime Read`
 
 ## Example Usage
 
@@ -36,3 +39,5 @@ data "cloudflare_calls_sfu_app" "example_calls_sfu_app" {
 - `modified` (String) The date and time the item was last modified.
 - `name` (String) A short description of a Realtime SFU app, not shown to end users.
 - `uid` (String) A Cloudflare-generated unique identifier for a item.
+
+

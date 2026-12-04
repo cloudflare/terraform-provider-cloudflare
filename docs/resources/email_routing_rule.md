@@ -41,7 +41,7 @@ resource "cloudflare_email_routing_rule" "example_email_routing_rule" {
 ### Required
 
 - `actions` (Attributes List) List actions patterns. (see [below for nested schema](#nestedatt--actions))
-- `matchers` (Attributes List) Matching patterns to forward to your actions. (see [below for nested schema](#nestedatt--matchers))
+- `matchers` (Attributes List) Matching patterns to forward to your actions. Creating or updating a rule requires exactly one matcher. (see [below for nested schema](#nestedatt--matchers))
 - `zone_id` (String) Identifier.
 
 ### Optional
@@ -84,7 +84,7 @@ Available values: "all", "literal".
 
 Optional:
 
-- `field` (String) Field for type matcher.
+- `field` (String) Field for type matcher. Required for `literal` matchers, and must be `to`.
 Available values: "to".
 - `value` (String) Value for matcher.
 
@@ -95,3 +95,5 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_email_routing_rule.example '<zone_id>/<rule_identifier>'
 ```
+
+

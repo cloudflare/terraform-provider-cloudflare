@@ -3,13 +3,21 @@ page_title: "cloudflare_worker Resource - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Workers Scripts ReadWorkers Scripts WriteWorkers Tail Read
+  Individual Workers AdminIndividual Workers Content Read-OnlyIndividual Workers EditorIndividual Workers Metadata Read-OnlyWorkers AdminWorkers Content Read-OnlyWorkers EditorWorkers Metadata Read-OnlyWorkers Scripts ReadWorkers Scripts WriteWorkers Tail Read
 ---
 
 # cloudflare_worker (Resource)
 
 Accepted Permissions
 
+- `Individual Workers Admin`
+- `Individual Workers Content Read-Only`
+- `Individual Workers Editor`
+- `Individual Workers Metadata Read-Only`
+- `Workers Admin`
+- `Workers Content Read-Only`
+- `Workers Editor`
+- `Workers Metadata Read-Only`
 - `Workers Scripts Read`
 - `Workers Scripts Write`
 - `Workers Tail Read`
@@ -22,6 +30,11 @@ resource "cloudflare_worker" "example_worker" {
   name = "my-worker"
   logpush = true
   observability = {
+    agents = {
+      enabled = true
+      head_sampling_rate = 1
+      persist = true
+    }
     enabled = true
     head_sampling_rate = 1
     issues = {
@@ -59,6 +72,11 @@ resource "cloudflare_worker" "example_worker" {
     }
     logpush = true
     observability = {
+      agents = {
+        enabled = true
+        head_sampling_rate = 1
+        persist = true
+      }
       enabled = true
       head_sampling_rate = 1
       issues = {
@@ -129,12 +147,23 @@ resource "cloudflare_worker" "example_worker" {
 
 Optional:
 
+- `agents` (Attributes) Agents observability settings for the Worker. (see [below for nested schema](#nestedatt--observability--agents))
 - `enabled` (Boolean) Whether observability is enabled for the Worker.
 - `head_sampling_rate` (Number) The sampling rate for observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
 - `issues` (Attributes) Real-time Issues settings for the Worker. (see [below for nested schema](#nestedatt--observability--issues))
 - `logs` (Attributes) Log settings for the Worker. (see [below for nested schema](#nestedatt--observability--logs))
 - `redact_query_string` (Boolean) Whether query strings are removed from request URLs in logs and traces.
 - `traces` (Attributes) Trace settings for the Worker. (see [below for nested schema](#nestedatt--observability--traces))
+
+<a id="nestedatt--observability--agents"></a>
+### Nested Schema for `observability.agents`
+
+Optional:
+
+- `enabled` (Boolean) Whether Agents observability is enabled for the Worker.
+- `head_sampling_rate` (Number) The sampling rate for Agents observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
+- `persist` (Boolean) Whether Agents observability data is persisted for the Worker.
+
 
 <a id="nestedatt--observability--issues"></a>
 ### Nested Schema for `observability.issues`
@@ -217,12 +246,23 @@ Optional:
 
 Optional:
 
+- `agents` (Attributes) Agents observability settings for the Worker. (see [below for nested schema](#nestedatt--previews_base_config--observability--agents))
 - `enabled` (Boolean) Whether observability is enabled for the Worker.
 - `head_sampling_rate` (Number) The sampling rate for observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
 - `issues` (Attributes) Real-time Issues settings for the Worker. (see [below for nested schema](#nestedatt--previews_base_config--observability--issues))
 - `logs` (Attributes) Log settings for the Worker. (see [below for nested schema](#nestedatt--previews_base_config--observability--logs))
 - `redact_query_string` (Boolean) Whether query strings are removed from request URLs in logs and traces.
 - `traces` (Attributes) Trace settings for the Worker. (see [below for nested schema](#nestedatt--previews_base_config--observability--traces))
+
+<a id="nestedatt--previews_base_config--observability--agents"></a>
+### Nested Schema for `previews_base_config.observability.agents`
+
+Optional:
+
+- `enabled` (Boolean) Whether Agents observability is enabled for the Worker.
+- `head_sampling_rate` (Number) The sampling rate for Agents observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
+- `persist` (Boolean) Whether Agents observability data is persisted for the Worker.
+
 
 <a id="nestedatt--previews_base_config--observability--issues"></a>
 ### Nested Schema for `previews_base_config.observability.issues`
@@ -266,6 +306,8 @@ Optional:
 - `host` (String) TCP host and port for targeted placement.
 - `hostname` (String) HTTP hostname for targeted placement.
 - `mode` (String) Enables [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement).
+
+Targeted placement mode.
 Available values: "smart", "targeted".
 - `region` (String) Cloud region for targeted placement in format 'provider:region'.
 - `target` (Attributes List) Array of placement targets (currently limited to single target). (see [below for nested schema](#nestedatt--previews_base_config--placement--target))
@@ -382,3 +424,5 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_worker.example '<account_id>/<worker_id>'
 ```
+
+

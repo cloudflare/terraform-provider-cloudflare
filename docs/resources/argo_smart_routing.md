@@ -3,13 +3,19 @@ page_title: "cloudflare_argo_smart_routing Resource - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Zone Settings ReadZone Settings Write
+  Workers AdminWorkers Content Read-OnlyWorkers EditorWorkers Metadata Read-OnlyWorkers Routes ReadWorkers Routes WriteZone Settings ReadZone Settings Write
 ---
 
 # cloudflare_argo_smart_routing (Resource)
 
 Accepted Permissions
 
+- `Workers Admin`
+- `Workers Content Read-Only`
+- `Workers Editor`
+- `Workers Metadata Read-Only`
+- `Workers Routes Read`
+- `Workers Routes Write`
 - `Zone Settings Read`
 - `Zone Settings Write`
 
@@ -44,3 +50,5 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_argo_smart_routing.example '<zone_id>'
 ```
+
+

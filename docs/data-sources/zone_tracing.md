@@ -2,12 +2,16 @@
 page_title: "cloudflare_zone_tracing Data Source - Cloudflare"
 subcategory: ""
 description: |-
-
+  Accepted Permissions
+  Zone Observability ReadZone Observability Write
 ---
 
 # cloudflare_zone_tracing (Data Source)
 
+Accepted Permissions
 
+- `Zone Observability Read`
+- `Zone Observability Write`
 
 ## Example Usage
 
@@ -34,3 +38,5 @@ data "cloudflare_zone_tracing" "example_zone_tracing" {
 - `propagation_policy` (String) When inbound trace context may be continued. Authenticated propagation is not supported yet.
 Available values: "accept", "authenticated", "reject".
 - `sampling_ratio` (Number) The ratio of requests sampled for tracing, from 0 to 1.
+
+

@@ -25,6 +25,7 @@ resource "cloudflare_spectrum_application" "example_spectrum_application" {
   protocol = "tcp/22"
   traffic_type = "direct"
   argo_smart_routing = true
+  edge_alpn_protocols = ["h2"]
   edge_ips = {
     connectivity = "all"
     type = "dynamic"
@@ -57,6 +58,8 @@ resource "cloudflare_spectrum_application" "example_spectrum_application" {
 
 - `argo_smart_routing` (Boolean) Enables Argo Smart Routing for this application.
 Notes: Only available for TCP or UDP applications with traffic_type set to "direct".
+- `edge_alpn_protocols` (List of String) ALPN protocol IDs the edge offers on client TLS connections, in preference order, for example `["h2"]` for gRPC or `["postgresql"]` for PostgreSQL direct TLS. When set, clients that offer none of these protocols, or no ALPN at all, are disconnected. Empty means no ALPN.
+Notes: Requires tls "flexible", "full" or "strict", and is not available with traffic_type "ftp". IDs are case-sensitive and unique, each 1 to 255 bytes; the list encodes to at most 65535 bytes, counting each ID plus one length byte.
 - `edge_ips` (Attributes) The anycast edge IP configuration for the hostname of this application. (see [below for nested schema](#nestedatt--edge_ips))
 - `ip_firewall` (Boolean) Enables IP Access Rules for this application.
 Notes: Only available for TCP applications.
@@ -64,12 +67,14 @@ Notes: Only available for TCP applications.
 - `origin_dns` (Attributes) The name and type of DNS record for the Spectrum application. (see [below for nested schema](#nestedatt--origin_dns))
 - `origin_port` (Dynamic) The destination port at the origin. Only specified in conjunction with origin_dns. May use an integer to specify a single origin port, for example `1000`, or a string to specify a range of origin ports, for example `"1000-2000"`.
 Notes: If specifying a port range, the number of ports in the range must match the number of ports specified in the "protocol" field.
-- `origin_worker_id` (String) Optional Worker script tag (worker ID) to use as the application's origin. Only supported for TCP applications with traffic_type "worker"; mutually exclusive with origin_direct, origin_dns, origin_port, proxy_protocol, and argo_smart_routing. tls may only be "off" or "flexible".
+- `origin_worker_id` (String) Optional Worker script tag (worker ID) to use as the application's origin. Requires traffic_type "worker"; mutually exclusive with origin_direct, origin_dns, origin_port, proxy_protocol, and argo_smart_routing. For TCP applications, tls may be "off" or "flexible"; UDP applications require tls "off".
 - `proxy_protocol` (String) Enables Proxy Protocol to the origin. Refer to [Enable Proxy protocol](https://developers.cloudflare.com/spectrum/getting-started/proxy-protocol/) for implementation details on PROXY Protocol V1, PROXY Protocol V2, and Simple Proxy Protocol.
 Available values: "off", "v1", "v2", "simple".
 - `tls` (String) The type of TLS termination associated with the application.
 Available values: "off", "flexible", "full", "strict".
 - `traffic_type` (String) Determines how data travels from the edge to your origin. When set to "direct", Spectrum will send traffic directly to your origin, and the application's type is derived from the `protocol`. When set to "http" or "https", Spectrum will apply Cloudflare's HTTP/HTTPS features as it sends traffic to your origin, and the application type matches this property exactly. When set to "worker", traffic is sent to the Worker specified by `origin_worker_id`.
+
+Determines how traffic is sent to the origin. If absent, defaults to "direct". Direct mode uses origin_direct. Worker mode requires origin_worker_id, TCP or UDP with a single port, and CNAME DNS; origin_worker_id and origin_direct are mutually exclusive. A PAYG zone may have at most one Worker application per transport (one TCP and one UDP); creating another for the same transport, or converting another application to Worker while that quota is full, is rejected with error code 11034 and HTTP status 400.
 Available values: "direct", "http", "https", "worker".
 - `virtual_network_id` (String) Optional UUID of a virtual network for routing origin traffic through tunnel virtual networks.
 
@@ -78,6 +83,9 @@ Available values: "direct", "http", "https", "worker".
 - `created_on` (String) When the Application was created.
 - `id` (String) App identifier.
 - `modified_on` (String) When the Application was last modified.
+- `origin_worker_name` (String) Name of the Worker origin. Omitted when the Worker is not found or its name cannot be resolved.
+- `origin_worker_status` (String) Lookup status of the Worker origin. Unknown indicates that its name could not be resolved. Only returned for Worker origins.
+Available values: "available", "not_found", "unknown".
 
 <a id="nestedatt--dns"></a>
 ### Nested Schema for `dns`
@@ -94,10 +102,12 @@ Available values: "CNAME", "ADDRESS".
 
 Optional:
 
-- `connectivity` (String) The IP versions supported for inbound connections on Spectrum anycast IPs.
+- `connectivity` (String) For `type: dynamic`: The IP versions supported for inbound connections on Spectrum anycast IPs.
 Available values: "all", "ipv4", "ipv6".
-- `ips` (List of String) The array of customer owned IPs we broadcast via anycast for this hostname and application.
-- `type` (String) The type of edge IP configuration specified. Dynamically allocated edge IPs use Spectrum anycast IPs in accordance with the connectivity you specify. Only valid with CNAME DNS names.
+- `ips` (List of String) For `type: static`: The array of customer owned IPs we broadcast via anycast for this hostname and application.
+- `type` (String) For `type: dynamic`: The type of edge IP configuration specified. Dynamically allocated edge IPs use Spectrum anycast IPs in accordance with the connectivity you specify. Only valid with CNAME DNS names.
+
+For `type: static`: The type of edge IP configuration specified. Statically allocated edge IPs use customer IPs in accordance with the ips array you specify. Only valid with ADDRESS DNS names.
 Available values: "dynamic", "static".
 
 
@@ -118,3 +128,5 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_spectrum_application.example '<zone_id>/<app_id>'
 ```
+
+

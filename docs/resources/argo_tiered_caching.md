@@ -2,7 +2,7 @@
 page_title: "cloudflare_argo_tiered_caching Resource - Cloudflare"
 subcategory: ""
 description: |-
-
+  
 ---
 
 # cloudflare_argo_tiered_caching (Resource)
@@ -23,7 +23,7 @@ resource "cloudflare_argo_tiered_caching" "example_argo_tiered_caching" {
 
 ### Required
 
-- `value` (String) Enables Tiered Caching.
+- `value` (String) Enables or disables Tiered Cache.
 Available values: "on", "off".
 - `zone_id` (String) Identifier.
 
@@ -40,3 +40,5 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_argo_tiered_caching.example '<zone_id>'
 ```
+
+

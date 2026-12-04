@@ -3,7 +3,7 @@ page_title: "cloudflare_zero_trust_access_custom_page Resource - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Access: Custom Pages ReadAccess: Custom Pages Write
+  Access: Custom Pages ReadAccess: Custom Pages WriteZero Trust ReadZero Trust Write
 ---
 
 # cloudflare_zero_trust_access_custom_page (Resource)
@@ -12,6 +12,8 @@ Accepted Permissions
 
 - `Access: Custom Pages Read`
 - `Access: Custom Pages Write`
+- `Zero Trust Read`
+- `Zero Trust Write`
 
 ## Example Usage
 
@@ -62,3 +64,5 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_zero_trust_access_custom_page.example '<account_id>/<custom_page_id>'
 ```
+
+

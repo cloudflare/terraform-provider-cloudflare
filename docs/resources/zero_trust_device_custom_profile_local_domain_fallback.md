@@ -48,8 +48,8 @@ Required:
 
 Optional:
 
-- `description` (String) A description of the fallback domain, displayed in the client UI.
-- `dns_server` (List of String) A list of IP addresses to handle domain resolution.
+- `description` (String) A description of the fallback domain, displayed in the client UI. Null is treated as an empty description.
+- `dns_server` (List of String) A list of IP addresses to handle domain resolution. Null is treated as an empty list.
 
 ## Import
 
@@ -58,3 +58,5 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_zero_trust_device_custom_profile_local_domain_fallback.example '<account_id>/<policy_id>'
 ```
+
+

@@ -278,3 +278,5 @@ Read-Only:
 - `id` (String) Identifier
 - `last_name` (String) User's last name
 - `two_factor_authentication_enabled` (Boolean) Indicates whether two-factor authentication is enabled for the user account. Does not apply to API authentication.
+
+

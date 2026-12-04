@@ -2,12 +2,16 @@
 page_title: "cloudflare_load_balancer_monitor_group Data Source - Cloudflare"
 subcategory: ""
 description: |-
-
+  Accepted Permissions
+  Load Balancing: Monitors and Pools ReadLoad Balancing: Monitors and Pools Write
 ---
 
 # cloudflare_load_balancer_monitor_group (Data Source)
 
+Accepted Permissions
 
+- `Load Balancing: Monitors and Pools Read`
+- `Load Balancing: Monitors and Pools Write`
 
 ## Example Usage
 
@@ -45,3 +49,5 @@ Read-Only:
 - `monitoring_only` (Boolean) Whether this monitor is used for monitoring only (does not affect pool health)
 - `must_be_healthy` (Boolean) Whether this monitor must be healthy for the pool to be considered healthy
 - `updated_at` (String) The timestamp of when the monitor group member was last updated
+
+

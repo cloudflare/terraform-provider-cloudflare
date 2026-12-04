@@ -40,6 +40,7 @@ data "cloudflare_pipeline" "example_pipeline" {
 - `id` (String) Specifies the public ID of the pipeline.
 - `modified_at` (String)
 - `name` (String) Indicates the name of the Pipeline.
+- `outdated` (Boolean) Indicates that a stream or sink has a newer version than the one this pipeline uses. Update Pipeline Tables moves the pipeline to the latest versions.
 - `sql` (String) Specifies SQL for the Pipeline processing flow.
 - `status` (String) Indicates the current status of the Pipeline.
 - `tables` (Attributes List) List of streams and sinks used by this pipeline. (see [below for nested schema](#nestedatt--tables))
@@ -55,3 +56,5 @@ Read-Only:
 - `type` (String) Type of the connection.
 Available values: "stream", "sink".
 - `version` (Number) Current version of the connection used by this pipeline.
+
+

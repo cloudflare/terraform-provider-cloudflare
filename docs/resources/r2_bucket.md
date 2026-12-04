@@ -3,13 +3,14 @@ page_title: "cloudflare_r2_bucket Resource - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Workers R2 Storage Write
+  Auto Rag Write Run EngineWorkers R2 Storage Write
 ---
 
 # cloudflare_r2_bucket (Resource)
 
 Accepted Permissions
 
+- `Auto Rag Write Run Engine`
 - `Workers R2 Storage Write`
 
 ## Example Usage
@@ -53,3 +54,5 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_r2_bucket.example '<account_id>/<bucket_name>/<jurisdiction>'
 ```
+
+

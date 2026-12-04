@@ -3,13 +3,14 @@ page_title: "cloudflare_stream_webhook Data Source - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Stream ReadStream Write
+  Stream Metadata ReadStream ReadStream Write
 ---
 
 # cloudflare_stream_webhook (Data Source)
 
 Accepted Permissions
 
+- `Stream Metadata Read`
 - `Stream Read`
 - `Stream Write`
 
@@ -33,3 +34,5 @@ data "cloudflare_stream_webhook" "example_stream_webhook" {
 - `modified` (String) The date and time the webhook was last modified.
 - `notification_url` (String) The URL where webhooks will be sent.
 - `secret` (String, Sensitive) The secret used to verify webhook signatures.
+
+

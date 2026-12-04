@@ -75,3 +75,5 @@ Read-Only:
 - `magecart_score` (Number) The magecart score of the JavaScript content.
 - `malware_score` (Number) The malware score of the JavaScript content.
 - `obfuscation_score` (Number, Deprecated) The obfuscation score of the JavaScript content. This field has been deprecated in favour of js_integrity_score.
+
+

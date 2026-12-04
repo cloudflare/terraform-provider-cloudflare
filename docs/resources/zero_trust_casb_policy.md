@@ -3,13 +3,15 @@ page_title: "cloudflare_zero_trust_casb_policy Resource - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Zero Trust ReadZero Trust Write
+  CASB ReadCASB WriteZero Trust ReadZero Trust Write
 ---
 
 # cloudflare_zero_trust_casb_policy (Resource)
 
 Accepted Permissions
 
+- `CASB Read`
+- `CASB Write`
 - `Zero Trust Read`
 - `Zero Trust Write`
 
@@ -96,3 +98,5 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_zero_trust_casb_policy.example '<account_id>/<policy_id>'
 ```
+
+

@@ -31,3 +31,5 @@ data "cloudflare_dcv_delegation" "example_dcv_delegation" {
 ### Read-Only
 
 - `uuid` (String) The DCV Delegation unique identifier.
+
+

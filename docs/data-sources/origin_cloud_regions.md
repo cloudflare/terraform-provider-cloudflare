@@ -2,7 +2,7 @@
 page_title: "cloudflare_origin_cloud_regions Data Source - Cloudflare"
 subcategory: ""
 description: |-
-
+  
 ---
 
 # cloudflare_origin_cloud_regions (Data Source)
@@ -43,3 +43,5 @@ Read-Only:
 - `region` (String) Cloud vendor region identifier.
 - `vendor` (String) Cloud vendor hosting the origin.
 Available values: "aws", "azure", "gcp", "oci".
+
+

@@ -3,7 +3,7 @@ page_title: "cloudflare_zero_trust_tunnel_cloudflareds Data Source - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Cloudflare One Connector: cloudflared ReadCloudflare One Connector: cloudflared WriteCloudflare One Connectors ReadCloudflare One Connectors WriteCloudflare Tunnel ReadCloudflare Tunnel Write
+  Cloudflare One Connector: cloudflared ReadCloudflare One Connector: cloudflared WriteCloudflare One Connectors ReadCloudflare One Connectors WriteCloudflare Tunnel ReadCloudflare Tunnel WriteConnectivity Directory AdminConnectivity Directory BindConnectivity Directory Read
 ---
 
 # cloudflare_zero_trust_tunnel_cloudflareds (Data Source)
@@ -16,6 +16,9 @@ Accepted Permissions
 - `Cloudflare One Connectors Write`
 - `Cloudflare Tunnel Read`
 - `Cloudflare Tunnel Write`
+- `Connectivity Directory Admin`
+- `Connectivity Directory Bind`
+- `Connectivity Directory Read`
 
 ## Example Usage
 
@@ -91,3 +94,5 @@ Read-Only:
 - `opened_at` (String) Timestamp of when the connection was established.
 - `origin_ip` (String) The public IP address of the host running cloudflared.
 - `uuid` (String) UUID of the Cloudflare Tunnel connection.
+
+

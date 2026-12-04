@@ -3,13 +3,14 @@ page_title: "cloudflare_workers_route Resource - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Workers Routes ReadWorkers Routes Write
+  Workers Metadata Read-OnlyWorkers Routes ReadWorkers Routes Write
 ---
 
 # cloudflare_workers_route (Resource)
 
 Accepted Permissions
 
+- `Workers Metadata Read-Only`
 - `Workers Routes Read`
 - `Workers Routes Write`
 
@@ -46,3 +47,5 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_workers_route.example '<zone_id>/<route_id>'
 ```
+
+

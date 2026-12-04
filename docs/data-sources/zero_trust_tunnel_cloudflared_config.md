@@ -3,7 +3,7 @@ page_title: "cloudflare_zero_trust_tunnel_cloudflared_config Data Source - Cloud
 subcategory: ""
 description: |-
   Accepted Permissions
-  Cloudflare One Connector: cloudflared ReadCloudflare One Connector: cloudflared WriteCloudflare One Connectors ReadCloudflare One Connectors WriteCloudflare Tunnel ReadCloudflare Tunnel Write
+  Cloudflare One Connector: cloudflared ReadCloudflare One Connector: cloudflared WriteCloudflare One Connectors ReadCloudflare One Connectors WriteCloudflare Tunnel ReadCloudflare Tunnel WriteConnectivity Directory AdminConnectivity Directory BindConnectivity Directory Read
 ---
 
 # cloudflare_zero_trust_tunnel_cloudflared_config (Data Source)
@@ -16,6 +16,9 @@ Accepted Permissions
 - `Cloudflare One Connectors Write`
 - `Cloudflare Tunnel Read`
 - `Cloudflare Tunnel Write`
+- `Connectivity Directory Admin`
+- `Connectivity Directory Bind`
+- `Connectivity Directory Read`
 
 ## Example Usage
 
@@ -122,3 +125,5 @@ Read-Only:
 - `aud_tag` (List of String) Access applications that are allowed to reach this hostname for this Tunnel. Audience tags can be identified in the dashboard or via the List Access policies API.
 - `required` (Boolean) Deny traffic that has not fulfilled Access authorization.
 - `team_name` (String)
+
+

@@ -2,7 +2,7 @@
 page_title: "cloudflare_argo_tiered_caching Data Source - Cloudflare"
 subcategory: ""
 description: |-
-
+  
 ---
 
 # cloudflare_argo_tiered_caching (Data Source)
@@ -31,3 +31,5 @@ data "cloudflare_argo_tiered_caching" "example_argo_tiered_caching" {
 - `modified_on` (String) Last time this setting was modified.
 - `value` (String) Value of the Tiered Cache zone setting.
 Available values: "on", "off".
+
+

@@ -40,3 +40,5 @@ data "cloudflare_nel_setting" "example_nel_setting" {
 Read-Only:
 
 - `enabled` (Boolean) Whether Network Error Logging is enabled for the zone. When enabled, browsers report network errors to Cloudflare's NEL endpoint.
+
+

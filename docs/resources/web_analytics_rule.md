@@ -2,7 +2,7 @@
 page_title: "cloudflare_web_analytics_rule Resource - Cloudflare"
 subcategory: ""
 description: |-
-
+  
 ---
 
 # cloudflare_web_analytics_rule (Resource)

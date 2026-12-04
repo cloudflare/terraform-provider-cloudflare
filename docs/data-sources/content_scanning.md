@@ -34,3 +34,5 @@ data "cloudflare_content_scanning" "example_content_scanning" {
 
 - `modified` (String) Defines the last modification date (ISO 8601) of the Content Scanning status.
 - `value` (String) Defines the status of Content Scanning.
+
+

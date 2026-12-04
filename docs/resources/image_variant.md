@@ -3,13 +3,14 @@ page_title: "cloudflare_image_variant Resource - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Images ReadImages Write
+  Images Metadata ReadImages ReadImages Write
 ---
 
 # cloudflare_image_variant (Resource)
 
 Accepted Permissions
 
+- `Images Metadata Read`
 - `Images Read`
 - `Images Write`
 
@@ -64,3 +65,5 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_image_variant.example '<account_id>/<variant_id>'
 ```
+
+

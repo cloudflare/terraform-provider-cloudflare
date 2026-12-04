@@ -38,8 +38,74 @@ data "cloudflare_dns_record" "example_dns_record" {
 - `comment` (String) Comments or notes about the DNS record. This field has no effect on DNS responses.
 - `comment_modified_on` (String) When the record comment was last modified. Omitted if there is no comment.
 - `content` (String) A valid IPv4 address.
+
+A valid IPv6 address.
+
+A valid hostname. Must not match the record's name.
+
+A valid mail server hostname.
+
+A valid name server host name.
+
+A single Base64-encoded OpenPGP Transferable Public Key (RFC 4880 Section 11.1)
+
+Domain name pointing to the address.
+
+Text content for the record. The content must consist of quoted "character strings" (RFC 1035), each with a length of up to 255 bytes. Strings exceeding this allowed maximum length are automatically split.
+
+Learn more at <https://www.cloudflare.com/learning/dns/dns-records/dns-txt-record/>.
+
+Formatted CAA content. See 'data' to set CAA properties.
+
+Formatted CERT content. See 'data' to set CERT properties.
+
+Formatted DNSKEY content. See 'data' to set DNSKEY properties.
+
+Formatted DS content. See 'data' to set DS properties.
+
+Formatted HTTPS content. See 'data' to set HTTPS properties.
+
+Formatted LOC content. See 'data' to set LOC properties.
+
+Formatted NAPTR content. See 'data' to set NAPTR properties.
+
+Formatted SMIMEA content. See 'data' to set SMIMEA properties.
+
+Priority, weight, port, and SRV target. See 'data' for setting the individual component values.
+
+Formatted SSHFP content. See 'data' to set SSHFP properties.
+
+Formatted SVCB content. See 'data' to set SVCB properties.
+
+Formatted TLSA content. See 'data' to set TLSA properties.
+
+Formatted URI content. See 'data' to set URI properties.
 - `created_on` (String) When the record was created.
-- `data` (Attributes) Components of a MX record. (see [below for nested schema](#nestedatt--data))
+- `data` (Attributes) Components of a CAA record.
+
+Components of a CERT record.
+
+Components of a DNSKEY record.
+
+Components of a DS record.
+
+Components of a HTTPS record.
+
+Components of a LOC record.
+
+Components of a NAPTR record.
+
+Components of a SMIMEA record.
+
+Components of a SRV record.
+
+Components of a SSHFP record.
+
+Components of a SVCB record.
+
+Components of a TLSA record.
+
+Components of a URI record. (see [below for nested schema](#nestedatt--data))
 - `id` (String) Identifier.
 - `meta` (Attributes) Extra Cloudflare-specific metadata about the record. (see [below for nested schema](#nestedatt--meta))
 - `modified_on` (String) When the record was last modified.
@@ -62,19 +128,21 @@ Optional:
 
 - `comment` (Attributes) (see [below for nested schema](#nestedatt--filter--comment))
 - `content` (Attributes) (see [below for nested schema](#nestedatt--filter--content))
+- `cursor` (String) Opaque token for cursor pagination, obtained from `result_info.cursor` of the previous response. An empty value starts cursor pagination. Mutually exclusive with `page` and `prev_cursor`.
 - `direction` (String) Direction to order DNS records in.
 Available values: "asc", "desc".
 - `match` (String) Whether to match all search requirements or at least one (any). If set to `all`, acts like a logical AND between filters. If set to `any`, acts like a logical OR instead. Note that the interaction between tag filters is controlled by the `tag-match` parameter instead.
 Available values: "any", "all".
 - `name` (Attributes) (see [below for nested schema](#nestedatt--filter--name))
 - `order` (String) Field to order DNS records by.
-Available values: "type", "name", "content", "ttl", "proxied".
+Available values: "type", "name", "content", "ttl", "proxied", "created_on", "modified_on".
+- `prev_cursor` (String) Opaque token for requesting the previous page in cursor pagination, obtained from `result_info.prev_cursor` of the previous response. Mutually exclusive with `page` and `cursor`.
 - `proxied` (Boolean) Whether the record is receiving the performance and security benefits of Cloudflare.
 - `search` (String) Allows searching in multiple properties of a DNS record simultaneously. This parameter is intended for human users, not automation. Its exact behavior is intentionally left unspecified and is subject to change in the future. This parameter works independently of the `match` setting. For automated searches, please use the other available parameters.
 - `shadowed_by_name` (String) Filters the response to records at or below the specified NS delegation name. NS, DS, and NSEC records at the delegation name are excluded because they are not shadowed by that delegation. Those record types are included only when they exist below the delegation. The value must be a non-apex subdomain of the zone. Requires `include_shadow_metadata=true`. See [Shadowed records](https://developers.cloudflare.com/dns/manage-dns-records/reference/shadowed-records).
 - `shadowing_name` (String) Returns NS records that shadow the given name, searching at the name itself and each of its ancestor names within the zone, excluding the zone apex. The value must be a subdomain of the zone; the zone apex is not accepted. See [Shadowed records](https://developers.cloudflare.com/dns/manage-dns-records/reference/shadowed-records).
 - `tag` (Attributes) (see [below for nested schema](#nestedatt--filter--tag))
-- `tag_match` (String) Whether to match all tag search requirements or at least one (any). If set to `all`, acts like a logical AND between tag filters. If set to `any`, acts like a logical OR instead. Note that the regular `match` parameter is still used to combine the resulting condition with other filters that aren't related to tags.
+- `tag_match` (String) Whether to match all tag search requirements or at least one (any). If set to `all`, acts like a logical AND between tag filters. If set to `any`, acts like a logical OR instead. Note that the regular `match` parameter is still used to combine the resulting condition with other filters that aren't related to tags. The legacy `tag-match` parameter is an alias for this parameter.
 Available values: "any", "all".
 - `type` (String) Record type.
 Available values: "A", "AAAA", "CAA", "CERT", "CNAME", "DNSKEY", "DS", "HTTPS", "LOC", "MX", "NAPTR", "NS", "OPENPGPKEY", "PTR", "SMIMEA", "SRV", "SSHFP", "SVCB", "TLSA", "TXT", "URI".
@@ -140,6 +208,8 @@ Read-Only:
 - `digest_type` (Number) Digest Type.
 - `fingerprint` (String) Fingerprint.
 - `flags` (Dynamic) Flags for the CAA record.
+
+Flags.
 - `key_tag` (Number) Key Tag.
 - `lat_degrees` (Number) Degrees of latitude.
 - `lat_direction` (String) Latitude direction.
@@ -170,6 +240,8 @@ Available values: "E", "W".
 - `type` (Number) Type.
 - `usage` (Number) Usage.
 - `value` (String) Value of the record. This field's semantics depend on the chosen tag.
+
+Value.
 - `weight` (Number) The record weight.
 
 
@@ -192,3 +264,5 @@ Read-Only:
 - `flatten_cname` (Boolean) If enabled, causes the CNAME record to be resolved externally and the resulting address records (e.g., A and AAAA) to be returned instead of the CNAME record itself. This setting is unavailable for proxied records, since they are always flattened.
 - `ipv4_only` (Boolean) When enabled, only A records will be generated, and AAAA records will not be created. This setting is intended for exceptional cases. Note that this option only applies to proxied records and it has no effect on whether Cloudflare communicates with the origin using IPv4 or IPv6.
 - `ipv6_only` (Boolean) When enabled, only AAAA records will be generated, and A records will not be created. This setting is intended for exceptional cases. Note that this option only applies to proxied records and it has no effect on whether Cloudflare communicates with the origin using IPv4 or IPv6.
+
+

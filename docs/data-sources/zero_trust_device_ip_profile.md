@@ -49,3 +49,5 @@ data "cloudflare_zero_trust_device_ip_profile" "example_zero_trust_device_ip_pro
 Optional:
 
 - `per_page` (Number) The number of IP profiles to return per page.
+
+

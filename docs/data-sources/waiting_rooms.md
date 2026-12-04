@@ -199,3 +199,5 @@ Read-Only:
 Available values: "auto", "lax", "none", "strict".
 - `secure` (String) Configures the Secure attribute on the waiting room cookie. Value `always` indicates that the Secure attribute will be set in the Set-Cookie header, `never` indicates that the Secure attribute will not be set, and `auto` will set the Secure attribute depending if **Always Use HTTPS** is enabled.
 Available values: "auto", "always", "never".
+
+

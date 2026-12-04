@@ -3,7 +3,7 @@ page_title: "cloudflare_logpull_retention Data Source - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Logs ReadLogs Write
+  Logs ReadLogs WriteObservability ReadObservability Write
 ---
 
 # cloudflare_logpull_retention (Data Source)
@@ -12,6 +12,8 @@ Accepted Permissions
 
 - `Logs Read`
 - `Logs Write`
+- `Observability Read`
+- `Observability Write`
 
 ## Example Usage
 
@@ -32,3 +34,5 @@ data "cloudflare_logpull_retention" "example_logpull_retention" {
 
 - `flag` (Boolean) The log retention flag for Logpull API.
 - `id` (String) Identifier.
+
+

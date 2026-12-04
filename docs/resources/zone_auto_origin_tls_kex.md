@@ -2,7 +2,7 @@
 page_title: "cloudflare_zone_auto_origin_tls_kex Resource - Cloudflare"
 subcategory: ""
 description: |-
-
+  
 ---
 
 # cloudflare_zone_auto_origin_tls_kex (Resource)
@@ -38,3 +38,5 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_zone_auto_origin_tls_kex.example '<zone_id>'
 ```
+
+

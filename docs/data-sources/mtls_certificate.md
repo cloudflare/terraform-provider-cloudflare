@@ -2,7 +2,7 @@
 page_title: "cloudflare_mtls_certificate Data Source - Cloudflare"
 subcategory: ""
 description: |-
-
+  
 ---
 
 # cloudflare_mtls_certificate (Data Source)
@@ -37,3 +37,5 @@ data "cloudflare_mtls_certificate" "example_mtls_certificate" {
 - `serial_number` (String) The certificate serial number.
 - `signature` (String) The type of hash used for the certificate.
 - `uploaded_on` (String) This is the time the certificate was uploaded.
+
+

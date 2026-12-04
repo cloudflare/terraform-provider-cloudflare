@@ -3,7 +3,7 @@ page_title: "cloudflare_r2_data_catalog Data Source - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Workers R2 Data Catalog ReadWorkers R2 Data Catalog Write
+  Workers R2 Data Catalog ReadWorkers R2 Data Catalog WriteWorkers R2 SQL Read
 ---
 
 # cloudflare_r2_data_catalog (Data Source)
@@ -12,6 +12,7 @@ Accepted Permissions
 
 - `Workers R2 Data Catalog Read`
 - `Workers R2 Data Catalog Write`
+- `Workers R2 SQL Read`
 
 ## Example Usage
 
@@ -36,9 +37,11 @@ data "cloudflare_r2_data_catalog" "example_r2_data_catalog" {
 ### Read-Only
 
 - `bucket` (String) Specifies the associated R2 bucket name.
+- `catalog_uri` (String) Specifies the Iceberg REST catalog URI that clients use to connect to the catalog.
 - `credential_status` (String) Shows the credential configuration status.
 Available values: "present", "absent".
 - `id` (String) Specifies the R2 bucket name.
+- `jurisdiction` (String) Specifies the data-locality jurisdiction of the catalog. The first enable sets it, and it cannot change. Currently always `default`.
 - `maintenance_config` (Attributes) Configures maintenance for the catalog. (see [below for nested schema](#nestedatt--maintenance_config))
 - `name` (String) Specifies the catalog name (generated from account and bucket name).
 - `status` (String) Indicates the status of the catalog.
@@ -76,3 +79,5 @@ Defaults to "7d".
 - `min_snapshots_to_keep` (Number) Specifies the minimum number of snapshots to retain. Defaults to 100.
 - `state` (String) Specifies the state of maintenance operations.
 Available values: "enabled", "disabled".
+
+

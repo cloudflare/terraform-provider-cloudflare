@@ -3,13 +3,14 @@ page_title: "cloudflare_stream_watermarks Data Source - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Stream ReadStream Write
+  Stream Metadata ReadStream ReadStream Write
 ---
 
 # cloudflare_stream_watermarks (Data Source)
 
 Accepted Permissions
 
+- `Stream Metadata Read`
 - `Stream Read`
 - `Stream Write`
 
@@ -49,3 +50,5 @@ Read-Only:
 - `size` (Number) The size of the image in bytes.
 - `uid` (String) The unique identifier for a watermark profile.
 - `width` (Number) The width of the image in pixels.
+
+

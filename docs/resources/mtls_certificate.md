@@ -2,7 +2,7 @@
 page_title: "cloudflare_mtls_certificate Resource - Cloudflare"
 subcategory: ""
 description: |-
-
+  
 ---
 
 # cloudflare_mtls_certificate (Resource)
@@ -60,3 +60,5 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_mtls_certificate.example '<account_id>/<mtls_certificate_id>'
 ```
+
+

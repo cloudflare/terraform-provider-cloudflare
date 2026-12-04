@@ -3,7 +3,7 @@ page_title: "cloudflare_notification_policy_webhooks Resource - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Account Settings ReadAccount Settings WriteNotifications ReadNotifications WriteZero Trust: PII Read
+  Account Settings ReadAccount Settings WriteNotifications ReadNotifications WriteObservability ReadObservability WriteZero Trust: PII Read
 ---
 
 # cloudflare_notification_policy_webhooks (Resource)
@@ -14,6 +14,8 @@ Accepted Permissions
 - `Account Settings Write`
 - `Notifications Read`
 - `Notifications Write`
+- `Observability Read`
+- `Observability Write`
 - `Zero Trust: PII Read`
 
 ## Example Usage
@@ -56,3 +58,5 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_notification_policy_webhooks.example '<account_id>/<webhook_id>'
 ```
+
+

@@ -3,15 +3,21 @@ page_title: "cloudflare_zero_trust_access_short_lived_certificate Data Source - 
 subcategory: ""
 description: |-
   Accepted Permissions
-  Access: Apps and Policies ReadAccess: Apps and Policies Write
+  Access: Apps ReadAccess: Apps WriteAccess: Apps and Policies ReadAccess: Apps and Policies WriteIndividual Access App AdminIndividual Access App ReadZero Trust ReadZero Trust Write
 ---
 
 # cloudflare_zero_trust_access_short_lived_certificate (Data Source)
 
 Accepted Permissions
 
+- `Access: Apps Read`
+- `Access: Apps Write`
 - `Access: Apps and Policies Read`
 - `Access: Apps and Policies Write`
+- `Individual Access App Admin`
+- `Individual Access App Read`
+- `Zero Trust Read`
+- `Zero Trust Write`
 
 ## Example Usage
 
@@ -40,3 +46,5 @@ data "cloudflare_zero_trust_access_short_lived_certificate" "example_zero_trust_
 - `aud` (String) The Application Audience (AUD) tag. Identifies the application associated with the CA.
 - `id` (String) UUID.
 - `public_key` (String) The public key to add to your SSH server configuration.
+
+

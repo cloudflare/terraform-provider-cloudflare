@@ -2,12 +2,16 @@
 page_title: "cloudflare_load_balancer_monitor_group Resource - Cloudflare"
 subcategory: ""
 description: |-
-
+  Accepted Permissions
+  Load Balancing: Monitors and Pools ReadLoad Balancing: Monitors and Pools Write
 ---
 
 # cloudflare_load_balancer_monitor_group (Resource)
 
+Accepted Permissions
 
+- `Load Balancing: Monitors and Pools Read`
+- `Load Balancing: Monitors and Pools Write`
 
 ## Example Usage
 
@@ -61,3 +65,5 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_load_balancer_monitor_group.example '<account_id>/<monitor_group_id>'
 ```
+
+

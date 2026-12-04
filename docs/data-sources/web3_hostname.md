@@ -45,3 +45,5 @@ data "cloudflare_web3_hostname" "example_web3_hostname" {
 Available values: "active", "pending", "deleting", "error".
 - `target` (String) Specify the target gateway of the hostname.
 Available values: "ethereum", "ipfs", "ipfs_universal_path".
+
+

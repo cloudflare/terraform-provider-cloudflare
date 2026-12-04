@@ -2,12 +2,16 @@
 page_title: "cloudflare_zero_trust_gateway_proxy_endpoint Resource - Cloudflare"
 subcategory: ""
 description: |-
-
+  Accepted Permissions
+  Zero Trust ReadZero Trust Write
 ---
 
 # cloudflare_zero_trust_gateway_proxy_endpoint (Resource)
 
+Accepted Permissions
 
+- `Zero Trust Read`
+- `Zero Trust Write`
 
 ## Example Usage
 
@@ -47,3 +51,5 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_zero_trust_gateway_proxy_endpoint.example '<account_id>/<proxy_endpoint_id>'
 ```
+
+

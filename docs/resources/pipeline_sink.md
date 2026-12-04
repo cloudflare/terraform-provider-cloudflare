@@ -83,7 +83,10 @@ Available values: "r2", "r2_data_catalog", "basin_catalog".
 
 - `created_at` (String)
 - `id` (String) Indicates a unique identifier for this sink.
+- `latest` (Number) Indicates the latest version of this sink.
 - `modified_at` (String)
+- `used_by` (Attributes List) Lists the pipelines that use this sink. Omitted when no pipeline uses it. (see [below for nested schema](#nestedatt--used_by))
+- `version` (Number) Indicates the version of this sink.
 
 <a id="nestedatt--config"></a>
 ### Nested Schema for `config`
@@ -91,7 +94,11 @@ Available values: "r2", "r2_data_catalog", "basin_catalog".
 Required:
 
 - `account_id` (String) Cloudflare Account ID for the bucket
+
+Cloudflare Account ID
 - `bucket` (String) R2 Bucket to write to
+
+The R2 Bucket that hosts this catalog
 
 Optional:
 
@@ -153,7 +160,7 @@ Required:
 
 Optional:
 
-- `compression` (String) Specifies the compression applied to JSON sink output.
+- `compression` (String) For `type: json`: Specifies the compression applied to JSON sink output.
 Available values: "uncompressed", "gzip", "snappy", "zstd", "lz4".
 - `decimal_encoding` (String) Available values: "number", "string", "bytes".
 - `row_group_bytes` (Number)
@@ -184,6 +191,18 @@ Optional:
 - `sql_name` (String)
 - `unit` (String) Available values: "second", "millisecond", "microsecond", "nanosecond".
 
+
+
+<a id="nestedatt--used_by"></a>
+### Nested Schema for `used_by`
+
+Read-Only:
+
+- `href` (String) Indicates the API URL of the pipeline.
+- `id` (String) Indicates the unique identifier of the pipeline.
+- `type` (String) Indicates the type of resource using this sink.
+Available values: "pipeline".
+
 ## Import
 
 Import is supported using the following syntax:
@@ -191,3 +210,5 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_pipeline_sink.example '<account_id>/<sink_id>'
 ```
+
+

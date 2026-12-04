@@ -39,3 +39,5 @@ data "cloudflare_email_routing_settings" "example_email_routing_settings" {
 - `status` (String) Show the state of your account, and the type or configuration error.
 Available values: "ready", "unconfigured", "misconfigured", "misconfigured/locked", "unlocked".
 - `tag` (String, Deprecated) Email Routing settings tag. (Deprecated, replaced by Email Routing settings identifier)
+
+

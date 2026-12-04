@@ -17,11 +17,12 @@ Accepted Permissions
 
 ```terraform
 resource "cloudflare_zero_trust_risk_behavior" "example_zero_trust_risk_behavior" {
-  account_id = "account_id"
+  account_id = "0ee7ea44703746e777422a5a11d797b9"
   behaviors = {
     foo = {
       enabled = true
-      risk_level = "low"
+      points = 50
+      risk_level = "info"
     }
   }
 }
@@ -33,15 +34,20 @@ resource "cloudflare_zero_trust_risk_behavior" "example_zero_trust_risk_behavior
 ### Required
 
 - `account_id` (String)
-- `behaviors` (Attributes Map) (see [below for nested schema](#nestedatt--behaviors))
+- `behaviors` (Attributes Map) Settings for each behavior to update, keyed by behavior ID. (see [below for nested schema](#nestedatt--behaviors))
 
 <a id="nestedatt--behaviors"></a>
 ### Nested Schema for `behaviors`
 
 Required:
 
-- `enabled` (Boolean)
-- `risk_level` (String) Available values: "low", "medium", "high".
+- `enabled` (Boolean) Whether the behavior counts toward the risk score.
+
+Optional:
+
+- `points` (Number) Risk score points of the behavior. A null value is the same as an omitted value.
+- `risk_level` (String) Risk level of a behavior or an event.
+Available values: "info", "low", "medium", "high".
 
 ## Import
 

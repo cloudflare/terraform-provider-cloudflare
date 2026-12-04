@@ -53,3 +53,5 @@ Available values: "asc", "desc".
 - `id` (String) UUID.
 - `is_follow_on_request` (Boolean) Whether the message is a follow-on request.
 - `updated` (String) Defines the message last updated time.
+
+

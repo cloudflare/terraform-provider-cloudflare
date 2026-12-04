@@ -3,13 +3,14 @@ page_title: "cloudflare_pages_domains Data Source - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Pages ReadPages Write
+  Pages Metadata ReadPages ReadPages Write
 ---
 
 # cloudflare_pages_domains (Data Source)
 
 Accepted Permissions
 
+- `Pages Metadata Read`
 - `Pages Read`
 - `Pages Write`
 
@@ -72,3 +73,5 @@ Read-Only:
 
 - `error_message` (String)
 - `status` (String) Available values: "pending", "active", "deactivated", "blocked", "error".
+
+

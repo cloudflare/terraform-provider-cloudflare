@@ -2,7 +2,7 @@
 page_title: "cloudflare_oauth_scopes Data Source - Cloudflare"
 subcategory: ""
 description: |-
-
+  
 ---
 
 # cloudflare_oauth_scopes (Data Source)
@@ -37,3 +37,5 @@ Read-Only:
 - `id` (String) The scope label to use in the scopes array when creating or updating an OAuth client.
 - `name` (String) Human-readable name of the OAuth scope.
 - `scopes` (List of String) The underlying resource scopes (Bach scopes) that define which resources this OAuth scope can act upon.
+
+

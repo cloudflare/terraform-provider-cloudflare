@@ -3,16 +3,21 @@ page_title: "cloudflare_zero_trust_organization Resource - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Access: Organizations, Identity Providers, and Groups ReadAccess: Organizations, Identity Providers, and Groups RevokeAccess: Organizations, Identity Providers, and Groups Write
+  Access: Organizations ReadAccess: Organizations RevokeAccess: Organizations WriteAccess: Organizations, Identity Providers, and Groups ReadAccess: Organizations, Identity Providers, and Groups RevokeAccess: Organizations, Identity Providers, and Groups WriteZero Trust ReadZero Trust Write
 ---
 
 # cloudflare_zero_trust_organization (Resource)
 
 Accepted Permissions
 
+- `Access: Organizations Read`
+- `Access: Organizations Revoke`
+- `Access: Organizations Write`
 - `Access: Organizations, Identity Providers, and Groups Read`
 - `Access: Organizations, Identity Providers, and Groups Revoke`
 - `Access: Organizations, Identity Providers, and Groups Write`
+- `Zero Trust Read`
+- `Zero Trust Write`
 
 ## Example Usage
 
@@ -28,6 +33,7 @@ resource "cloudflare_zero_trust_organization" "example_zero_trust_organization" 
   }
   deny_unmatched_requests = true
   deny_unmatched_requests_exempted_zone_names = ["example.com"]
+  disable_end_user_app_creation = false
   is_ui_read_only = true
   login_design = {
     background_color = "#c5ed1b"
@@ -77,6 +83,7 @@ resource "cloudflare_zero_trust_organization" "example_zero_trust_organization" 
 - `custom_pages` (Attributes) (see [below for nested schema](#nestedatt--custom_pages))
 - `deny_unmatched_requests` (Boolean) Determines whether to deny all requests to Cloudflare-protected resources that lack an associated Access application. If enabled, you must explicitly configure an Access application and policy to allow traffic to your Cloudflare-protected resources. For domains you want to be public across all subdomains, add the domain to the `deny_unmatched_requests_exempted_zone_names` array.
 - `deny_unmatched_requests_exempted_zone_names` (List of String) Contains zone names to exempt from the `deny_unmatched_requests` feature. Requests to a subdomain in an exempted zone will block unauthenticated traffic by default if there is a configured Access application and policy that matches the request.
+- `disable_end_user_app_creation` (Boolean) Whether creation of end user applications is disabled for this organization.
 - `is_ui_read_only` (Boolean) Lock all settings as Read-Only in the Dashboard, regardless of user permission. Updates may only be made via the API or Terraform for this account when enabled.
 - `login_design` (Attributes) (see [below for nested schema](#nestedatt--login_design))
 - `mfa_config` (Attributes) Configures multi-factor authentication (MFA) settings for an organization. (see [below for nested schema](#nestedatt--mfa_config))
@@ -160,3 +167,5 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_zero_trust_organization.example '<account_id>'
 ```
+
+

@@ -39,3 +39,5 @@ data "cloudflare_cloudforce_one_request_asset" "example_cloudforce_one_request_a
 - `file_type` (String) Asset file type.
 - `id` (String) UUID.
 - `name` (String) Asset name.
+
+

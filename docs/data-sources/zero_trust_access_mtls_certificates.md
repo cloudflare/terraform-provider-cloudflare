@@ -3,7 +3,7 @@ page_title: "cloudflare_zero_trust_access_mtls_certificates Data Source - Cloudf
 subcategory: ""
 description: |-
   Accepted Permissions
-  Access: Mutual TLS Certificates ReadAccess: Mutual TLS Certificates Write
+  Access: Mutual TLS Certificates ReadAccess: Mutual TLS Certificates WriteZero Trust ReadZero Trust Write
 ---
 
 # cloudflare_zero_trust_access_mtls_certificates (Data Source)
@@ -12,6 +12,8 @@ Accepted Permissions
 
 - `Access: Mutual TLS Certificates Read`
 - `Access: Mutual TLS Certificates Write`
+- `Zero Trust Read`
+- `Zero Trust Write`
 
 ## Example Usage
 
@@ -45,3 +47,5 @@ Read-Only:
 - `fingerprint` (String) The MD5 fingerprint of the certificate.
 - `id` (String) The ID of the application that will use this certificate.
 - `name` (String) The name of the certificate.
+
+

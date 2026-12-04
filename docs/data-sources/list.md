@@ -78,3 +78,5 @@ Read-Only:
 - `status_code` (Number) Available values: 301, 302, 307, 308.
 - `subpath_matching` (Boolean)
 - `target_url` (String)
+
+

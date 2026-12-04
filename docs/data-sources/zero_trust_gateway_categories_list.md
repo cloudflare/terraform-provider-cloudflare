@@ -57,3 +57,5 @@ Available values: "free", "premium", "blocked", "removalPending", "noBlock".
 - `description` (String) Provide a short summary of domains in the category.
 - `id` (Number) Identify this category. Only one category per ID.
 - `name` (String) Specify the category name.
+
+
