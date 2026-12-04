@@ -1523,8 +1523,9 @@ do not have automatic state migration and may require `terraform state rm` +
 | **Argo** | `cloudflare_argo_smart_routing` |
 | | `cloudflare_argo_tiered_caching` |
 | **Spectrum** | `cloudflare_spectrum_application` |
-| **Addressing** | `cloudflare_regional_hostname` |
+| **Addressing** | `cloudflare_address_map` |
 | | `cloudflare_byo_ip_prefix` |
+| | `cloudflare_regional_hostname` |
 | **Bot Management** | `cloudflare_bot_management` |
 | **Healthchecks** | `cloudflare_healthcheck` |
 | **Custom Pages** | `cloudflare_custom_pages` |
