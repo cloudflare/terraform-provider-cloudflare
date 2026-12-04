@@ -61,10 +61,9 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 							Required:    true,
 						},
 						"created_at": schema.StringAttribute{
-							Description:   "The timestamp of when the monitor was added to the group",
-							Computed:      true,
-							CustomType:    timetypes.RFC3339Type{},
-							PlanModifiers: []planmodifier.String{stringplanmodifier.UseNonNullStateForUnknown()},
+							Description: "The timestamp of when the monitor was added to the group",
+							Computed:    true,
+							CustomType:  timetypes.RFC3339Type{},
 						},
 						"updated_at": schema.StringAttribute{
 							Description: "The timestamp of when the monitor group member was last updated",
