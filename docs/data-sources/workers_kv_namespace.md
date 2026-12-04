@@ -50,5 +50,3 @@ Optional:
 Available values: "asc", "desc".
 - `order` (String) Namespace field to sort by (`id` or `title`).
 Available values: "id", "title".
-
-

@@ -43,5 +43,3 @@ Read-Only:
 - `aud` (String) The Application Audience (AUD) tag. Identifies the application associated with the CA.
 - `id` (String) The ID of the CA.
 - `public_key` (String) The public key to add to your SSH server configuration.
-
-

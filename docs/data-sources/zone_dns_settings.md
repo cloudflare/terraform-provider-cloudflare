@@ -55,8 +55,8 @@ Read-Only:
 
 Read-Only:
 
-- `nameserver_set_id` (String) For `type: custom`: Identifier of the account-owned Custom Nameserver Set to use for this zone.
-- `ns_set` (Number) For `type: custom.account` or `type: custom.tenant` or `type: custom.zone`: Configured nameserver set number to use for this zone.
+- `nameserver_set_id` (String) Identifier of the account-owned Custom Nameserver Set to use for this zone.
+- `ns_set` (Number) Configured nameserver set number to use for this zone.
 - `type` (String) Nameserver type.
 Available values: "cloudflare.standard", "custom.account", "custom.tenant", "custom.zone", "custom".
 
@@ -73,5 +73,3 @@ Read-Only:
 - `retry` (Number) Time in seconds after which secondary servers should retry queries after the primary server was unresponsive.
 - `rname` (String) The email address of the zone administrator, with the first label representing the local part of the email address.
 - `ttl` (Number) The time to live (TTL) of the SOA record itself.
-
-

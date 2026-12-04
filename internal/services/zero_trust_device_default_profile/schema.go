@@ -7,6 +7,7 @@ import (
 
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/customfield"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/schemata"
+	"github.com/hashicorp/terraform-plugin-framework-jsontypes/jsontypes"
 	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/path"
@@ -43,13 +44,39 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 				Required:      true,
 				PlanModifiers: []planmodifier.String{stringplanmodifier.UseNonNullStateForUnknown(), stringplanmodifier.RequiresReplace()},
 			},
+			"description": schema.StringAttribute{
+				Description: "A description of the profile. Set to null to unset.",
+				Optional:    true,
+			},
 			"lan_allow_minutes": schema.Float64Attribute{
-				Description: "The amount of time in minutes a user is allowed access to their LAN. A value of 0 will allow LAN access until the next WARP reconnection, such as a reboot or a laptop waking from sleep. Note that this field is omitted from the response if null or unset.",
+				Description: "The amount of time in minutes a user is allowed access to their LAN. A value of 0 will allow LAN access until the next WARP reconnection, such as a reboot or a laptop waking from sleep. Set to null to unset.",
 				Optional:    true,
 			},
 			"lan_allow_subnet_size": schema.Float64Attribute{
-				Description: "The size of the subnet for the local access network. Note that this field is omitted from the response if null or unset.",
+				Description: "The size of the subnet for the local access network. Set to null to unset.",
 				Optional:    true,
+			},
+			"always_exclude": schema.ListAttribute{
+				Description:        "Deprecated and unused. This field is ignored by the server.",
+				Optional:           true,
+				DeprecationMessage: "This attribute is deprecated.",
+				ElementType: types.MapType{
+					ElemType: jsontypes.NormalizedType{},
+				},
+			},
+			"always_include": schema.ListAttribute{
+				Description:        "Deprecated and unused. This field is ignored by the server.",
+				Optional:           true,
+				DeprecationMessage: "This attribute is deprecated.",
+				ElementType: types.MapType{
+					ElemType: jsontypes.NormalizedType{},
+				},
+			},
+			"speed_test_settings": schema.MapAttribute{
+				Description:        "Deprecated and unused. This field is ignored by the server.",
+				Optional:           true,
+				DeprecationMessage: "This attribute is deprecated.",
+				ElementType:        jsontypes.NormalizedType{},
 			},
 			"exclude": schema.ListNestedAttribute{
 				Description:   "List of routes excluded in the WARP client's tunnel. Both 'exclude' and 'include' cannot be set in the same request.",
@@ -157,17 +184,17 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 				},
 			},
 			"virtual_networks": schema.SingleNestedAttribute{
-				Description: "Virtual network access settings for the device.",
+				Description: "Virtual network access settings for the device. Both `allowed` and `default` are required when configuring `virtual_networks` for the first time; either may be omitted when updating an existing configuration.",
 				Optional:    true,
 				Attributes: map[string]schema.Attribute{
 					"allowed": schema.ListAttribute{
 						Description: "List of virtual network IDs the device is allowed to access. When virtual_networks is set, at least one entry is required.",
-						Required:    true,
+						Optional:    true,
 						ElementType: types.StringType,
 					},
 					"default": schema.StringAttribute{
 						Description: "The default virtual network ID. Must be included in the `allowed` list.",
-						Required:    true,
+						Optional:    true,
 					},
 				},
 			},
@@ -209,6 +236,12 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 			},
 			"enable_device_credential_authentication": schema.BoolAttribute{
 				Description: "Determines whether the WARP client can silently reauthenticate the user with device credentials (Microsoft Entra) instead of prompting for browser-based reauthentication.",
+				Computed:    true,
+				Optional:    true,
+				Default:     booldefault.StaticBool(false),
+			},
+			"enable_netbt": schema.BoolAttribute{
+				Description: "Determines whether NetBIOS over TCP/IP (NetBT) is enabled on the WARP tunnel interface. (Windows only). NetBT is disabled by default for security reasons.",
 				Computed:    true,
 				Optional:    true,
 				Default:     booldefault.StaticBool(false),
@@ -295,7 +328,7 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 				PlanModifiers: []planmodifier.String{stringplanmodifier.UseNonNullStateForUnknown()},
 			},
 			"profile_type": schema.StringAttribute{
-				Description: "The client type to which the device settings profile applies. This field is set when the profile is created and cannot be changed.\nAvailable values: \"warp\", \"browser_extension\".",
+				Description: "The client type to which the device settings profile applies. This field is set when the profile is created, cannot be changed, and is ignored on updates.\nAvailable values: \"warp\", \"browser_extension\".",
 				Computed:    true,
 				Validators: []validator.String{
 					stringvalidator.OneOfCaseInsensitive("warp", "browser_extension"),

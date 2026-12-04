@@ -43,5 +43,3 @@ data "cloudflare_zero_trust_gateway_pacfile" "example_zero_trust_gateway_pacfile
 - `slug` (String) URL-friendly version of the PAC file name.
 - `updated_at` (String)
 - `url` (String) Unique URL to download the PAC file.
-
-

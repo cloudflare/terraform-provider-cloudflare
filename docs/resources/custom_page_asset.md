@@ -2,7 +2,7 @@
 page_title: "cloudflare_custom_page_asset Resource - Cloudflare"
 subcategory: ""
 description: |-
-  
+
 ---
 
 # cloudflare_custom_page_asset (Resource)
@@ -47,5 +47,3 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_custom_page_asset.example '<{accounts|zones}/{account_id|zone_id}>/<asset_name>'
 ```
-
-

@@ -29,6 +29,9 @@ func DataSourceSchema(ctx context.Context) schema.Schema {
 				"Cloudflare One Connectors Write",
 				"Cloudflare Tunnel Read",
 				"Cloudflare Tunnel Write",
+				"Connectivity Directory Admin",
+				"Connectivity Directory Bind",
+				"Connectivity Directory Read",
 			},
 		}.String(),
 		Attributes: map[string]schema.Attribute{

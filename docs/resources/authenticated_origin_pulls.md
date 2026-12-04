@@ -2,7 +2,7 @@
 page_title: "cloudflare_authenticated_origin_pulls Resource - Cloudflare"
 subcategory: ""
 description: |-
-  
+
 ---
 
 # cloudflare_authenticated_origin_pulls (Resource)
@@ -67,5 +67,3 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_authenticated_origin_pulls.example '<zone_id>/<hostname>'
 ```
-
-

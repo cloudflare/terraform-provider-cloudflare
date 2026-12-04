@@ -179,6 +179,7 @@ func (r *EmailRoutingRuleResource) Read(ctx context.Context, req resource.ReadRe
 		resp.Diagnostics.AddError("failed to deserialize http request", err.Error())
 		return
 	}
+	normalizeReadName(&env.Result, data)
 	data = &env.Result
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
@@ -249,6 +250,7 @@ func (r *EmailRoutingRuleResource) ImportState(ctx context.Context, req resource
 		resp.Diagnostics.AddError("failed to deserialize http request", err.Error())
 		return
 	}
+	normalizeReadName(&env.Result, data)
 	data = &env.Result
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)

@@ -2,7 +2,7 @@
 page_title: "cloudflare_zero_trust_device_deployment_groups Data Source - Cloudflare"
 subcategory: ""
 description: |-
-  
+
 ---
 
 # cloudflare_zero_trust_device_deployment_groups (Data Source)
@@ -42,5 +42,3 @@ Read-Only:
 
 - `target_environment` (String) The target environment for the client version (e.g., windows, macos).
 - `version` (String) The specific client version to deploy.
-
-

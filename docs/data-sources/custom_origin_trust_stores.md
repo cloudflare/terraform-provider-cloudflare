@@ -49,7 +49,5 @@ Read-Only:
 - `signature` (String) The type of hash used for the certificate.
 - `status` (String) Status of the zone's custom SSL.
 Available values: "initializing", "pending_deployment", "active", "pending_deletion", "deleted", "expired".
-- `updated_at` (String) When the certificate was last modified. Only returned when uploading a certificate.
+- `updated_at` (String) When the certificate was last modified.
 - `uploaded_on` (String) When the certificate was uploaded to Cloudflare.
-
-

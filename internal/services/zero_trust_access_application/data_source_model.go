@@ -115,15 +115,21 @@ type ZeroTrustAccessApplicationCORSHeadersDataSourceModel struct {
 }
 
 type ZeroTrustAccessApplicationDestinationsDataSourceModel struct {
-	Type        types.String `tfsdk:"type" json:"type,computed"`
-	URI         types.String `tfsdk:"uri" json:"uri,computed"`
-	CIDR        types.String `tfsdk:"cidr" json:"cidr,computed"`
-	Hostname    types.String `tfsdk:"hostname" json:"hostname,computed"`
-	L4Protocol  types.String `tfsdk:"l4_protocol" json:"l4_protocol,computed"`
-	PortRange   types.String `tfsdk:"port_range" json:"port_range,computed"`
-	VnetID      types.String `tfsdk:"vnet_id" json:"vnet_id,computed"`
-	McpServerID types.String `tfsdk:"mcp_server_id" json:"mcp_server_id,optional"`
-	WorkerID    types.String `tfsdk:"worker_id" json:"worker_id,computed"`
+	Type        types.String                                                                                `tfsdk:"type" json:"type,computed"`
+	URI         types.String                                                                                `tfsdk:"uri" json:"uri,computed"`
+	CIDR        types.String                                                                                `tfsdk:"cidr" json:"cidr,computed"`
+	Hostname    types.String                                                                                `tfsdk:"hostname" json:"hostname,computed"`
+	L4Protocol  types.String                                                                                `tfsdk:"l4_protocol" json:"l4_protocol,computed"`
+	PortRange   types.String                                                                                `tfsdk:"port_range" json:"port_range,computed"`
+	VnetID      types.String                                                                                `tfsdk:"vnet_id" json:"vnet_id,computed"`
+	McpServerID types.String                                                                                `tfsdk:"mcp_server_id" json:"mcp_server_id,optional"`
+	WorkerID    types.String                                                                                `tfsdk:"worker_id" json:"worker_id,computed"`
+	Overrides   customfield.NestedObjectList[ZeroTrustAccessApplicationDestinationOverridesDataSourceModel] `tfsdk:"overrides" json:"overrides,computed"`
+}
+
+type ZeroTrustAccessApplicationDestinationOverridesDataSourceModel struct {
+	PathPattern types.String `tfsdk:"path_pattern" json:"path_pattern,computed"`
+	Behavior    types.String `tfsdk:"behavior" json:"behavior,computed"`
 }
 
 type ZeroTrustAccessApplicationFooterLinksDataSourceModel struct {

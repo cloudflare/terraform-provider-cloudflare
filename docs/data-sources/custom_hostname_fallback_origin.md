@@ -37,5 +37,3 @@ data "cloudflare_custom_hostname_fallback_origin" "example_custom_hostname_fallb
 - `status` (String) Status of the fallback origin's activation.
 Available values: "initializing", "pending_deployment", "pending_deletion", "active", "deployment_timed_out", "deletion_timed_out".
 - `updated_at` (String) This is the time the fallback origin was updated.
-
-

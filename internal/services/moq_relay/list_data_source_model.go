@@ -28,11 +28,6 @@ type MoQRelaysDataSourceModel struct {
 }
 
 func (m *MoQRelaysDataSourceModel) toListParams(_ context.Context) (params moq.RelayListParams, diags diag.Diagnostics) {
-	mCreatedAfter, errs := m.CreatedAfter.ValueRFC3339Time()
-	diags.Append(errs...)
-	mCreatedBefore, errs := m.CreatedBefore.ValueRFC3339Time()
-	diags.Append(errs...)
-
 	params = moq.RelayListParams{
 		AccountID: cloudflare.F(m.AccountID.ValueString()),
 	}
@@ -41,9 +36,13 @@ func (m *MoQRelaysDataSourceModel) toListParams(_ context.Context) (params moq.R
 		params.Asc = cloudflare.F(m.Asc.ValueBool())
 	}
 	if !m.CreatedAfter.IsNull() {
+		mCreatedAfter, errs := m.CreatedAfter.ValueRFC3339Time()
+		diags.Append(errs...)
 		params.CreatedAfter = cloudflare.F(mCreatedAfter)
 	}
 	if !m.CreatedBefore.IsNull() {
+		mCreatedBefore, errs := m.CreatedBefore.ValueRFC3339Time()
+		diags.Append(errs...)
 		params.CreatedBefore = cloudflare.F(mCreatedBefore)
 	}
 	if !m.PerPage.IsNull() {

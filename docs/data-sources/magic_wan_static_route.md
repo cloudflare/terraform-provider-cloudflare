@@ -62,5 +62,3 @@ Read-Only:
 
 - `colo_names` (List of String) List of colo names for the ECMP scope.
 - `colo_regions` (List of String) List of colo regions for the ECMP scope.
-
-

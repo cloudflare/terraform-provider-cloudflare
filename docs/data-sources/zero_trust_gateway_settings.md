@@ -2,7 +2,7 @@
 page_title: "cloudflare_zero_trust_gateway_settings Data Source - Cloudflare"
 subcategory: ""
 description: |-
-  
+
 ---
 
 # cloudflare_zero_trust_gateway_settings (Data Source)
@@ -202,5 +202,3 @@ Available values: "allow", "block".
 Read-Only:
 
 - `enabled` (Boolean) Specify whether to inspect encrypted HTTP traffic.
-
-

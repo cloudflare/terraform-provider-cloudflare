@@ -184,6 +184,10 @@ func (r *CertificatePackResource) Read(ctx context.Context, req resource.ReadReq
 	if data.Certificates.IsNull() && !stateData.Certificates.IsNull() {
 		data.Certificates = stateData.Certificates
 	}
+	resp.Diagnostics.Append(preserveCertificateUploadedOn(ctx, data, &stateData)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
 	if data.DCVDelegationRecords.IsNull() && !stateData.DCVDelegationRecords.IsNull() {
 		data.DCVDelegationRecords = stateData.DCVDelegationRecords
 	}

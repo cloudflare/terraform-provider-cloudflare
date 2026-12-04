@@ -53,5 +53,3 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_nel_setting.example '<zone_id>'
 ```
-
-

@@ -219,6 +219,8 @@ func (r *ZeroTrustDLPPredefinedProfileResource) Read(ctx context.Context, req re
 		data.EnabledEntries = priorEnabledEntries
 	}
 
+	normalizeConfidenceThreshold(data)
+
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }
 
@@ -290,6 +292,7 @@ func (r *ZeroTrustDLPPredefinedProfileResource) ImportState(ctx context.Context,
 	}
 	data = &env.Result
 	data.ID = data.ProfileID
+	normalizeConfidenceThreshold(data)
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }

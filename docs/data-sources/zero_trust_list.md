@@ -2,7 +2,7 @@
 page_title: "cloudflare_zero_trust_list Data Source - Cloudflare"
 subcategory: ""
 description: |-
-  
+
 ---
 
 # cloudflare_zero_trust_list (Data Source)
@@ -91,5 +91,3 @@ Read-Only:
 - `created_at` (String)
 - `description` (String) Provide the list item description (optional).
 - `value` (String) Specify the item value.
-
-

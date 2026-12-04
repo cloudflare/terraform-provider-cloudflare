@@ -23,6 +23,7 @@ type LogpushDatasetJobDataSourceModel struct {
 	DatasetID                types.String                                                            `tfsdk:"dataset_id" path:"dataset_id,computed_optional"`
 	Dataset                  types.String                                                            `tfsdk:"dataset" json:"dataset,computed"`
 	DestinationConf          types.String                                                            `tfsdk:"destination_conf" json:"destination_conf,computed"`
+	DestinationName          types.String                                                            `tfsdk:"destination_name" json:"destination_name,computed"`
 	Enabled                  types.Bool                                                              `tfsdk:"enabled" json:"enabled,computed"`
 	ErrorMessage             types.String                                                            `tfsdk:"error_message" json:"error_message,computed"`
 	FilterAttackTraffic      types.Bool                                                              `tfsdk:"filter_attack_traffic" json:"filter_attack_traffic,computed"`

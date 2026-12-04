@@ -25,7 +25,6 @@ The following table lists all valid `setting_id` values. Some settings may requi
 | `always_use_https` | `"on"` / `"off"` | Reply to all requests for URLs that use "http" with a 301 redirect to the equ... |
 | `automatic_https_rewrites` | `"on"` / `"off"` | Enable the Automatic HTTPS Rewrites feature for this zone. |
 | `automatic_platform_optimization` | Object | [Automatic Platform Optimization for WordPress](https://developers.cloudflare... |
-| `avif` | `"on"` / `"off"` | When the client requesting the image supports the AVIF image codec, and AVIF ... |
 | `brotli` | `"on"` / `"off"` | When the client requesting an asset supports the Brotli compression algorithm... |
 | `browser_cache_ttl` | Number | Browser Cache TTL (in seconds) specifies how long Cloudflare-cached resources... |
 | `browser_check` | `"on"` / `"off"` | Browser Integrity Check is similar to Bad Behavior and looks for common HTTP ... |
@@ -59,7 +58,7 @@ The following table lists all valid `setting_id` values. Some settings may requi
 | `pre_render` | `"on"` / `"off"` | When enabled, Cloudflare serves pre-rendered HTML to eligible search and AI c... |
 | `prefetch_preload` | `"on"` / `"off"` | Cloudflare will prefetch any URLs that are included in the response headers. ... |
 | `privacy_pass` | `"on"` / `"off"` | Privacy Pass v1 was a browser extension developed by the Privacy Pass Team to... |
-| `proxy_read_timeout` | Number | Maximum time between two read operations from origin. |
+| `proxy_read_timeout` | String | Maximum time in seconds between two read operations from origin, from `"1"` to `"6000"`. |
 | `pseudo_ipv4` | `"off"`, `"add_header"`, `"overwrite_header"` | The value set for the Pseudo IPv4 setting. |
 | `redirects_for_ai_training` | `"on"` / `"off"` | When enabled, Cloudflare will redirect verified AI training crawlers to canon... |
 | `replace_insecure_js` | `"on"` / `"off"` | Automatically replace insecure JavaScript libraries with safer and faster alt... |

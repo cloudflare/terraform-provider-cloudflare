@@ -50,5 +50,3 @@ Available values: "openapi_v3".
 - `schema_id` (String) UUID.
 - `source` (String) Source of the schema
 - `validation_enabled` (Boolean) Flag whether schema is enabled for validation.
-
-

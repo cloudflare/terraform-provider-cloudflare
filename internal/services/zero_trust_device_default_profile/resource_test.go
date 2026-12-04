@@ -267,6 +267,60 @@ func TestAccCloudflareZeroTrustDeviceDefaultProfile_WithInclude(t *testing.T) {
 	})
 }
 
+// Switching exclude to include, and back, plans the replaced list as null and
+// leaves nothing to change after the apply.
+func TestAccCloudflareZeroTrustDeviceDefaultProfile_SwitchSplitTunnel(t *testing.T) {
+	rnd := utils.GenerateRandomResourceName()
+	resourceName := fmt.Sprintf("cloudflare_zero_trust_device_default_profile.%s", rnd)
+	accountID := os.Getenv("CLOUDFLARE_ACCOUNT_ID")
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.TestAccPreCheck_AccountID(t) },
+		ProtoV6ProviderFactories: acctest.TestAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: testAccCloudflareZeroTrustDeviceDefaultProfileWithExclude(accountID, rnd),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("exclude"), knownvalue.ListSizeExact(2)),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("include"), knownvalue.Null()),
+				},
+			},
+			{
+				Config: testAccCloudflareZeroTrustDeviceDefaultProfileWithInclude(accountID, rnd),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectKnownValue(resourceName, tfjsonpath.New("exclude"), knownvalue.Null()),
+					},
+				},
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("include"), knownvalue.ListSizeExact(2)),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("exclude"), knownvalue.Null()),
+				},
+			},
+			{
+				Config:   testAccCloudflareZeroTrustDeviceDefaultProfileWithInclude(accountID, rnd),
+				PlanOnly: true,
+			},
+			{
+				Config: testAccCloudflareZeroTrustDeviceDefaultProfileWithExclude(accountID, rnd),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectKnownValue(resourceName, tfjsonpath.New("include"), knownvalue.Null()),
+					},
+				},
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("exclude"), knownvalue.ListSizeExact(2)),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("include"), knownvalue.Null()),
+				},
+			},
+			{
+				Config:   testAccCloudflareZeroTrustDeviceDefaultProfileWithExclude(accountID, rnd),
+				PlanOnly: true,
+			},
+		},
+	})
+}
+
 func testAccCloudflareZeroTrustDeviceDefaultProfileBasic(accountID, rnd string) string {
 	return acctest.LoadTestCase("devicedefaultprofilebasic.tf", rnd, accountID)
 }

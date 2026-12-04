@@ -47,5 +47,3 @@ Available values: "eu", "fedramp", "us".
 - `name` (String) D1 database name.
 - `uuid` (String) D1 database identifier (UUID).
 - `version` (String)
-
-

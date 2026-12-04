@@ -5,6 +5,7 @@ package zero_trust_access_tag
 import (
 	"context"
 
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/schemata"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
 )
@@ -13,6 +14,16 @@ var _ datasource.DataSourceWithConfigValidators = (*ZeroTrustAccessTagDataSource
 
 func DataSourceSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
+		MarkdownDescription: schemata.Description{
+			Scopes: []string{
+				"Access: Apps and Policies Read",
+				"Access: Apps and Policies Write",
+				"Access: Tags Read",
+				"Access: Tags Write",
+				"Zero Trust Read",
+				"Zero Trust Write",
+			},
+		}.String(),
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				Description: "The name of the tag",

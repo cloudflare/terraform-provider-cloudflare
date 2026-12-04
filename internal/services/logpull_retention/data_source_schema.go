@@ -18,6 +18,8 @@ func DataSourceSchema(ctx context.Context) schema.Schema {
 			Scopes: []string{
 				"Logs Read",
 				"Logs Write",
+				"Observability Read",
+				"Observability Write",
 			},
 		}.String(),
 		Attributes: map[string]schema.Attribute{

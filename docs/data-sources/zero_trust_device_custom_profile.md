@@ -2,7 +2,7 @@
 page_title: "cloudflare_zero_trust_device_custom_profile Data Source - Cloudflare"
 subcategory: ""
 description: |-
-  
+
 ---
 
 # cloudflare_zero_trust_device_custom_profile (Data Source)
@@ -39,7 +39,6 @@ data "cloudflare_zero_trust_device_custom_profile" "example_zero_trust_device_cu
 - `description` (String) A description of the policy.
 - `disable_auto_fallback` (Boolean) If the `dns_server` field of a fallback domain is not present, the client will fall back to a best guess of the default/system DNS resolvers unless this policy option is set to `true`.
 - `dns_search_suffixes` (Attributes List) List of DNS search suffixes to apply to clients. Suffixes are evaluated in order. Use an empty array to clear. (see [below for nested schema](#nestedatt--dns_search_suffixes))
-- `enable_device_credential_authentication` (Boolean) Determines whether the WARP client can silently reauthenticate the user with device credentials (Microsoft Entra) instead of prompting for browser-based reauthentication.
 - `enabled` (Boolean) Whether the policy will be applied to matching devices.
 - `exclude` (Attributes List) List of routes excluded in the WARP client's tunnel. (see [below for nested schema](#nestedatt--exclude))
 - `exclude_office_ips` (Boolean) Whether to add Microsoft IPs to Split Tunnel exclusions.
@@ -147,5 +146,3 @@ Read-Only:
 
 - `allowed` (List of String) List of virtual network IDs the device is allowed to access. When virtual_networks is set, at least one entry is required.
 - `default` (String) The default virtual network ID. Must be included in the `allowed` list.
-
-

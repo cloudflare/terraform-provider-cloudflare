@@ -60,6 +60,21 @@ type encoder struct {
 	patch      bool
 }
 
+// Compiled encoders are cached and keep a pointer to the encoder that compiled
+// them, so an encoder must not change once it has compiled anything. Derive a
+// new one instead.
+func (e *encoder) with(patch bool) *encoder {
+	derived := *e
+	derived.patch = patch
+	return &derived
+}
+
+func (e *encoder) withDateFormat(dateFormat string) *encoder {
+	derived := *e
+	derived.dateFormat = dateFormat
+	return &derived
+}
+
 type encoderFunc func(plan reflect.Value, state reflect.Value) ([]byte, error)
 
 type encoderField struct {
@@ -150,7 +165,11 @@ func (e *encoder) newTypeEncoder(t reflect.Type) encoderFunc {
 		}
 	}
 
-	e.root = false
+	if e.root {
+		nonRoot := *e
+		nonRoot.root = false
+		e = &nonRoot
+	}
 	switch t.Kind() {
 	case reflect.Pointer:
 		inner := t.Elem()
@@ -201,19 +220,20 @@ func (e *encoder) newTypeEncoder(t reflect.Type) encoderFunc {
 }
 
 func (e *encoder) newPrimitiveTypeEncoder(t reflect.Type) encoderFunc {
+	patch := e.patch
 	switch t.Kind() {
 	// Note that we could use `gjson` to encode these types but it would complicate our
 	// code more and this current code shouldn't cause any issues
 	case reflect.String:
 		return func(p reflect.Value, s reflect.Value) ([]byte, error) {
-			if e.patch && s.IsValid() && p.String() == s.String() {
+			if patch && s.IsValid() && p.String() == s.String() {
 				return nil, nil
 			}
 			return stdjson.Marshal(p.String())
 		}
 	case reflect.Bool:
 		return func(p reflect.Value, s reflect.Value) ([]byte, error) {
-			if e.patch && s.IsValid() && p.Bool() == s.Bool() {
+			if patch && s.IsValid() && p.Bool() == s.Bool() {
 				return nil, nil
 			}
 			if p.Bool() {
@@ -223,28 +243,28 @@ func (e *encoder) newPrimitiveTypeEncoder(t reflect.Type) encoderFunc {
 		}
 	case reflect.Int, reflect.Int16, reflect.Int32, reflect.Int64:
 		return func(p reflect.Value, s reflect.Value) ([]byte, error) {
-			if e.patch && s.IsValid() && p.Int() == s.Int() {
+			if patch && s.IsValid() && p.Int() == s.Int() {
 				return nil, nil
 			}
 			return []byte(strconv.FormatInt(p.Int(), 10)), nil
 		}
 	case reflect.Uint, reflect.Uint16, reflect.Uint32, reflect.Uint64:
 		return func(p reflect.Value, s reflect.Value) ([]byte, error) {
-			if e.patch && s.IsValid() && p.Uint() == s.Uint() {
+			if patch && s.IsValid() && p.Uint() == s.Uint() {
 				return nil, nil
 			}
 			return []byte(strconv.FormatUint(p.Uint(), 10)), nil
 		}
 	case reflect.Float32:
 		return func(p reflect.Value, s reflect.Value) ([]byte, error) {
-			if e.patch && s.IsValid() && p.Float() == s.Float() {
+			if patch && s.IsValid() && p.Float() == s.Float() {
 				return nil, nil
 			}
 			return []byte(strconv.FormatFloat(p.Float(), 'f', -1, 32)), nil
 		}
 	case reflect.Float64:
 		return func(p reflect.Value, s reflect.Value) ([]byte, error) {
-			if e.patch && s.IsValid() && p.Float() == s.Float() {
+			if patch && s.IsValid() && p.Float() == s.Float() {
 				return nil, nil
 			}
 			return []byte(strconv.FormatFloat(p.Float(), 'f', -1, 64)), nil
@@ -260,15 +280,9 @@ func (e *encoder) newArrayTypeEncoder(t reflect.Type) encoderFunc {
 	// patch behavior for arrays is that the whole thing gets encoded if there are any updates within it, so
 	// we set patch to false for the inner encoder.
 	arrayPatch := e.patch
-	e.patch = false
-	defer func() { e.patch = arrayPatch }()
-
-	itemEncoder := e.typeEncoder(t.Elem())
+	itemEncoder := e.with(false).typeEncoder(t.Elem())
 
 	return func(plan reflect.Value, state reflect.Value) ([]byte, error) {
-		e.patch = false
-		defer func() { e.patch = arrayPatch }()
-
 		stateNil := !state.IsValid() || state.IsNil()
 		planNil := !plan.IsValid() || plan.IsNil()
 		if stateNil && planNil {
@@ -506,6 +520,7 @@ func (e encoder) newTerraformTypeEncoder(t reflect.Type) encoderFunc {
 }
 
 func (e *encoder) newStructTypeEncoder(t reflect.Type) encoderFunc {
+	patch := e.patch
 	encoderFields := []encoderField{}
 	extraEncoder := (*encoderField)(nil)
 
@@ -547,18 +562,17 @@ func (e *encoder) newStructTypeEncoder(t reflect.Type) encoderFunc {
 				continue
 			}
 
+			fieldEncoder := e
 			dateFormat, ok := parseFormatStructTag(field)
-			oldFormat := e.dateFormat
 			if ok {
 				switch dateFormat {
 				case "date-time":
-					e.dateFormat = time.RFC3339
+					fieldEncoder = e.withDateFormat(time.RFC3339)
 				case "date":
-					e.dateFormat = "2006-01-02"
+					fieldEncoder = e.withDateFormat("2006-01-02")
 				}
 			}
-			encoderFields = append(encoderFields, encoderField{ptag, e.typeEncoder(field.Type), idx})
-			e.dateFormat = oldFormat
+			encoderFields = append(encoderFields, encoderField{ptag, fieldEncoder.typeEncoder(field.Type), idx})
 		}
 	}
 	collectEncoderFields(t, []int{})
@@ -604,7 +618,7 @@ func (e *encoder) newStructTypeEncoder(t reflect.Type) encoderFunc {
 			}
 		}
 
-		if !someFieldsSet && e.patch {
+		if !someFieldsSet && patch {
 			return nil, nil
 		}
 
@@ -656,9 +670,7 @@ func (e *encoder) encodeMapEntries(json []byte, plan reflect.Value, _ reflect.Va
 	// We do not implement "patch" behavior for maps because it is conceptually treated as a single "value"
 	// that should get updated all at once (similar to how arrays work). Technically this is not specified
 	// in rfc7386, but it is the most intuitive behavior for maps.
-	prevPatch := e.patch
-	e.patch = false
-	defer func() { e.patch = prevPatch }()
+	e = e.with(false)
 
 	type mapPair struct {
 		key  []byte

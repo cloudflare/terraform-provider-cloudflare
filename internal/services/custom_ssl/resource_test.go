@@ -281,7 +281,7 @@ func testAccCustomSSLWithGeoRestrictionsConfig(zoneID, rnd, cert, key string) st
 
 // TestAccCustomSSL_NoPolicyDrift verifies that a custom SSL certificate created with a
 // policy field does not produce plan drift on a second apply. This is a regression test
-// for SECENG-12729 where the API returns "policy_restrictions" but Terraform sends "policy",
+// for the case where the API returns "policy_restrictions" but Terraform sends "policy",
 // causing phantom drift on every subsequent plan/apply cycle.
 func TestAccCustomSSL_NoPolicyDrift(t *testing.T) {
 	if os.Getenv("CLOUDFLARE_CUSTOM_SSL_TEST") != "1" {

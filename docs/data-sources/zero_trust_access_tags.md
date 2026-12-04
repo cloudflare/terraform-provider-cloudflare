@@ -2,7 +2,7 @@
 page_title: "cloudflare_zero_trust_access_tags Data Source - Cloudflare"
 subcategory: ""
 description: |-
-  
+
 ---
 
 # cloudflare_zero_trust_access_tags (Data Source)
@@ -36,5 +36,3 @@ Read-Only:
 
 - `id` (String) The name of the tag
 - `name` (String) The name of the tag
-
-

@@ -189,6 +189,7 @@ func (r *ZoneDNSSECResource) Read(ctx context.Context, req resource.ReadRequest,
 	if data.Status.IsNull() && !priorStatus.IsNull() {
 		data.Status = priorStatus
 	}
+	data.Status = settleTransitionalStatus(priorStatus, data.Status)
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }

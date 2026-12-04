@@ -61,5 +61,3 @@ Read-Only:
 - `name` (String) Display name of the protected identity.
 - `provenance` (String) Source the entry was created from.
 Available values: "A1S_INTERNAL", "SNOOPY-CASB_OFFICE_365", "SNOOPY-OFFICE_365", "SNOOPY-GOOGLE_DIRECTORY".
-
-

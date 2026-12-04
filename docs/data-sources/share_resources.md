@@ -2,7 +2,7 @@
 page_title: "cloudflare_share_resources Data Source - Cloudflare"
 subcategory: ""
 description: |-
-  
+
 ---
 
 # cloudflare_share_resources (Data Source)
@@ -45,16 +45,14 @@ Available values: "active", "deleting", "deleted".
 
 Read-Only:
 
-- `created` (String) When the object was created.
+- `created` (String) When the share was created.
 - `id` (String) Share Resource identifier.
 - `meta` (String) Resource Metadata.
-- `modified` (String) When the object was last modified.
+- `modified` (String) When the share was modified.
 - `resource_account_id` (String) Account identifier.
-- `resource_id` (String) Identifier assigned by the service that owns the shared resource.
+- `resource_id` (String) Share Resource identifier.
 - `resource_type` (String) Resource Type.
 Available values: "custom-ruleset", "gateway-policy", "gateway-destination-ip", "gateway-block-page-settings", "gateway-extended-email-matching", "idp-federation-grant", "trust-grant".
 - `resource_version` (Number) Resource Version.
 - `status` (String) Resource Status.
 Available values: "active", "deleting", "deleted".
-
-

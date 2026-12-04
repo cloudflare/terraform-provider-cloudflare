@@ -2,6 +2,7 @@ package r2_custom_domain_test
 
 import (
 	"context"
+	"fmt"
 	"os"
 	"testing"
 
@@ -12,6 +13,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/statecheck"
+	"github.com/hashicorp/terraform-plugin-testing/terraform"
 	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 )
 
@@ -85,6 +87,8 @@ func TestAccCloudflareR2CustomDomain_Basic(t *testing.T) {
 					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("ciphers"), knownvalue.Null()),
 				},
 			},
+			testAccR2CustomDomainImportStep(resourceName, false),
+			testAccR2CustomDomainImportBlockStep(resourceName, false),
 		},
 	})
 }
@@ -145,6 +149,10 @@ func TestAccCloudflareR2CustomDomain_Update(t *testing.T) {
 					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("ciphers"), knownvalue.ListSizeExact(2)),
 				},
 			},
+			// The only test that sets min_tls and ciphers, so the only one that
+			// checks non-null values survive an import.
+			testAccR2CustomDomainImportStep(resourceName, false),
+			testAccR2CustomDomainImportBlockStep(resourceName, false),
 		},
 	})
 }
@@ -178,6 +186,8 @@ func TestAccCloudflareR2CustomDomain_JurisdictionEU(t *testing.T) {
 					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("min_tls"), knownvalue.StringExact("1.3")),
 				},
 			},
+			testAccR2CustomDomainImportStep(resourceName, true),
+			testAccR2CustomDomainImportBlockStep(resourceName, true),
 		},
 	})
 }
@@ -247,6 +257,50 @@ func TestAccCloudflareR2CustomDomain_Minimal(t *testing.T) {
 			},
 		},
 	})
+}
+
+// testAccR2CustomDomainImportID builds "<account_id>/<bucket_name>/<domain>",
+// with "/<jurisdiction>" appended when withJurisdiction is set.
+func testAccR2CustomDomainImportID(resourceName string, withJurisdiction bool) resource.ImportStateIdFunc {
+	return func(s *terraform.State) (string, error) {
+		rs, ok := s.RootModule().Resources[resourceName]
+		if !ok {
+			return "", fmt.Errorf("resource %s not found in state", resourceName)
+		}
+		attrs := rs.Primary.Attributes
+		id := fmt.Sprintf("%s/%s/%s", attrs["account_id"], attrs["bucket_name"], attrs["domain"])
+		if withJurisdiction {
+			id += "/" + attrs["jurisdiction"]
+		}
+		return id, nil
+	}
+}
+
+// testAccR2CustomDomainImportStep imports with terraform import and checks the
+// imported state matches the created one, apart from status.
+func testAccR2CustomDomainImportStep(resourceName string, withJurisdiction bool) resource.TestStep {
+	return resource.TestStep{
+		ResourceName:                         resourceName,
+		ImportState:                          true,
+		ImportStateIdFunc:                    testAccR2CustomDomainImportID(resourceName, withJurisdiction),
+		ImportStateVerify:                    true,
+		ImportStateVerifyIdentifierAttribute: "domain",
+		// status.ssl and status.ownership change while the certificate is
+		// provisioned, for example from "initializing" to "pending", so they
+		// can differ between the last refresh and the import.
+		ImportStateVerifyIgnore: []string{"status"},
+	}
+}
+
+// testAccR2CustomDomainImportBlockStep imports with an import block, which
+// fails unless the plan for the existing config is a no-op.
+func testAccR2CustomDomainImportBlockStep(resourceName string, withJurisdiction bool) resource.TestStep {
+	return resource.TestStep{
+		ResourceName:      resourceName,
+		ImportState:       true,
+		ImportStateKind:   resource.ImportBlockWithID,
+		ImportStateIdFunc: testAccR2CustomDomainImportID(resourceName, withJurisdiction),
+	}
 }
 
 func testAccR2CustomDomainConfig(rnd, accountID, zoneID, domainName string) string {

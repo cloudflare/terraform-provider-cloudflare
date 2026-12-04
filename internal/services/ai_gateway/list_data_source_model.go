@@ -42,6 +42,7 @@ type AIGatewaysResultDataSourceModel struct {
 	CacheTTL                types.Int64                                                    `tfsdk:"cache_ttl" json:"cache_ttl,computed"`
 	CollectLogs             types.Bool                                                     `tfsdk:"collect_logs" json:"collect_logs,computed"`
 	CreatedAt               timetypes.RFC3339                                              `tfsdk:"created_at" json:"created_at,computed" format:"date-time"`
+	InternalID              types.String                                                   `tfsdk:"internal_id" json:"internal_id,computed"`
 	ModifiedAt              timetypes.RFC3339                                              `tfsdk:"modified_at" json:"modified_at,computed" format:"date-time"`
 	RateLimitingInterval    types.Int64                                                    `tfsdk:"rate_limiting_interval" json:"rate_limiting_interval,computed"`
 	RateLimitingLimit       types.Int64                                                    `tfsdk:"rate_limiting_limit" json:"rate_limiting_limit,computed"`
@@ -57,6 +58,7 @@ type AIGatewaysResultDataSourceModel struct {
 	LogManagementStrategy   types.String                                                   `tfsdk:"log_management_strategy" json:"log_management_strategy,computed"`
 	Logpush                 types.Bool                                                     `tfsdk:"logpush" json:"logpush,computed"`
 	LogpushPublicKey        types.String                                                   `tfsdk:"logpush_public_key" json:"logpush_public_key,computed"`
+	MultiproviderEnabled    types.Bool                                                     `tfsdk:"multiprovider_enabled" json:"multiprovider_enabled,computed"`
 	Otel                    customfield.NestedObjectList[AIGatewaysOtelDataSourceModel]    `tfsdk:"otel" json:"otel,computed"`
 	RateLimitingTechnique   types.String                                                   `tfsdk:"rate_limiting_technique" json:"rate_limiting_technique,computed"`
 	RetryBackoff            types.String                                                   `tfsdk:"retry_backoff" json:"retry_backoff,computed"`

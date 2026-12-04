@@ -2,7 +2,7 @@
 page_title: "cloudflare_zero_trust_device_posture_integration Data Source - Cloudflare"
 subcategory: ""
 description: |-
-  
+
 ---
 
 # cloudflare_zero_trust_device_posture_integration (Data Source)
@@ -46,5 +46,3 @@ Read-Only:
 - `api_url` (String) The Workspace One API URL provided in the Workspace One Admin Dashboard.
 - `auth_url` (String) The Workspace One Authorization URL depending on your region.
 - `client_id` (String) The Workspace One client ID provided in the Workspace One Admin Dashboard.
-
-

@@ -88,5 +88,3 @@ Read-Only:
 - `label` (String) A label identifying the permission group.
 - `scopes` (String) The scope associated with the permission group.
 - `visibility` (String) Indicates the permission group's availability or visibility.
-
-

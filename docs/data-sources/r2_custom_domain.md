@@ -51,5 +51,3 @@ Read-Only:
 Available values: "pending", "active", "deactivated", "blocked", "error", "unknown".
 - `ssl` (String) SSL certificate status.
 Available values: "initializing", "pending", "active", "deactivated", "error", "unknown".
-
-

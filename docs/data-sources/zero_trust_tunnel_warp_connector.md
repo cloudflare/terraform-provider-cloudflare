@@ -79,5 +79,3 @@ Read-Only:
 - `opened_at` (String) Timestamp of when the connection was established.
 - `origin_ip` (String) The public IP address of the host running cloudflared.
 - `uuid` (String) UUID of the Cloudflare Tunnel connection.
-
-

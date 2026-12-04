@@ -32,7 +32,7 @@ resource "cloudflare_certificate_authorities_hostname_associations" "example_cer
 
 ### Optional
 
-- `hostnames` (Set of String) Unordered set of hostnames. Hostnames are stored as lowercase punycode.
+- `hostnames` (List of String)
 - `mtls_certificate_id` (String) The UUID for a certificate that was uploaded to the mTLS Certificate Management endpoint. If no mtls_certificate_id is given, the hostnames will be associated to your active Cloudflare Managed CA.
 
 ### Read-Only
@@ -46,5 +46,3 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_certificate_authorities_hostname_associations.example '<zone_id>'
 ```
-
-

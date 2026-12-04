@@ -14,28 +14,28 @@ type ZeroTrustGatewayPolicyResultEnvelope struct {
 }
 
 type ZeroTrustGatewayPolicyModel struct {
-	ID            types.String                                                      `tfsdk:"id" json:"id,computed"`
-	AccountID     types.String                                                      `tfsdk:"account_id" path:"account_id,required"`
-	Action        types.String                                                      `tfsdk:"action" json:"action,required"`
-	Name          types.String                                                      `tfsdk:"name" json:"name,required"`
-	Description   types.String                                                      `tfsdk:"description" json:"description,optional"`
-	Filters       customfield.List[types.String]                                    `tfsdk:"filters" json:"filters,computed_optional"`
-	DevicePosture types.String                                                      `tfsdk:"device_posture" json:"device_posture,computed_optional"`
-	Enabled       types.Bool                                                        `tfsdk:"enabled" json:"enabled,computed_optional"`
-	Identity      types.String                                                      `tfsdk:"identity" json:"identity,computed_optional"`
-	Precedence    types.Int64                                                       `tfsdk:"precedence" json:"precedence,computed_optional"`
-	Traffic       types.String                                                      `tfsdk:"traffic" json:"traffic,computed_optional"`
-	Expiration    customfield.NestedObject[ZeroTrustGatewayPolicyExpirationModel]   `tfsdk:"expiration" json:"expiration,computed_optional"`
-	RuleSettings  customfield.NestedObject[ZeroTrustGatewayPolicyRuleSettingsModel] `tfsdk:"rule_settings" json:"rule_settings,computed_optional"`
-	Schedule      customfield.NestedObject[ZeroTrustGatewayPolicyScheduleModel]     `tfsdk:"schedule" json:"schedule,computed_optional"`
-	CreatedAt     timetypes.RFC3339                                                 `tfsdk:"created_at" json:"created_at,computed" format:"date-time"`
-	DeletedAt     timetypes.RFC3339                                                 `tfsdk:"deleted_at" json:"deleted_at,computed" format:"date-time"`
-	ReadOnly      types.Bool                                                        `tfsdk:"read_only" json:"read_only,computed"`
-	Sharable      types.Bool                                                        `tfsdk:"sharable" json:"sharable,computed"`
-	SourceAccount types.String                                                      `tfsdk:"source_account" json:"source_account,computed"`
-	UpdatedAt     timetypes.RFC3339                                                 `tfsdk:"updated_at" json:"updated_at,computed" format:"date-time"`
-	Version       types.Int64                                                       `tfsdk:"version" json:"version,computed"`
-	WarningStatus types.String                                                      `tfsdk:"warning_status" json:"warning_status,computed"`
+	ID            types.String                             `tfsdk:"id" json:"id,computed"`
+	AccountID     types.String                             `tfsdk:"account_id" path:"account_id,required"`
+	Action        types.String                             `tfsdk:"action" json:"action,required"`
+	Name          types.String                             `tfsdk:"name" json:"name,required"`
+	Expiration    *ZeroTrustGatewayPolicyExpirationModel   `tfsdk:"expiration" json:"expiration,optional"`
+	RuleSettings  *ZeroTrustGatewayPolicyRuleSettingsModel `tfsdk:"rule_settings" json:"rule_settings,optional"`
+	Schedule      *ZeroTrustGatewayPolicyScheduleModel     `tfsdk:"schedule" json:"schedule,optional"`
+	Filters       customfield.List[types.String]           `tfsdk:"filters" json:"filters,computed_optional"`
+	Description   types.String                             `tfsdk:"description" json:"description,computed_optional"`
+	DevicePosture types.String                             `tfsdk:"device_posture" json:"device_posture,computed_optional"`
+	Enabled       types.Bool                               `tfsdk:"enabled" json:"enabled,computed_optional"`
+	Identity      types.String                             `tfsdk:"identity" json:"identity,computed_optional"`
+	Precedence    types.Int64                              `tfsdk:"precedence" json:"precedence,computed_optional"`
+	Traffic       types.String                             `tfsdk:"traffic" json:"traffic,computed_optional"`
+	CreatedAt     timetypes.RFC3339                        `tfsdk:"created_at" json:"created_at,computed" format:"date-time"`
+	DeletedAt     timetypes.RFC3339                        `tfsdk:"deleted_at" json:"deleted_at,computed" format:"date-time"`
+	ReadOnly      types.Bool                               `tfsdk:"read_only" json:"read_only,computed"`
+	Sharable      types.Bool                               `tfsdk:"sharable" json:"sharable,computed"`
+	SourceAccount types.String                             `tfsdk:"source_account" json:"source_account,computed"`
+	UpdatedAt     timetypes.RFC3339                        `tfsdk:"updated_at" json:"updated_at,computed" format:"date-time"`
+	Version       types.Int64                              `tfsdk:"version" json:"version,computed"`
+	WarningStatus types.String                             `tfsdk:"warning_status" json:"warning_status,computed"`
 }
 
 func (m ZeroTrustGatewayPolicyModel) MarshalJSON() (data []byte, err error) {
@@ -66,14 +66,14 @@ type ZeroTrustGatewayPolicyRuleSettingsModel struct {
 	Egress                          *ZeroTrustGatewayPolicyRuleSettingsEgressModel               `tfsdk:"egress" json:"egress,optional"`
 	ForensicCopy                    *ZeroTrustGatewayPolicyRuleSettingsForensicCopyModel         `tfsdk:"forensic_copy" json:"forensic_copy,optional"`
 	Forward                         *ZeroTrustGatewayPolicyRuleSettingsForwardModel              `tfsdk:"forward" json:"forward,optional"`
-	IgnoreCNAMECategoryMatches      types.Bool                                                   `tfsdk:"ignore_cname_category_matches" json:"ignore_cname_category_matches,computed_optional"`
+	IgnoreCNAMECategoryMatches      types.Bool                                                   `tfsdk:"ignore_cname_category_matches" json:"ignore_cname_category_matches,optional"`
 	InsecureDisableDNSSECValidation types.Bool                                                   `tfsdk:"insecure_disable_dnssec_validation" json:"insecure_disable_dnssec_validation,optional"`
 	IPCategories                    types.Bool                                                   `tfsdk:"ip_categories" json:"ip_categories,optional"`
 	IPIndicatorFeeds                types.Bool                                                   `tfsdk:"ip_indicator_feeds" json:"ip_indicator_feeds,optional"`
 	L4override                      *ZeroTrustGatewayPolicyRuleSettingsL4overrideModel           `tfsdk:"l4override" json:"l4override,optional"`
 	NotificationSettings            *ZeroTrustGatewayPolicyRuleSettingsNotificationSettingsModel `tfsdk:"notification_settings" json:"notification_settings,optional"`
 	OverrideHost                    types.String                                                 `tfsdk:"override_host" json:"override_host,optional"`
-	OverrideIPs                     customfield.List[types.String]                               `tfsdk:"override_ips" json:"override_ips,optional"`
+	OverrideIPs                     *[]types.String                                              `tfsdk:"override_ips" json:"override_ips,optional"`
 	PayloadLog                      *ZeroTrustGatewayPolicyRuleSettingsPayloadLogModel           `tfsdk:"payload_log" json:"payload_log,optional"`
 	Quarantine                      *ZeroTrustGatewayPolicyRuleSettingsQuarantineModel           `tfsdk:"quarantine" json:"quarantine,optional"`
 	Redirect                        *ZeroTrustGatewayPolicyRuleSettingsRedirectModel             `tfsdk:"redirect" json:"redirect,optional"`
@@ -95,7 +95,7 @@ type ZeroTrustGatewayPolicyRuleSettingsBISOAdminControlsModel struct {
 	Paste    types.String `tfsdk:"paste" json:"paste,optional"`
 	Printing types.String `tfsdk:"printing" json:"printing,optional"`
 	Upload   types.String `tfsdk:"upload" json:"upload,optional"`
-	Version  types.String `tfsdk:"version" json:"version,computed_optional"`
+	Version  types.String `tfsdk:"version" json:"version,optional"`
 	WmID     types.String `tfsdk:"wm_id" json:"wm_id,optional"`
 }
 
@@ -183,7 +183,7 @@ type ZeroTrustGatewayPolicyScheduleModel struct {
 	Sat      types.String `tfsdk:"sat" json:"sat,optional"`
 	Sun      types.String `tfsdk:"sun" json:"sun,optional"`
 	Thu      types.String `tfsdk:"thu" json:"thu,optional"`
-	TimeZone types.String `tfsdk:"time_zone" json:"time_zone,optional"`
 	Tue      types.String `tfsdk:"tue" json:"tue,optional"`
 	Wed      types.String `tfsdk:"wed" json:"wed,optional"`
+	TimeZone types.String `tfsdk:"time_zone" json:"time_zone,computed_optional"`
 }

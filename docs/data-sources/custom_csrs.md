@@ -55,5 +55,3 @@ Available values: "rsa2048", "p256v1".
 - `organizational_unit` (String) Organizational unit name.
 - `sans` (List of String) Subject Alternative Names included in the CSR.
 - `state` (String) State or province name.
-
-

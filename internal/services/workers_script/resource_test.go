@@ -533,6 +533,43 @@ func TestAccCloudflareWorkerScript_ModuleWithDurableObject(t *testing.T) {
 				ImportStateVerify:       true,
 				ImportStateVerifyIgnore: []string{"bindings.0.namespace_id", "has_modules", "main_module", "migrations", "startup_time_ms"},
 			},
+			// Changing the content with the migrations unchanged uploads
+			// without them. Re-sending the applied v1 migration was rejected
+			// with "Actor migration tag precondition failed" (GH-7498).
+			{
+				Config: acctest.LoadTestCase("module_with_durable_object_content_update.tf", resourceName, accountID),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(name, plancheck.ResourceActionUpdate),
+					},
+				},
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(name, tfjsonpath.New("migration_tag"), knownvalue.StringExact("v1")),
+				},
+			},
+			{
+				Config: acctest.LoadTestCase("module_with_durable_object_content_update.tf", resourceName, accountID),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectEmptyPlan(),
+					},
+				},
+			},
+			// A new migration from v1 to v2 is applied.
+			{
+				Config: acctest.LoadTestCase("module_with_durable_object_new_migration.tf", resourceName, accountID),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(name, tfjsonpath.New("migration_tag"), knownvalue.StringExact("v2")),
+				},
+			},
+			{
+				Config: acctest.LoadTestCase("module_with_durable_object_new_migration.tf", resourceName, accountID),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectEmptyPlan(),
+					},
+				},
+			},
 		},
 	})
 }
@@ -1374,6 +1411,48 @@ func testAccCheckCloudflareWorkerScriptWithRatelimitBinding(rnd, accountID strin
 	return acctest.LoadTestCase("module_with_ratelimit.tf", rnd, accountID)
 }
 
+// TestAccCloudflareWorkerScript_WorkerLoaderBinding verifies that a worker_loader binding type
+// is accepted and applied correctly on cloudflare_workers_script.
+// This is a regression test for the missing "worker_loader" type in the schema validator.
+func TestAccCloudflareWorkerScript_WorkerLoaderBinding(t *testing.T) {
+	t.Parallel()
+
+	rnd := utils.GenerateRandomResourceName()
+	resourceName := resourcePrefix + rnd
+	name := "cloudflare_workers_script." + resourceName
+	accountID := os.Getenv("CLOUDFLARE_ACCOUNT_ID")
+
+	resource.Test(t, resource.TestCase{
+		PreCheck: func() {
+			acctest.TestAccPreCheck(t)
+			acctest.TestAccPreCheck_AccountID(t)
+		},
+		ProtoV6ProviderFactories: acctest.TestAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: testAccCheckCloudflareWorkerScriptWithWorkerLoaderBinding(resourceName, accountID),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(name, tfjsonpath.New("script_name"), knownvalue.StringExact(resourceName)),
+					statecheck.ExpectKnownValue(name, tfjsonpath.New("bindings"), knownvalue.ListSizeExact(1)),
+					statecheck.ExpectKnownValue(name, tfjsonpath.New("bindings").AtSliceIndex(0).AtMapKey("name"), knownvalue.StringExact("LOADER")),
+					statecheck.ExpectKnownValue(name, tfjsonpath.New("bindings").AtSliceIndex(0).AtMapKey("type"), knownvalue.StringExact("worker_loader")),
+				},
+			},
+			{
+				ResourceName:            name,
+				ImportStateIdPrefix:     fmt.Sprintf("%s/", accountID),
+				ImportState:             true,
+				ImportStateVerify:       true,
+				ImportStateVerifyIgnore: []string{"main_module", "startup_time_ms"},
+			},
+		},
+	})
+}
+
+func testAccCheckCloudflareWorkerScriptWithWorkerLoaderBinding(rnd, accountID string) string {
+	return acctest.LoadTestCase("module_with_worker_loader.tf", rnd, accountID)
+}
+
 // TestAccCloudflareWorkerScript_ObservabilityTraces is a regression test for
 // https://github.com/cloudflare/terraform-provider-cloudflare/issues/7177.
 // It verifies that the observability.traces block (including propagation_policy)
@@ -1445,6 +1524,68 @@ func TestAccUpgradeWorkersScript_FromPublishedV5(t *testing.T) {
 			{
 				ProtoV6ProviderFactories: acctest.TestAccProtoV6ProviderFactories,
 				Config:                   config,
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{
+						plancheck.ExpectEmptyPlan(),
+					},
+				},
+			},
+		},
+	})
+}
+
+// TestAccCloudflareWorkerScript_TargetedPlacement checks that targeted
+// placement converges: the API returns targets as IDs from the settings GET,
+// so the second plan must still be empty. The legacy top-level region fails
+// validation.
+func TestAccCloudflareWorkerScript_TargetedPlacement(t *testing.T) {
+	t.Parallel()
+
+	rnd := utils.GenerateRandomResourceName()
+	resourceName := resourcePrefix + rnd
+	name := "cloudflare_workers_script." + resourceName
+	accountID := os.Getenv("CLOUDFLARE_ACCOUNT_ID")
+	config := func(placement string) string {
+		return acctest.LoadTestCase("module_with_placement.tf", resourceName, accountID, moduleContent, compatibilityDate, placement)
+	}
+	// Build each path from scratch: tfjsonpath appends to a shared slice, so
+	// paths derived from one base Path can overwrite each other's last step.
+	target := func(key string) tfjsonpath.Path {
+		return tfjsonpath.New("placement").AtMapKey("target").AtSliceIndex(0).AtMapKey(key)
+	}
+
+	resource.Test(t, resource.TestCase{
+		PreCheck: func() {
+			acctest.TestAccPreCheck(t)
+			acctest.TestAccPreCheck_AccountID(t)
+		},
+		ProtoV6ProviderFactories: acctest.TestAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			// The legacy top-level region fails validation. This step runs first:
+			// the post-test destroy uses the last step's config, so it must be valid.
+			{
+				Config:      config(`{ region = "aws:us-east-1" }`),
+				PlanOnly:    true,
+				ExpectError: regexp.MustCompile(`Unsupported placement attribute`),
+			},
+			{
+				Config: config(`{ mode = "targeted", target = [{ region = "aws:us-east-1" }] }`),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(name, tfjsonpath.New("placement").AtMapKey("mode"), knownvalue.StringExact("targeted")),
+					statecheck.ExpectKnownValue(name, target("region"), knownvalue.StringExact("aws:us-east-1")),
+				},
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{
+						plancheck.ExpectEmptyPlan(),
+					},
+				},
+			},
+			{
+				Config: config(`{ mode = "targeted", target = [{ hostname = "example.com" }] }`),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(name, target("hostname"), knownvalue.StringExact("example.com")),
+					statecheck.ExpectKnownValue(name, target("region"), knownvalue.Null()),
+				},
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PostApplyPostRefresh: []plancheck.PlanCheck{
 						plancheck.ExpectEmptyPlan(),

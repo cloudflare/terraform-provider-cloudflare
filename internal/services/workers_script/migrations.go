@@ -33,42 +33,52 @@ func (r *WorkersScriptResource) MoveState(ctx context.Context) []resource.StateM
 
 // UpgradeState registers state upgraders for schema version changes.
 //
-// v5 uses 500. Upgrade paths:
+// v5 uses 501. Upgrade paths:
 //
 // Version 0 (AMBIGUOUS — both V4 and V5 used version 0):
 //   - Path B: V4 cloudflare_workers_script (plural) at schema_version=0 → full V4→V5 transform
 //   - Path C: V5 cloudflare_workers_script at version=0 (before run_worker_first) → run_worker_first upgrade
 //   - Detection: V4 has "name" field, V5 has "script_name" — mutually exclusive
-//   - PriorSchema uses ListNestedAttribute for placement to accept both V4 arrays and V5 null
+//   - The union schema uses ListNestedAttribute for placement to accept both V4 arrays and V5 null
+//   - V5 outbound params are converted to {name} objects before decoding
 //
 // Version 1:
-//   - Path D: V5 state after run_worker_first upgrade or tf-migrate output → no-op
+//   - Path D: V5 state after run_worker_first upgrade or tf-migrate output
 //
 // Version 2:
-//   - Path E: V5 production state (v5.0–v5.18 had GetSchemaVersion(2, 500)) → no-op
-//     Users on those releases stored state at version 2; no transformation needed.
+//   - Path E: V5 production state (v5.0–v5.18 had GetSchemaVersion(2, 500))
+//     Users on those releases stored state at version 2.
+//
+// Version 500:
+//   - Path F: V5 production state before bindings[].outbound.params became a
+//     list of {name} objects.
+//
+// Versions 1, 2 and 500 are all V5 state with outbound params as strings, so
+// they share upgradeOutboundParams, which converts the strings and leaves the
+// rest of the state as it is.
 func (r *WorkersScriptResource) UpgradeState(ctx context.Context) map[int64]resource.StateUpgrader {
-	targetSchema := ResourceSchema(ctx)
-
 	unionSchema := v500.UnionV0Schema(ResourceSchema, ctx)
 	return map[int64]resource.StateUpgrader{
 		// Version 0: V4 state OR V5 state before run_worker_first change
 		// Uses union schema with ListNestedAttribute for placement to handle both formats
 		// For V5 state, delegates to upgradeStateFromV0 (run_worker_first bool→dynamic)
+		// The raw state is decoded against the union schema after outbound
+		// params are converted to objects, since V5 state can hold strings.
 		0: {
-			PriorSchema:   unionSchema,
-			StateUpgrader: v500.UpgradeFromV0,
+			StateUpgrader: upgradeFromV0WithOutboundParams(unionSchema),
 		},
-		// Version 1: V5 state after run_worker_first change or tf-migrate output — no-op
+		// Version 1: V5 state after run_worker_first change or tf-migrate output
 		1: {
-			PriorSchema:   &targetSchema,
-			StateUpgrader: v500.UpgradeFromV1,
+			StateUpgrader: upgradeOutboundParams,
 		},
 		// Version 2: V5 production state (v5.0–v5.18 stored state at version 2 via
-		// GetSchemaVersion(2, 500)). State is already in v5 format — no-op.
+		// GetSchemaVersion(2, 500))
 		2: {
-			PriorSchema:   &targetSchema,
-			StateUpgrader: v500.UpgradeFromV1,
+			StateUpgrader: upgradeOutboundParams,
+		},
+		// Version 500: V5 state with outbound params as strings
+		500: {
+			StateUpgrader: upgradeOutboundParams,
 		},
 	}
 }

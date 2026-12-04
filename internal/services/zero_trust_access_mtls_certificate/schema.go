@@ -24,6 +24,8 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 			Scopes: []string{
 				"Access: Mutual TLS Certificates Read",
 				"Access: Mutual TLS Certificates Write",
+				"Zero Trust Read",
+				"Zero Trust Write",
 			},
 		}.String(),
 		Version: 500,

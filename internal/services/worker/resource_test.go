@@ -380,7 +380,7 @@ func TestAccCloudflareWorker_ObservabilityDisabledWithLogs(t *testing.T) {
 	})
 }
 
-// Regression test for APIX-1801: changing only preview configuration must
+// Regression test: changing only preview configuration must
 // update the Worker and leave an empty plan after the API response is refreshed.
 func TestAccCloudflareWorker_PreviewsBaseConfigOnlyUpdate(t *testing.T) {
 	t.Parallel()

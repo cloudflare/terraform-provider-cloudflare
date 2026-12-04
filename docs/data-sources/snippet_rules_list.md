@@ -47,5 +47,3 @@ Read-Only:
 - `id` (String) Specify the unique ID of the rule.
 - `last_updated` (String) Specify the timestamp of when the rule was last modified.
 - `snippet_name` (String) Identify the snippet.
-
-

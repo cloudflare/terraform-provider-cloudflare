@@ -2,7 +2,7 @@
 page_title: "cloudflare_zero_trust_gateway_logging Data Source - Cloudflare"
 subcategory: ""
 description: |-
-  
+
 ---
 
 # cloudflare_zero_trust_gateway_logging (Data Source)
@@ -64,5 +64,3 @@ Read-Only:
 
 - `log_all` (Boolean) Specify whether to log all requests to this service.
 - `log_blocks` (Boolean) Specify whether to log only blocking requests to this service.
-
-

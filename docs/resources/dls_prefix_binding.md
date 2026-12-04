@@ -46,5 +46,3 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_dls_prefix_binding.example '<account_id>/<binding_id>'
 ```
-
-

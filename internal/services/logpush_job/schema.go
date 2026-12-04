@@ -272,6 +272,10 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 				},
 				Default: stringdefault.StaticString(""),
 			},
+			"destination_name": schema.StringAttribute{
+				Description: "Sanitized destination descriptor with credentials removed.",
+				Computed:    true,
+			},
 			"error_message": schema.StringAttribute{
 				Description: "If not null, the job is currently failing. Failures are usually. repetitive (example: no permissions to write to destination bucket). Only the last failure is recorded. On successful execution of a job the error_message and last_error are set to null.",
 				Computed:    true,

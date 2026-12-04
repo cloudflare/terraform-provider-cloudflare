@@ -48,5 +48,3 @@ Read-Only:
 - `prefix` (String) Notifications will be sent only for objects with this prefix.
 - `rule_id` (String) Rule ID.
 - `suffix` (String) Notifications will be sent only for objects with this suffix.
-
-

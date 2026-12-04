@@ -29,6 +29,7 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: schemata.Description{
 			Scopes: []string{
+				"Pages Metadata Read",
 				"Pages Read",
 				"Pages Write",
 			},

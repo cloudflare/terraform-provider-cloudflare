@@ -306,19 +306,22 @@ func (r *WorkerResource) ModifyPlan(ctx context.Context, req resource.ModifyPlan
 		(!planSubdomainPreviewsEnabled.IsUnknown() && !planSubdomainPreviewsEnabled.Equal(stateSubdomainPreviewsEnabled))
 
 	// Compare only the user-configurable observability attributes (enabled,
-	// head_sampling_rate, logs, traces). observability.issues is a
+	// head_sampling_rate, redact_query_string, logs, traces). observability.issues is a
 	// computed-only field the API does not reliably echo, so a full
 	// plan.Observability.Equal check would return false even when the user
 	// changed nothing - which previously also broke the references/subdomain
 	// stabilization below via this same guard.
 	var planObsEnabled, stateObsEnabled types.Bool
 	var planObsHeadSamplingRate, stateObsHeadSamplingRate types.Float64
+	var planObsRedactQueryString, stateObsRedactQueryString types.Bool
 	var planObsLogs, stateObsLogs customfield.NestedObject[WorkerObservabilityLogsModel]
 	var planObsTraces, stateObsTraces customfield.NestedObject[WorkerObservabilityTracesModel]
 	resp.Diagnostics.Append(req.Plan.GetAttribute(ctx, path.Root("observability").AtName("enabled"), &planObsEnabled)...)
 	resp.Diagnostics.Append(req.State.GetAttribute(ctx, path.Root("observability").AtName("enabled"), &stateObsEnabled)...)
 	resp.Diagnostics.Append(req.Plan.GetAttribute(ctx, path.Root("observability").AtName("head_sampling_rate"), &planObsHeadSamplingRate)...)
 	resp.Diagnostics.Append(req.State.GetAttribute(ctx, path.Root("observability").AtName("head_sampling_rate"), &stateObsHeadSamplingRate)...)
+	resp.Diagnostics.Append(req.Plan.GetAttribute(ctx, path.Root("observability").AtName("redact_query_string"), &planObsRedactQueryString)...)
+	resp.Diagnostics.Append(req.State.GetAttribute(ctx, path.Root("observability").AtName("redact_query_string"), &stateObsRedactQueryString)...)
 	resp.Diagnostics.Append(req.Plan.GetAttribute(ctx, path.Root("observability").AtName("logs"), &planObsLogs)...)
 	resp.Diagnostics.Append(req.State.GetAttribute(ctx, path.Root("observability").AtName("logs"), &stateObsLogs)...)
 	resp.Diagnostics.Append(req.Plan.GetAttribute(ctx, path.Root("observability").AtName("traces"), &planObsTraces)...)
@@ -328,6 +331,7 @@ func (r *WorkerResource) ModifyPlan(ctx context.Context, req resource.ModifyPlan
 	}
 	observabilityChanged := (!planObsEnabled.IsUnknown() && !planObsEnabled.Equal(stateObsEnabled)) ||
 		(!planObsHeadSamplingRate.IsUnknown() && !planObsHeadSamplingRate.Equal(stateObsHeadSamplingRate)) ||
+		(!planObsRedactQueryString.IsUnknown() && !planObsRedactQueryString.Equal(stateObsRedactQueryString)) ||
 		(!planObsLogs.IsUnknown() && !planObsLogs.Equal(stateObsLogs)) ||
 		(!planObsTraces.IsUnknown() && !planObsTraces.Equal(stateObsTraces))
 
@@ -343,7 +347,8 @@ func (r *WorkerResource) ModifyPlan(ctx context.Context, req resource.ModifyPlan
 	}
 
 	// If there are any meaningful changes to user-configurable attributes, do
-	// nothing so that updated_on can legitimately change on update.
+	// nothing so that updated_on can legitimately change on update, and
+	// deployed_on can move if a deploy lands between plan and apply.
 	if (!plan.Name.IsUnknown() && !plan.Name.Equal(state.Name)) ||
 		(!plan.Logpush.IsUnknown() && !plan.Logpush.Equal(state.Logpush)) ||
 		(!plan.Tags.IsUnknown() && !plan.Tags.Equal(state.Tags)) ||
@@ -357,6 +362,7 @@ func (r *WorkerResource) ModifyPlan(ctx context.Context, req resource.ModifyPlan
 	// No changes to user-configurable attributes: stabilize computed fields by
 	// copying them from state so they don't appear as (known after apply).
 	resp.Diagnostics.Append(resp.Plan.SetAttribute(ctx, path.Root("updated_on"), state.UpdatedOn)...)
+	resp.Diagnostics.Append(resp.Plan.SetAttribute(ctx, path.Root("deployed_on"), state.DeployedOn)...)
 	resp.Diagnostics.Append(resp.Plan.SetAttribute(ctx, path.Root("references"), state.References)...)
 	resp.Diagnostics.Append(resp.Plan.SetAttribute(ctx, path.Root("subdomain"), state.Subdomain)...)
 	resp.Diagnostics.Append(resp.Plan.SetAttribute(ctx, path.Root("observability"), state.Observability)...)

@@ -45,5 +45,3 @@ Read-Only:
 - `name` (String) The short name of the application protocol.
 - `ports` (List of Number) The available listening ports for the given protocol.
 - `transport` (String) The transport layer protocol used by the application protocol
-
-

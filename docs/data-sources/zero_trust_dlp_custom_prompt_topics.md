@@ -49,5 +49,3 @@ Read-Only:
 - `profile_id` (String, Deprecated)
 - `topic` (String)
 - `updated_at` (String)
-
-

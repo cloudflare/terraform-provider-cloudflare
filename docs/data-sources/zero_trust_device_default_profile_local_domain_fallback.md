@@ -2,7 +2,7 @@
 page_title: "cloudflare_zero_trust_device_default_profile_local_domain_fallback Data Source - Cloudflare"
 subcategory: ""
 description: |-
-  
+
 ---
 
 # cloudflare_zero_trust_device_default_profile_local_domain_fallback (Data Source)
@@ -30,5 +30,3 @@ data "cloudflare_zero_trust_device_default_profile_local_domain_fallback" "examp
 - `dns_server` (List of String) A list of IP addresses to handle domain resolution.
 - `id` (String) The ID of this resource.
 - `suffix` (String) The domain suffix to match when resolving locally.
-
-

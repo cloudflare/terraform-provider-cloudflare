@@ -16,7 +16,6 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
-	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
 var _ resource.ResourceWithConfigValidators = (*FlagshipFlagResource)(nil)
@@ -29,7 +28,7 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 				"Flagship Write",
 			},
 		}.String(),
-		Version: 500,
+		Version: 501,
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				Description:   "Unique identifier for the flag within an app. Used in all evaluation and SDK calls.",
@@ -58,11 +57,6 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 			"enabled": schema.BoolAttribute{
 				Description: "When false, the flag bypasses all rules and always serves `default_variation`.",
 				Required:    true,
-			},
-			"variations": schema.MapAttribute{
-				Description: "Map of variation name to value. All values must be the same type (boolean, string, number, or JSON object/array). Each serialized value must be 10KB or smaller.",
-				Required:    true,
-				ElementType: types.StringType,
 			},
 			"rules": schema.ListNestedAttribute{
 				Description: "Targeting rules evaluated in ascending `priority`; the first matching rule wins. An empty array means the flag always serves `default_variation`.",
@@ -350,6 +344,12 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 						},
 					},
 				},
+			},
+			"variations": schema.DynamicAttribute{
+				Description:   "Map of variation name to value. All values share the same type (boolean, string, number, or JSON object/array), and each serialized value stays within 10KB.",
+				Required:      true,
+				CustomType:    customfield.NormalizedDynamicType{},
+				PlanModifiers: []planmodifier.Dynamic{customfield.NormalizeDynamicPlanModifier()},
 			},
 			"description": schema.StringAttribute{
 				Description: "Optional operator-facing description. It does not affect flag evaluation.",

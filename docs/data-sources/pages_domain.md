@@ -63,5 +63,3 @@ Read-Only:
 
 - `error_message` (String)
 - `status` (String) Available values: "pending", "active", "deactivated", "blocked", "error".
-
-

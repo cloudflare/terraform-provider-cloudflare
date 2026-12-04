@@ -44,7 +44,7 @@ per-resource attribute change details if you prefer manual HCL changes.
 - [Resource Rename Reference](#resource-rename-reference)
   - [Using `moved` Blocks (Terraform 1.8+)](#using-moved-blocks-terraform-18)
   - [Using `terraform state rm` and `import` (Manual Resources)](#using-terraform-state-rm-and-import-manual-resources)
-  - [Using `terraform state mv` (Terraform < 1.8)](#using-terraform-state-mv-terraform--18)
+  - [Migrating Renamed Resources on Terraform < 1.8](#migrating-renamed-resources-on-terraform--18)
 - [Resources Requiring Manual Migration](#resources-requiring-manual-migration)
   - [Application-Scoped Access Policies](#application-scoped-access-policies)
   - [`cloudflare_zone_settings_override`](#cloudflare_zone_settings_override)
@@ -82,8 +82,9 @@ Before starting the migration:
 - **Terraform 1.8+** is recommended if you use any
   [renamed resources](#resource-rename-reference). It enables `moved` blocks,
   which provide the smoothest migration experience. On older Terraform
-  versions, you can use `terraform state mv` instead -- see
-  [Using `terraform state mv` (Terraform < 1.8)](#using-terraform-state-mv-terraform--18).
+  versions, `terraform state mv` cannot move a resource to a different type, so
+  use `terraform state rm` followed by `terraform import` instead. See
+  [Migrating Renamed Resources on Terraform < 1.8](#migrating-renamed-resources-on-terraform--18).
 - **tf-migrate** -- Install the [tf-migrate] CLI tool for automatic HCL
   configuration changes. Download the latest release for your platform from
   the [tf-migrate releases page](https://github.com/cloudflare/tf-migrate/releases):
@@ -386,6 +387,12 @@ See [Manage precedence with Terraform](https://developers.cloudflare.com/cloudfl
 
 Gateway retired the `audit_ssh` action, and the v5 schema has no `rule_settings.audit_ssh`. The state upgrader drops any v4 `audit_ssh` value from `rule_settings` and shows a warning. Remove `audit_ssh` from your configuration.
 
+#### Gateway policy `rule_settings`, `schedule`, and `expiration`
+
+These attributes are optional, and the provider manages only what your configuration sets. An update replaces the whole policy, so leaving one of them out removes it on the next apply. To keep a policy's rule settings, schedule, or expiration, put them in your configuration. `terraform state show` lists the current values.
+
+A plan that removes one shows it as `-> null`. That is a real change to the policy, not a diff to ignore.
+
 #### IP CIDR normalization
 
 `cloudflare_list` resources with IP items may show CIDR notation being
@@ -553,9 +560,9 @@ are safe to ignore.
 |---|---|---|
 | `cloudflare_healthcheck` | `description` | The API returns `""` but the v5 schema represents it as `null`. Shows `"" -> null` on every plan for healthchecks with no description set. |
 | `cloudflare_healthcheck` | `status`, `failure_reason`, `tcp_config`, `http_config` | Read-only fields that refresh to `(known after apply)` on every plan. `tcp_config` appears on HTTP healthchecks and `http_config` on TCP healthchecks (the "other" config type). |
-| `cloudflare_zero_trust_gateway_policy` | `duration` | The provider normalizes `"24h"` to `"24h0m0s"` on read, causing a perpetual diff. |
-| `cloudflare_zero_trust_gateway_policy` | Various rule settings (`read_only`, `schedule`, `source_account`, `override_host`, `sharable`, `warning_status`, `deleted_at`, `expiration`, and others) | Computed read-only fields that refresh to `(known after apply)` on every plan. Affects a subset of gateway policies (typically 5-6 resources). |
-| `cloudflare_zero_trust_gateway_policy` | `block_page_enabled`, `ip_categories` | Computed defaults (`false`) that appear on every plan for certain rule settings. |
+| `cloudflare_zero_trust_gateway_policy` | `rule_settings.check_session.duration` | The provider normalizes `"24h"` to `"24h0m0s"` on read, causing a perpetual diff. Write the normalized form, such as `"24h0m0s"`, to avoid it. |
+| `cloudflare_zero_trust_gateway_policy` | `sharable`, `warning_status`, `version`, `updated_at` | Read-only fields the API can change on any update, so they show `(known after apply)` in any plan that updates the policy. The other read-only fields keep their values. |
+| `cloudflare_zero_trust_gateway_policy` | `block_page_enabled`, `ip_categories`, and similar boolean rule settings | The API leaves these out of its response when they are `false`, so one set to `false` in configuration shows `+ ... = false` on every plan. Leave it out instead. Unset means `false`. |
 | `cloudflare_zero_trust_dlp_predefined_profile` | `entries`, `name`, `open_access` | Read-only API fields that the provider recalculates on every plan. |
 | `cloudflare_zero_trust_dlp_predefined_profile` | `enabled_entries` | API returns `[]` but config uses `null`. Shows `[] -> null` on every plan. |
 
@@ -664,9 +671,9 @@ a `moved` block operation. Resources marked **Manual** require
 `terraform state rm` + `terraform import` because they do not include
 automatic state transformation for the rename.
 
-~> Terraform 1.8+ is recommended for `moved` blocks. On older versions, use
-`terraform state mv` instead -- see
-[below](#using-terraform-state-mv-terraform--18).
+~> Terraform 1.8+ is required for cross-resource-type `moved` blocks. On older
+versions, use `terraform state rm` followed by `terraform import` -- see
+[below](#migrating-renamed-resources-on-terraform--18).
 
 | v4 Resource | v5 Resource | State |
 |---|---|---|
@@ -687,8 +694,8 @@ automatic state transformation for the rename.
 | `cloudflare_authenticated_origin_pulls` | `cloudflare_authenticated_origin_pulls_settings` | Auto |
 | `cloudflare_authenticated_origin_pulls_certificate` (per-hostname) | `cloudflare_authenticated_origin_pulls_hostname_certificate` | Auto |
 | `cloudflare_device_dex_test` | `cloudflare_zero_trust_dex_test` | Auto |
-| `cloudflare_device_managed_networks` | `cloudflare_zero_trust_device_managed_networks` | Auto* |
-| `cloudflare_device_policy_certificates` | `cloudflare_zero_trust_device_certificates` | Manual |
+| `cloudflare_device_managed_networks` | `cloudflare_zero_trust_device_managed_networks` | Auto |
+| `cloudflare_device_policy_certificates` | `cloudflare_zero_trust_device_default_profile_certificates` | Manual |
 | `cloudflare_device_posture_integration` | `cloudflare_zero_trust_device_posture_integration` | Manual |
 | `cloudflare_device_posture_rule` | `cloudflare_zero_trust_device_posture_rule` | Auto |
 | `cloudflare_device_settings_policy` | `cloudflare_zero_trust_device_custom_profile` or `cloudflare_zero_trust_device_default_profile` | Manual |
@@ -696,7 +703,6 @@ automatic state transformation for the rename.
 | `cloudflare_dlp_predefined_profile` | `cloudflare_zero_trust_dlp_predefined_profile` | Auto |
 | `cloudflare_dlp_profile` | `cloudflare_zero_trust_dlp_custom_profile` or `cloudflare_zero_trust_dlp_predefined_profile` | Auto (see [DLP profile migration](#cloudflare_dlp_profile)) |
 | `cloudflare_fallback_domain` / `cloudflare_zero_trust_local_fallback_domain` | `cloudflare_zero_trust_device_default_profile_local_domain_fallback` or `cloudflare_zero_trust_device_custom_profile_local_domain_fallback` | Manual |
-| `cloudflare_gateway_app_types` | `cloudflare_zero_trust_gateway_app_types` | Manual |
 | `cloudflare_gre_tunnel` | `cloudflare_magic_wan_gre_tunnel` | Manual |
 | `cloudflare_ipsec_tunnel` | `cloudflare_magic_wan_ipsec_tunnel` | Manual |
 | `cloudflare_managed_headers` | `cloudflare_managed_transforms` | Auto |
@@ -718,11 +724,6 @@ automatic state transformation for the rename.
 | `cloudflare_worker_route` | `cloudflare_workers_route` | Auto |
 | `cloudflare_worker_script` | `cloudflare_workers_script` | Auto |
 | `cloudflare_workers_for_platforms_namespace` | `cloudflare_workers_for_platforms_dispatch_namespace` | Auto |
-
-\* Exception for Terraform < 1.8: `cloudflare_device_managed_networks` ->
-`cloudflare_zero_trust_device_managed_networks` does not support
-`terraform state mv`. Use Terraform 1.8+ `moved` blocks, or use
-`terraform state rm` + `terraform import`.
 
 ### Using `moved` Blocks (Terraform 1.8+)
 
@@ -758,33 +759,36 @@ terraform import cloudflare_zero_trust_access_custom_page.example <account_id>/<
 
 Refer to the individual [resource documentation](https://registry.terraform.io/providers/cloudflare/cloudflare/latest/docs)
 for the correct import string format.
+A few resources do not support import. For those, see the list and steps in
+[Migrating Renamed Resources on Terraform < 1.8](#migrating-renamed-resources-on-terraform--18).
 
-### Using `terraform state mv` (Terraform < 1.8)
+### Migrating Renamed Resources on Terraform < 1.8
 
-If you are on a Terraform version older than 1.8, you cannot use `moved`
-blocks for cross-resource-type renames. Instead, use `terraform state mv` to
-rename resources directly in the state. The provider's state upgraders will
-automatically transform the state on the next `terraform plan` or
-`terraform apply`.
+Terraform versions older than 1.8 cannot move state between different
+resource types. Cross-resource-type `moved` blocks need Terraform 1.8+, and
+`terraform state mv` only moves a resource to an address of the same type, on
+any Terraform version. It fails with `resource types don't match` even when the
+provider has a state upgrader.
 
-For resources marked **Auto** in the rename table:
+Upgrade to Terraform 1.8+ and use [`moved` blocks](#using-moved-blocks-terraform-18)
+when possible. If you cannot upgrade, update the resource type in HCL, then use
+`terraform state rm` and `terraform import` for every renamed resource, as
+described [above](#using-terraform-state-rm-and-import-manual-resources).
+Confirm the import identifier in the resource documentation before you remove
+anything from state.
 
-```bash
-# Move the resource in state from the old type to the new type
-terraform state mv cloudflare_record.example cloudflare_dns_record.example
-```
+A few renamed resources do not support `terraform import`:
 
-~> Exception: `cloudflare_device_managed_networks` ->
-`cloudflare_zero_trust_device_managed_networks` cannot be migrated via
-`terraform state mv` on Terraform < 1.8. Use Terraform 1.8+ with `moved`
-blocks, or use `terraform state rm` + `terraform import`.
+- `cloudflare_zero_trust_risk_behavior` (was `cloudflare_risk_behavior`)
+- `cloudflare_zero_trust_device_default_profile_certificates` (was
+  `cloudflare_device_policy_certificates`)
 
-Then update the resource type in your HCL to match the new name. On the next
-`terraform plan`, the provider's state upgrader detects the old
-`schema_version` and transforms the state automatically.
-
-For resources marked **Manual**, use `terraform state rm` + `terraform import`
-as described [above](#using-terraform-state-rm-and-import-manual-resources).
+For these, run `terraform state rm` on the old address and skip the import.
+The next `terraform apply` creates the new resource. This is safe because each
+one manages a single account or zone setting: Create writes the full setting
+to the existing object (a `PUT` for risk behaviors, a `PATCH` of `enabled` for
+device certificates) instead of creating a new one.
+The apply overwrites the current setting with your configuration.
 
 ---
 
@@ -1714,6 +1718,10 @@ type updated in your HCL. Since data source state is ephemeral, no state
 migration or `moved` blocks are needed -- Terraform will re-read the data
 source on the next plan.
 
+`data.cloudflare_gateway_app_types` was a data source in v4, not a resource.
+In v5 it is `data.cloudflare_zero_trust_gateway_app_types_list`, and the list
+of app types moved from `app_types` to `result`.
+
 If a data source reference is used elsewhere in your configuration, update
 those references to the new name:
 
@@ -1857,13 +1865,12 @@ you do, upgrade to v5.18 first.
 
 **What if I am on Terraform < 1.8?**
 
-You can still migrate. `moved` blocks require Terraform 1.8+, but the
-provider also supports migration via `terraform state mv` for most renamed
-resources. When you run `terraform state mv cloudflare_record.x
-cloudflare_dns_record.x`, the provider's state upgraders automatically
-transform the state on the next plan/apply. See exceptions in
-[Using `terraform state mv` (Terraform < 1.8)](#using-terraform-state-mv-terraform--18)
-for details.
+You can still migrate, but renamed resources take more work. Cross-resource-type
+`moved` blocks require Terraform 1.8+, and `terraform state mv` cannot move a
+resource to a different type. Upgrade to Terraform 1.8+ when possible.
+Otherwise, migrate each renamed resource with `terraform state rm` followed by
+`terraform import`. See
+[Migrating Renamed Resources on Terraform < 1.8](#migrating-renamed-resources-on-terraform--18).
 
 **What about `cloudflare_worker_secret` / `cloudflare_workers_secret`?**
 

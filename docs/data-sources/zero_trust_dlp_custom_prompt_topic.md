@@ -40,5 +40,3 @@ data "cloudflare_zero_trust_dlp_custom_prompt_topic" "example_zero_trust_dlp_cus
 - `profile_id` (String, Deprecated)
 - `topic` (String)
 - `updated_at` (String)
-
-

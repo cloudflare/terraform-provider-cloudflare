@@ -33,6 +33,7 @@ resource "cloudflare_r2_bucket" "example_r2_bucket" {
 
 ### Optional
 
+- `force_destroy` (Boolean) Whether destroying the bucket first deletes every object in it. Without it, destroying a bucket that still has objects fails. The objects are deleted permanently, by an R2 job that empties the bucket. The setting is read from state, so set it to `true` and apply before you destroy the bucket. A bucket with event notification rules can't be emptied. Objects protected by bucket lock rules can't be deleted, and in-progress multipart uploads aren't aborted, so a bucket that has any of these still can't be deleted. This setting exists only in Terraform and isn't sent to the Cloudflare API. Defaults to `false`.
 - `jurisdiction` (String) Jurisdiction where objects in this bucket are guaranteed to be stored.
 Available values: "default", "eu", "fedramp", "us".
 - `location` (String) Location of the bucket.
@@ -52,5 +53,3 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_r2_bucket.example '<account_id>/<bucket_name>/<jurisdiction>'
 ```
-
-

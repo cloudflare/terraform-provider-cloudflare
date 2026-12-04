@@ -2,16 +2,12 @@
 page_title: "cloudflare_zone_tracing Resource - Cloudflare"
 subcategory: ""
 description: |-
-  Accepted Permissions
-  Zone Observability ReadZone Observability Write
+
 ---
 
 # cloudflare_zone_tracing (Resource)
 
-Accepted Permissions
 
-- `Zone Observability Read`
-- `Zone Observability Write`
 
 ## Example Usage
 
@@ -55,5 +51,3 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_zone_tracing.example '<zone_id>'
 ```
-
-

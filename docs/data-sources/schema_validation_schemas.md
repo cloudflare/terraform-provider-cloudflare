@@ -51,5 +51,3 @@ Available values: "openapi_v3".
 Optional:
 
 - `validation_enabled` (Boolean) Filter for enabled schemas
-
-

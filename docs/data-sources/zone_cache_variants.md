@@ -53,5 +53,3 @@ Read-Only:
 - `tif` (List of String) List of strings with the MIME types of all the variants that should be served for tif.
 - `tiff` (List of String) List of strings with the MIME types of all the variants that should be served for tiff.
 - `webp` (List of String) List of strings with the MIME types of all the variants that should be served for webp.
-
-

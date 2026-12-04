@@ -34,5 +34,3 @@ data "cloudflare_mtls_certificate_associations" "example_mtls_certificate_associ
 
 - `service` (String) The service using the certificate.
 - `status` (String) Certificate deployment status for the given service.
-
-

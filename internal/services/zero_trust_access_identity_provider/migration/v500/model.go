@@ -118,6 +118,7 @@ type TargetConfigModel struct {
 	EnableEncryption         types.Bool                      `tfsdk:"enable_encryption"`
 	ForceAuthn               types.Bool                      `tfsdk:"force_authn"`
 	MaxSsoUrlLength          types.Int64                     `tfsdk:"max_sso_url_length"`
+	MetadataURL              types.String                    `tfsdk:"metadata_url"`
 	HeaderAttributes         *[]*TargetHeaderAttributesModel `tfsdk:"header_attributes"`
 	IdPPublicCERTs           *[]types.String                 `tfsdk:"idp_public_certs"`
 	IssuerURL                types.String                    `tfsdk:"issuer_url"`

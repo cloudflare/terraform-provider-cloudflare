@@ -43,5 +43,3 @@ Available values: "bypass_waiting_room".
 - `id` (String) The ID of this resource.
 - `last_updated` (String)
 - `version` (String) The version of the rule.
-
-

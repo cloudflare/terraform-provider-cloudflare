@@ -40,5 +40,3 @@ data "cloudflare_zero_trust_access_short_lived_certificate" "example_zero_trust_
 - `aud` (String) The Application Audience (AUD) tag. Identifies the application associated with the CA.
 - `id` (String) UUID.
 - `public_key` (String) The public key to add to your SSH server configuration.
-
-

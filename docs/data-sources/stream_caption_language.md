@@ -38,5 +38,3 @@ data "cloudflare_stream_caption_language" "example_stream_caption_language" {
 - `label` (String) The language label displayed in the native language to users.
 - `status` (String) The status of a generated caption.
 Available values: "ready", "inprogress", "error".
-
-

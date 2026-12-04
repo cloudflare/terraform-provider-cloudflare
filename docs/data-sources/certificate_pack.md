@@ -126,5 +126,3 @@ Read-Only:
 - `status` (String) Status of the validation record.
 - `txt_name` (String) The hostname that the certificate authority (CA) will check for a TXT record during domain validation .
 - `txt_value` (String) The TXT record that the certificate authority (CA) will check during domain validation.
-
-

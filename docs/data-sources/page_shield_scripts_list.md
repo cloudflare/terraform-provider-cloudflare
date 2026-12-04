@@ -102,5 +102,3 @@ Read-Only:
 - `url` (String)
 - `url_contains_cdn_cgi_path` (Boolean)
 - `url_reported_malicious` (Boolean)
-
-

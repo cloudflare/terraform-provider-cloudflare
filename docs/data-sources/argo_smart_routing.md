@@ -35,5 +35,3 @@ data "cloudflare_argo_smart_routing" "example_argo_smart_routing" {
 - `modified_on` (String) Specifies the time when the setting was last modified.
 - `value` (String) Specifies the enablement value of Argo Smart Routing.
 Available values: "on", "off".
-
-

@@ -23,14 +23,24 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: schemata.Description{
 			Scopes: []string{
+				"Queues Metadata Read",
 				"Queues Read",
 				"Queues Write",
+				"Workers Admin",
+				"Workers Content Read-Only",
+				"Workers Editor",
+				"Workers Metadata Read-Only",
 				"Workers Scripts Read",
 				"Workers Scripts Write",
 			},
 		}.String(),
 		Version: 500,
 		Attributes: map[string]schema.Attribute{
+			"id": schema.StringAttribute{
+				Description:   "A Resource identifier.",
+				Computed:      true,
+				PlanModifiers: []planmodifier.String{stringplanmodifier.UseNonNullStateForUnknown()},
+			},
 			"account_id": schema.StringAttribute{
 				Description:   "A Resource identifier.",
 				Required:      true,

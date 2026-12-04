@@ -15,6 +15,8 @@ Accepted Permissions
 
 -> If using the `ssl_recommender` zone setting, use the `enabled` attribute instead of `value`.
 
+-> Set `proxy_read_timeout` as a string of seconds, such as `value = "300"`. The API returns it as a string, so a bare number shows a diff on every plan.
+
 ## Available Setting IDs
 
 <!-- BEGIN_ZONE_SETTING_IDS -->
@@ -31,7 +33,6 @@ The following table lists all valid `setting_id` values. Some settings may requi
 | `always_use_https` | `"on"` / `"off"` | Reply to all requests for URLs that use "http" with a 301 redirect to the equ... |
 | `automatic_https_rewrites` | `"on"` / `"off"` | Enable the Automatic HTTPS Rewrites feature for this zone. |
 | `automatic_platform_optimization` | Object | [Automatic Platform Optimization for WordPress](https://developers.cloudflare... |
-| `avif` | `"on"` / `"off"` | When the client requesting the image supports the AVIF image codec, and AVIF ... |
 | `brotli` | `"on"` / `"off"` | When the client requesting an asset supports the Brotli compression algorithm... |
 | `browser_cache_ttl` | Number | Browser Cache TTL (in seconds) specifies how long Cloudflare-cached resources... |
 | `browser_check` | `"on"` / `"off"` | Browser Integrity Check is similar to Bad Behavior and looks for common HTTP ... |
@@ -65,7 +66,7 @@ The following table lists all valid `setting_id` values. Some settings may requi
 | `pre_render` | `"on"` / `"off"` | When enabled, Cloudflare serves pre-rendered HTML to eligible search and AI c... |
 | `prefetch_preload` | `"on"` / `"off"` | Cloudflare will prefetch any URLs that are included in the response headers. ... |
 | `privacy_pass` | `"on"` / `"off"` | Privacy Pass v1 was a browser extension developed by the Privacy Pass Team to... |
-| `proxy_read_timeout` | Number | Maximum time between two read operations from origin. |
+| `proxy_read_timeout` | String | Maximum time in seconds between two read operations from origin, from `"1"` to `"6000"`. |
 | `pseudo_ipv4` | `"off"`, `"add_header"`, `"overwrite_header"` | The value set for the Pseudo IPv4 setting. |
 | `redirects_for_ai_training` | `"on"` / `"off"` | When enabled, Cloudflare will redirect verified AI training crawlers to canon... |
 | `replace_insecure_js` | `"on"` / `"off"` | Automatically replace insecure JavaScript libraries with safer and faster alt... |
@@ -93,6 +94,52 @@ The following table lists all valid `setting_id` values. Some settings may requi
 | `websockets` | `"on"` / `"off"` | WebSockets are open connections sustained between the client and the origin s... |
 
 <!-- END_ZONE_SETTING_IDS -->
+
+## TLS 1.3 and 0-RTT
+
+The `tls_1_3` and `0rtt` settings are not independent. The zone stores two flags, TLS 1.3 and 0-RTT, and writing `tls_1_3` sets both:
+
+| `tls_1_3` value written | TLS 1.3 | 0-RTT |
+|---|---|---|
+| `"off"` | off | off |
+| `"on"` | on | off |
+| `"zrt"` | on | on |
+
+Writing `0rtt` changes only the 0-RTT flag. Reading `tls_1_3` returns `"zrt"` when both flags are on, `"on"` when only TLS 1.3 is on, and `"off"` when TLS 1.3 is off.
+
+This has two effects:
+
+- `tls_1_3 = "on"` turns 0-RTT off. A configuration with `tls_1_3 = "on"` and `0rtt = "on"` never settles: each apply undoes the other resource, and the result depends on which one the API receives last.
+- If 0-RTT is turned on anywhere else (the `0rtt` setting, the dashboard or the API), a `tls_1_3` resource set to `"on"` plans a change from `"zrt"` to `"on"`. Applying it turns 0-RTT off.
+
+~> Manage TLS 1.3 and 0-RTT with a single `tls_1_3` resource: `value = "zrt"` for TLS 1.3 with 0-RTT, `"on"` for TLS 1.3 without it, and `"off"` for neither. Don't add a `0rtt` resource. Removing a `cloudflare_zone_setting` resource from your configuration does not change the setting on the zone, so an existing `0rtt` resource can be dropped safely.
+
+```terraform
+# TLS 1.3 with 0-RTT
+resource "cloudflare_zone_setting" "tls_1_3" {
+  zone_id    = var.zone_id
+  setting_id = "tls_1_3"
+  value      = "zrt"
+}
+```
+
+If you must keep both resources, use a matching pair (`"zrt"` with `"on"`, `"on"` with `"off"`, or `"off"` with `"off"`) and make `0rtt` depend on `tls_1_3`. Without `depends_on`, Terraform sends both writes at once, and they can race: the API then rejects one with error 83182, `TLSv1.3 is already enabled with zero rtt.` Run `terraform apply` again to recover. The zone already has the intended state.
+
+```terraform
+resource "cloudflare_zone_setting" "tls_1_3" {
+  zone_id    = var.zone_id
+  setting_id = "tls_1_3"
+  value      = "zrt"
+}
+
+resource "cloudflare_zone_setting" "zero_rtt" {
+  zone_id    = var.zone_id
+  setting_id = "0rtt"
+  value      = "on"
+
+  depends_on = [cloudflare_zone_setting.tls_1_3]
+}
+```
 
 ## Example Usage
 
@@ -211,10 +258,11 @@ resource "cloudflare_zone_setting" "max_upload" {
 #### Special Cases
 ```terraform
 # 0-RTT (Zero Round Trip Time)
-resource "cloudflare_zone_setting" "zero_rtt" {
+# Set through tls_1_3. See "TLS 1.3 and 0-RTT" above.
+resource "cloudflare_zone_setting" "tls_1_3_zero_rtt" {
   zone_id    = "023e105f4ecef8ad9ca31a8372d0c353"
-  setting_id = "0rtt"
-  value      = "on"
+  setting_id = "tls_1_3"
+  value      = "zrt"  # TLS 1.3 with 0-RTT
 }
 
 # Network Error Logging (NEL)
@@ -256,7 +304,7 @@ resource "cloudflare_zone_setting" "min_tls_version" {
 resource "cloudflare_zone_setting" "tls_1_3" {
   zone_id    = var.zone_id
   setting_id = "tls_1_3"
-  value      = "on"
+  value      = "on"  # "on" turns 0-RTT off. Use "zrt" for TLS 1.3 with 0-RTT.
 }
 
 # Strict SSL
@@ -319,12 +367,10 @@ resource "cloudflare_zone_setting" "browser_cache" {
 
 ### Read-Only
 
-- `editable` (Boolean) For `id: 0rtt` or `id: advanced_ddos` or `id: always_online` or `id: always_use_https` or `id: automatic_https_rewrites` or `id: brotli` or `id: browser_cache_ttl` or `id: browser_check` or `id: cache_level` or `id: challenge_ttl` or `id: china_network_enabled` or `id: content_converter` or `id: ciphers` or `id: cname_flattening` or `id: development_mode` or `id: early_hints` or `id: edge_cache_ttl` or `id: email_obfuscation` or `id: h2_prioritization` or `id: hotlink_protection` or `id: http2` or `id: http3` or `id: image_resizing` or `id: ip_geolocation` or `id: ipv6` or `id: max_upload` or `id: min_tls_version` or `id: mirage` or `id: nel` or `id: opportunistic_encryption` or `id: opportunistic_onion` or `id: orange_to_orange` or `id: origin_error_page_pass_thru` or `id: polish` or `id: prefetch_preload` or `id: pre_render` or `id: privacy_pass` or `id: proxy_read_timeout` or `id: pseudo_ipv4` or `id: redirects_for_ai_training` or `id: replace_insecure_js` or `id: response_buffering` or `id: rocket_loader` or `id: automatic_platform_optimization` or `id: search_for_agents` or `id: security_header` or `id: security_level` or `id: server_side_exclude` or `id: sha1_support` or `id: sort_query_string_for_cache` or `id: ssl` or `id: tls_1_2_only` or `id: tls_1_3` or `id: tls_client_auth` or `id: transformations` or `id: transformations_allowed_origins` or `id: true_client_ip_header` or `id: waf` or `id: webmcp_enabled` or `id: webmcp_mcp_url` or `id: webmcp_packs` or `id: webp` or `id: avif` or `id: websockets`: Whether or not this setting can be modified for this zone (based on your Cloudflare plan level).
+- `editable` (Boolean) Whether or not this setting can be modified for this zone (based on your Cloudflare plan level).
 - `id` (String) Setting name
-- `modified_on` (String) For `id: 0rtt` or `id: advanced_ddos` or `id: always_online` or `id: always_use_https` or `id: automatic_https_rewrites` or `id: brotli` or `id: browser_cache_ttl` or `id: browser_check` or `id: cache_level` or `id: challenge_ttl` or `id: china_network_enabled` or `id: content_converter` or `id: ciphers` or `id: cname_flattening` or `id: development_mode` or `id: early_hints` or `id: edge_cache_ttl` or `id: email_obfuscation` or `id: h2_prioritization` or `id: hotlink_protection` or `id: http2` or `id: http3` or `id: image_resizing` or `id: ip_geolocation` or `id: ipv6` or `id: max_upload` or `id: min_tls_version` or `id: mirage` or `id: nel` or `id: opportunistic_encryption` or `id: opportunistic_onion` or `id: orange_to_orange` or `id: origin_error_page_pass_thru` or `id: polish` or `id: prefetch_preload` or `id: pre_render` or `id: privacy_pass` or `id: proxy_read_timeout` or `id: pseudo_ipv4` or `id: redirects_for_ai_training` or `id: replace_insecure_js` or `id: response_buffering` or `id: rocket_loader` or `id: automatic_platform_optimization` or `id: search_for_agents` or `id: security_header` or `id: security_level` or `id: server_side_exclude` or `id: sha1_support` or `id: sort_query_string_for_cache` or `id: ssl` or `id: tls_1_2_only` or `id: tls_1_3` or `id: tls_client_auth` or `id: transformations` or `id: transformations_allowed_origins` or `id: true_client_ip_header` or `id: waf` or `id: webmcp_enabled` or `id: webmcp_mcp_url` or `id: webmcp_packs` or `id: webp` or `id: avif` or `id: websockets`: last time this setting was modified.
-
-For `id: aegis` or `id: origin_h2_max_streams` or `id: origin_max_http_version`: Last time this setting was modified.
-- `time_remaining` (Number) For `id: development_mode`: Value of the zone setting.
+- `modified_on` (String) last time this setting was modified.
+- `time_remaining` (Number) Value of the zone setting.
 Notes: The interval (in seconds) from when development mode expires (positive integer) or last expired (negative integer) for the domain. If development mode has never been enabled, this value is false.
 
 ## Import
@@ -334,4 +380,3 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_zone_setting.example '<zone_id>/<setting_id>'
 ```
-

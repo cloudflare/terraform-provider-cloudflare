@@ -96,52 +96,7 @@ func (r *AddressMapResource) Create(ctx context.Context, req resource.CreateRequ
 }
 
 func (r *AddressMapResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
-	var data *AddressMapModel
-
-	resp.Diagnostics.Append(req.Plan.Get(ctx, &data)...)
-
-	if resp.Diagnostics.HasError() {
-		return
-	}
-
-	var state *AddressMapModel
-
-	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
-
-	if resp.Diagnostics.HasError() {
-		return
-	}
-
-	dataBytes, err := data.MarshalJSONForUpdate(*state)
-	if err != nil {
-		resp.Diagnostics.AddError("failed to serialize http request", err.Error())
-		return
-	}
-	res := new(http.Response)
-	env := AddressMapResultEnvelope{*data}
-	_, err = r.client.Addressing.AddressMaps.Edit(
-		ctx,
-		data.ID.ValueString(),
-		addressing.AddressMapEditParams{
-			AccountID: cloudflare.F(data.AccountID.ValueString()),
-		},
-		option.WithRequestBody("application/json", dataBytes),
-		option.WithResponseBodyInto(&res),
-		option.WithMiddleware(logging.Middleware(ctx)),
-	)
-	if err != nil {
-		resp.Diagnostics.AddError("failed to make http request", err.Error())
-		return
-	}
-	bytes, _ := io.ReadAll(res.Body)
-	err = apijson.UnmarshalComputed(bytes, &env)
-	if err != nil {
-		resp.Diagnostics.AddError("failed to deserialize http request", err.Error())
-		return
-	}
-	data = &env.Result
-
-	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
+	r.update(ctx, req, resp)
 }
 
 func (r *AddressMapResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
@@ -179,6 +134,7 @@ func (r *AddressMapResource) Read(ctx context.Context, req resource.ReadRequest,
 		resp.Diagnostics.AddError("failed to deserialize http request", err.Error())
 		return
 	}
+	resp.Diagnostics.Append(refreshFromState(ctx, req.State, bytes, &env.Result)...)
 	data = &env.Result
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
@@ -249,11 +205,12 @@ func (r *AddressMapResource) ImportState(ctx context.Context, req resource.Impor
 		resp.Diagnostics.AddError("failed to deserialize http request", err.Error())
 		return
 	}
+	resp.Diagnostics.Append(refreshFromResponse(bytes, nil, &env.Result)...)
 	data = &env.Result
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }
 
-func (r *AddressMapResource) ModifyPlan(_ context.Context, _ resource.ModifyPlanRequest, _ *resource.ModifyPlanResponse) {
-
+func (r *AddressMapResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
+	r.modifyPlan(ctx, req, resp)
 }

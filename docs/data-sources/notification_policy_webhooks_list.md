@@ -50,5 +50,3 @@ Read-Only:
 - `type` (String) Type of webhook endpoint.
 Available values: "datadog", "discord", "feishu", "gchat", "generic", "opsgenie", "slack", "splunk".
 - `url` (String) The POST endpoint to call when dispatching a notification.
-
-

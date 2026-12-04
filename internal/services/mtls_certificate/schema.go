@@ -38,7 +38,7 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 			"certificates": schema.StringAttribute{
 				Description:   "The uploaded root CA certificate or certificate chain. Certificates must be provided in PEM format with the certificate matching the private_key first in the chain.",
 				Required:      true,
-				PlanModifiers: []planmodifier.String{utils.RequiresReplaceIfNotCertificateSemantic()},
+				PlanModifiers: []planmodifier.String{utils.UseStateForCertificateSemanticEquality(), utils.RequiresReplaceIfNotCertificateSemantic()},
 			},
 			"name": schema.StringAttribute{
 				Description:   "Optional unique name for the certificate. Only used for human readability.",
@@ -49,7 +49,7 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 				Description:   "The private key for the certificate. This field is only needed for specific use cases such as using a custom certificate with Zero Trust's block page.",
 				Optional:      true,
 				Sensitive:     true,
-				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
+				PlanModifiers: []planmodifier.String{utils.RequiresReplaceUnlessImportedNull(privateStateKeyImportedNullPrivateKey)},
 			},
 			"expires_on": schema.StringAttribute{
 				Description: "When the certificate expires.",

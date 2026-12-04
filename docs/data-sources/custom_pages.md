@@ -51,5 +51,3 @@ Available values: "1000_errors", "500_errors", "basic_challenge", "country_chall
 - `state` (String) The custom page state.
 Available values: "default", "customized".
 - `url` (String) The URL associated with the custom page.
-
-

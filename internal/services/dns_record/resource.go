@@ -203,6 +203,11 @@ func (r *DNSRecordResource) Read(ctx context.Context, req resource.ReadRequest, 
 		resp.State.RemoveResource(ctx)
 		return
 	}
+	if apiStatus(err) == 403 && zoneGone(ctx, r.client, data.ZoneID.ValueString()) {
+		resp.Diagnostics.AddWarning(deletedZoneSummary, deletedZoneDetail(data.ZoneID.ValueString()))
+		resp.State.RemoveResource(ctx)
+		return
+	}
 	if err != nil {
 		resp.Diagnostics.AddError("failed to make http request", err.Error())
 		return
@@ -242,7 +247,13 @@ func (r *DNSRecordResource) Delete(ctx context.Context, req resource.DeleteReque
 		},
 		option.WithMiddleware(logging.Middleware(ctx)),
 	)
-	if err != nil {
+	switch status := apiStatus(err); {
+	case err == nil:
+	case status == 404:
+		// Already deleted.
+	case status == 403 && zoneGone(ctx, r.client, data.ZoneID.ValueString()):
+		resp.Diagnostics.AddWarning(deletedZoneSummary, deletedZoneDetail(data.ZoneID.ValueString()))
+	default:
 		resp.Diagnostics.AddError("failed to make http request", err.Error())
 		return
 	}

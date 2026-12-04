@@ -41,7 +41,7 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 			"certificate": schema.StringAttribute{
 				Description:   "The root CA certificate in PEM format. Only root CA certificates are accepted; intermediate and leaf certificates are not supported.",
 				Required:      true,
-				PlanModifiers: []planmodifier.String{utils.RequiresReplaceIfNotCertificateSemantic()},
+				PlanModifiers: []planmodifier.String{utils.UseStateForCertificateSemanticEquality(), utils.RequiresReplaceIfNotCertificateSemantic()},
 			},
 			"expires_on": schema.StringAttribute{
 				Description: "When the certificate expires.",

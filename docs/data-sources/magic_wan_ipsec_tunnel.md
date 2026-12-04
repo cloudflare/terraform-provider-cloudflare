@@ -150,5 +150,3 @@ Read-Only:
 Read-Only:
 
 - `last_generated_on` (String) The date and time the tunnel was last modified.
-
-

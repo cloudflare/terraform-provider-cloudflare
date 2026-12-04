@@ -32,8 +32,11 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: schemata.Description{
 			Scopes: []string{
+				"AI Gateway Metadata Read",
 				"AI Gateway Read",
 				"AI Gateway Write",
+				"AI Search Index Engine",
+				"Auto Rag Write Run Engine",
 			},
 		}.String(),
 		Version: 500,
@@ -440,6 +443,12 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 				Optional:      true,
 				PlanModifiers: []planmodifier.Bool{boolplanmodifier.UseNonNullStateForUnknown()},
 			},
+			"multiprovider_enabled": schema.BoolAttribute{
+				Description:   "Lets requests to a model use every provider that serves it. When off, a model uses only the providers it launched with, so a provider added later receives none of its traffic. A request that names providers (the cf-aig-allowed-providers header or routing.allowedProviders) can still use any of them. Model aliases (custom/) are not restricted.",
+				Computed:      true,
+				Optional:      true,
+				PlanModifiers: []planmodifier.Bool{boolplanmodifier.UseNonNullStateForUnknown()},
+			},
 			"store_id": schema.StringAttribute{
 				Description:   "Secrets Store used by this gateway. Omit on update to keep the current store. Cannot be cleared while stored keys or secret references depend on it.",
 				Computed:      true,
@@ -618,6 +627,10 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 				Validators: []validator.String{
 					stringvalidator.OneOfCaseInsensitive("prefer", "require"),
 				},
+			},
+			"internal_id": schema.StringAttribute{
+				Description: "Identifier of the AI Gateway that never changes and is never reused, even after the gateway is deleted. Accepted in place of the gateway ID in any gateway path.",
+				Computed:    true,
 			},
 			"is_default": schema.BoolAttribute{
 				Computed: true,

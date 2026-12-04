@@ -2,7 +2,7 @@
 page_title: "cloudflare_load_balancer_monitor_group Resource - Cloudflare"
 subcategory: ""
 description: |-
-  
+
 ---
 
 # cloudflare_load_balancer_monitor_group (Resource)
@@ -61,5 +61,3 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_load_balancer_monitor_group.example '<account_id>/<monitor_group_id>'
 ```
-
-

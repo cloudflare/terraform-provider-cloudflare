@@ -2,7 +2,7 @@
 page_title: "cloudflare_ip_ranges Data Source - Cloudflare"
 subcategory: ""
 description: |-
-  
+
 ---
 
 # cloudflare_ip_ranges (Data Source)
@@ -30,5 +30,3 @@ data "cloudflare_ip_ranges" "example_ip_ranges" {
 - `ipv4_cidrs` (List of String) List of Cloudflare IPv4 CIDR addresses.
 - `ipv6_cidrs` (List of String) List of Cloudflare IPv6 CIDR addresses.
 - `jdcloud_cidrs` (List of String) List IPv4 and IPv6 CIDRs, only populated if `?networks=jdcloud` is used.
-
-

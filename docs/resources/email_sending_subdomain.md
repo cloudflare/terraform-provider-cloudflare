@@ -2,7 +2,7 @@
 page_title: "cloudflare_email_sending_subdomain Resource - Cloudflare"
 subcategory: ""
 description: |-
-  
+
 ---
 
 # cloudflare_email_sending_subdomain (Resource)
@@ -23,7 +23,7 @@ resource "cloudflare_email_sending_subdomain" "example_email_sending_subdomain" 
 
 ### Required
 
-- `name` (String) The domain name within the zone. A wildcard is allowed only as the complete leftmost label (`*.example.com`) and requires the account wildcard Email Sending entitlement. The derived Return-Path hostname, including its bounce prefix, must be at most 201 characters after ASCII conversion; wildcards use the base hostname.
+- `name` (String) The domain name within the zone. A wildcard is allowed only as the complete leftmost label (`*.example.com`) and requires the account wildcard Email Sending entitlement.
 - `zone_id` (String) Identifier.
 
 ### Optional
@@ -50,5 +50,3 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_email_sending_subdomain.example '<zone_id>/<subdomain_id>'
 ```
-
-

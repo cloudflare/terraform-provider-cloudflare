@@ -2,7 +2,7 @@
 page_title: "cloudflare_zone_auto_origin_tls_kex Data Source - Cloudflare"
 subcategory: ""
 description: |-
-  
+
 ---
 
 # cloudflare_zone_auto_origin_tls_kex (Data Source)
@@ -29,5 +29,3 @@ data "cloudflare_zone_auto_origin_tls_kex" "example_zone_auto_origin_tls_kex" {
 - `enabled` (Boolean) Whether Auto-Origin TLS KEX selection is enabled for the zone.
 - `id` (String) The ID of this resource.
 - `modified_on` (String) Last time this setting was modified.
-
-

@@ -2,7 +2,7 @@
 page_title: "cloudflare_r2_bucket_cors Resource - Cloudflare"
 subcategory: ""
 description: |-
-  
+
 ---
 
 # cloudflare_r2_bucket_cors (Resource)

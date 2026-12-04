@@ -2,7 +2,7 @@
 page_title: "cloudflare_custom_page_assets Data Source - Cloudflare"
 subcategory: ""
 description: |-
-  
+
 ---
 
 # cloudflare_custom_page_assets (Data Source)
@@ -42,5 +42,3 @@ Read-Only:
 - `name` (String) The unique name of the custom asset. Can only contain letters (A-Z, a-z), numbers (0-9), and underscores (_).
 - `size_bytes` (Number) The size of the asset content in bytes.
 - `url` (String) The URL where the asset content is fetched from.
-
-

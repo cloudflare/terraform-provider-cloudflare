@@ -72,5 +72,3 @@ Read-Only:
 - `modified_time` (String) When the view was last modified.
 - `name` (String) The name of the view.
 - `zones` (Set of String) The list of zones linked to this view.
-
-

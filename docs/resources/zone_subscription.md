@@ -13,6 +13,10 @@ Accepted Permissions
 - `Billing Read`
 - `Billing Write`
 
+~> Zones on the Free plan normally have no zone subscription. For these zones the API returns `404 Not Found` with error code `1207` ("The zone does not have an active core subscription"), so this resource cannot create, import or read a Free plan subscription. Use it to manage paid plans.
+
+-> Setting `rate_plan.id` to `"free"` on a paid zone requests a downgrade to the Free plan. Once the downgrade takes effect the subscription no longer exists, and Terraform removes the resource from state on the next refresh. Remove the resource from your configuration at that point. Destroying this resource does not cancel or change the zone's plan.
+
 ## Example Usage
 
 ```terraform
@@ -20,7 +24,7 @@ resource "cloudflare_zone_subscription" "example_zone_subscription" {
   zone_id = "023e105f4ecef8ad9ca31a8372d0c353"
   frequency = "monthly"
   rate_plan = {
-    id = "free"
+    id = "business"
     currency = "USD"
     externally_managed = false
     is_contract = false
@@ -79,5 +83,3 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_zone_subscription.example '<zone_id>'
 ```
-
-

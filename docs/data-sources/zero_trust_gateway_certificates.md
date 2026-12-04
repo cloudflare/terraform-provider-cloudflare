@@ -2,7 +2,7 @@
 page_title: "cloudflare_zero_trust_gateway_certificates Data Source - Cloudflare"
 subcategory: ""
 description: |-
-  
+
 ---
 
 # cloudflare_zero_trust_gateway_certificates (Data Source)
@@ -49,5 +49,3 @@ Available values: "pending_deployment", "available", "pending_deletion", "inacti
 Available values: "custom", "gateway_managed".
 - `updated_at` (String)
 - `uploaded_on` (String)
-
-

@@ -144,9 +144,7 @@ Read-Only:
 Read-Only:
 
 - `type` (String) Available values: "plain_text", "secret_text".
-- `value` (String, Sensitive) For `type: plain_text`: Environment variable value.
-
-For `type: secret_text`: Secret value.
+- `value` (String, Sensitive) Environment variable value.
 
 
 <a id="nestedatt--result--canonical_deployment--latest_stage"></a>
@@ -287,9 +285,7 @@ Read-Only:
 Read-Only:
 
 - `type` (String) Available values: "plain_text", "secret_text".
-- `value` (String, Sensitive) For `type: plain_text`: Environment variable value.
-
-For `type: secret_text`: Secret value.
+- `value` (String, Sensitive) Environment variable value.
 
 
 <a id="nestedatt--result--deployment_configs--preview--hyperdrive_bindings"></a>
@@ -439,9 +435,7 @@ Read-Only:
 Read-Only:
 
 - `type` (String) Available values: "plain_text", "secret_text".
-- `value` (String, Sensitive) For `type: plain_text`: Environment variable value.
-
-For `type: secret_text`: Secret value.
+- `value` (String, Sensitive) Environment variable value.
 
 
 <a id="nestedatt--result--deployment_configs--production--hyperdrive_bindings"></a>
@@ -587,9 +581,7 @@ Read-Only:
 Read-Only:
 
 - `type` (String) Available values: "plain_text", "secret_text".
-- `value` (String, Sensitive) For `type: plain_text`: Environment variable value.
-
-For `type: secret_text`: Secret value.
+- `value` (String, Sensitive) Environment variable value.
 
 
 <a id="nestedatt--result--latest_deployment--latest_stage"></a>
@@ -680,5 +672,3 @@ Available values: "all", "none", "custom".
 - `production_deployments_enabled` (Boolean) Whether to trigger a production deployment on commits to the production branch.
 - `repo_id` (String) The ID of the repository.
 - `repo_name` (String) The name of the repository.
-
-

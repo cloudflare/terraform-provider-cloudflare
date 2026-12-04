@@ -74,5 +74,3 @@ Read-Only:
 
 - `display_name` (String) Display name/label of the webhook configuration.
 - `webhook_config_id` (String) Unique identifier for the webhook configuration.
-
-

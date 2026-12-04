@@ -217,5 +217,3 @@ Read-Only:
 
 - `parameters` (List of Map of String) OpenAPI parameter objects describing path, query, header, or cookie parameters.
 - `request_body` (Map of String) OpenAPI request body object describing the expected request payload.
-
-

@@ -23,6 +23,9 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: schemata.Description{
 			Scopes: []string{
+				"AI Search Index Engine",
+				"Auto Rag Write Run Engine",
+				"Workers R2 Storage Metadata Read",
 				"Workers R2 Storage Read",
 				"Workers R2 Storage Write",
 			},

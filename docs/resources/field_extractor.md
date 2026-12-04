@@ -2,7 +2,7 @@
 page_title: "cloudflare_field_extractor Resource - Cloudflare"
 subcategory: ""
 description: |-
-  
+
 ---
 
 # cloudflare_field_extractor (Resource)
@@ -66,5 +66,3 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_field_extractor.example '<account_id>/<extractor>'
 ```
-
-

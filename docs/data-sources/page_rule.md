@@ -79,5 +79,3 @@ specific Page Rule to take precedence (rule B: `/images/special/*`),
 specify a higher priority for rule B so it overrides rule A.
 - `status` (String) The status of the Page Rule.
 Available values: "active", "disabled".
-
-

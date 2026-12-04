@@ -282,15 +282,3 @@ func extractBindings[T any](m map[string]tftypes.Value, key string, build func(m
 	}
 	return result
 }
-
-// UpgradeFromV1 handles version 1 state — always a no-op.
-//
-// Version 1 state is either:
-//   - V5 state after the run_worker_first V0→V1 upgrade
-//   - tf-migrate output (V4 state transformed to V5 format, kept at version 1)
-//
-// Both are already in V5 format, so no transformation needed.
-func UpgradeFromV1(ctx context.Context, req resource.UpgradeStateRequest, resp *resource.UpgradeStateResponse) {
-	tflog.Info(ctx, "Upgrading workers_script state from version=1 to current (no-op)")
-	resp.State.Raw = req.State.Raw
-}

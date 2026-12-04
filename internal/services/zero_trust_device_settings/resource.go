@@ -12,13 +12,16 @@ import (
 	"github.com/cloudflare/cloudflare-go/v7/option"
 	"github.com/cloudflare/cloudflare-go/v7/zero_trust"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/apijson"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/importpath"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/logging"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
+	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
 // Ensure provider defined types fully satisfy framework interfaces.
 var _ resource.ResourceWithConfigure = (*ZeroTrustDeviceSettingsResource)(nil)
 var _ resource.ResourceWithModifyPlan = (*ZeroTrustDeviceSettingsResource)(nil)
+var _ resource.ResourceWithImportState = (*ZeroTrustDeviceSettingsResource)(nil)
 
 func NewResource() resource.Resource {
 	return &ZeroTrustDeviceSettingsResource{}
@@ -88,6 +91,7 @@ func (r *ZeroTrustDeviceSettingsResource) Create(ctx context.Context, req resour
 		return
 	}
 	data = &env.Result
+	data.ID = data.AccountID
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }
@@ -136,6 +140,7 @@ func (r *ZeroTrustDeviceSettingsResource) Update(ctx context.Context, req resour
 		return
 	}
 	data = &env.Result
+	data.ID = data.AccountID
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }
@@ -175,6 +180,7 @@ func (r *ZeroTrustDeviceSettingsResource) Read(ctx context.Context, req resource
 		return
 	}
 	data = &env.Result
+	data.ID = data.AccountID
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }
@@ -199,6 +205,49 @@ func (r *ZeroTrustDeviceSettingsResource) Delete(ctx context.Context, req resour
 		resp.Diagnostics.AddError("failed to make http request", err.Error())
 		return
 	}
+	data.ID = data.AccountID
+
+	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
+}
+
+func (r *ZeroTrustDeviceSettingsResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
+	var data = new(ZeroTrustDeviceSettingsModel)
+
+	path := ""
+	diags := importpath.ParseImportID(
+		req.ID,
+		"<account_id>",
+		&path,
+	)
+	resp.Diagnostics.Append(diags...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	data.AccountID = types.StringValue(path)
+
+	res := new(http.Response)
+	env := ZeroTrustDeviceSettingsResultEnvelope{*data}
+	_, err := r.client.ZeroTrust.Devices.Settings.Get(
+		ctx,
+		zero_trust.DeviceSettingGetParams{
+			AccountID: cloudflare.F(path),
+		},
+		option.WithResponseBodyInto(&res),
+		option.WithMiddleware(logging.Middleware(ctx)),
+	)
+	if err != nil {
+		resp.Diagnostics.AddError("failed to make http request", err.Error())
+		return
+	}
+	bytes, _ := io.ReadAll(res.Body)
+	err = apijson.Unmarshal(bytes, &env)
+	if err != nil {
+		resp.Diagnostics.AddError("failed to deserialize http request", err.Error())
+		return
+	}
+	data = &env.Result
+	data.ID = data.AccountID
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }

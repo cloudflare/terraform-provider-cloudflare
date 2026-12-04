@@ -43,13 +43,14 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 				Description: "Specifies the endpoint path for proxying Google Tag Manager requests. Use an absolute path starting with '/', with no nested paths and alphanumeric characters only (e.g. /metrics).",
 				Required:    true,
 			},
-			"hide_original_ip": schema.BoolAttribute{
-				Description: "Hides the original client IP address from Google when enabled.",
-				Required:    true,
-			},
 			"measurement_id": schema.StringAttribute{
 				Description: "Specify the Google Tag Manager container or measurement ID (e.g. GTM-XXXXXXX or G-XXXXXXXXXX).",
 				Required:    true,
+			},
+			"hide_original_ip": schema.BoolAttribute{
+				Description:        "Deprecated. This value is stored but has no effect on traffic. Optional in requests: if omitted, the previously stored value is kept. Responses always include it.",
+				Optional:           true,
+				DeprecationMessage: "This attribute is deprecated.",
 			},
 			"set_up_tag": schema.BoolAttribute{
 				Description: "Set up the associated Google Tag on the zone automatically when enabled.",

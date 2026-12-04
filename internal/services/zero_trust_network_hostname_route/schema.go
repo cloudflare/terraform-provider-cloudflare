@@ -11,6 +11,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 )
@@ -39,10 +40,6 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 				Required:      true,
 				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
-			"comment": schema.StringAttribute{
-				Description: "An optional description of the hostname route.",
-				Optional:    true,
-			},
 			"hostname": schema.StringAttribute{
 				Description: "The hostname of the route.",
 				Optional:    true,
@@ -50,6 +47,12 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 			"tunnel_id": schema.StringAttribute{
 				Description: "UUID of the tunnel.",
 				Optional:    true,
+			},
+			"comment": schema.StringAttribute{
+				Description: "An optional description of the hostname route.",
+				Computed:    true,
+				Optional:    true,
+				Default:     stringdefault.StaticString(""),
 			},
 			"created_at": schema.StringAttribute{
 				Description:   "Timestamp of when the resource was created.",

@@ -67,5 +67,3 @@ Read-Only:
 - `id` (String)
 - `serial_number` (String)
 - `type` (String) Available values: "MANAGED", "LICENSED".
-
-

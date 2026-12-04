@@ -101,6 +101,9 @@ func (m *DNSRecordDataSourceModel) toListParams(_ context.Context) (params dns.R
 		}
 		params.Content = cloudflare.F(paramsContent)
 	}
+	if !m.Filter.Cursor.IsNull() {
+		params.Cursor = cloudflare.F(m.Filter.Cursor.ValueString())
+	}
 	if !m.Filter.Direction.IsNull() {
 		params.Direction = cloudflare.F(shared.SortDirection(m.Filter.Direction.ValueString()))
 	}
@@ -128,6 +131,9 @@ func (m *DNSRecordDataSourceModel) toListParams(_ context.Context) (params dns.R
 	}
 	if !m.Filter.Order.IsNull() {
 		params.Order = cloudflare.F(dns.RecordListParamsOrder(m.Filter.Order.ValueString()))
+	}
+	if !m.Filter.PrevCursor.IsNull() {
+		params.PrevCursor = cloudflare.F(m.Filter.PrevCursor.ValueString())
 	}
 	if !m.Filter.Proxied.IsNull() {
 		params.Proxied = cloudflare.F(m.Filter.Proxied.ValueBool())
@@ -228,10 +234,12 @@ type DNSRecordSettingsDataSourceModel struct {
 type DNSRecordFindOneByDataSourceModel struct {
 	Comment        *DNSRecordsCommentDataSourceModel `tfsdk:"comment" query:"comment,optional"`
 	Content        *DNSRecordsContentDataSourceModel `tfsdk:"content" query:"content,optional"`
+	Cursor         types.String                      `tfsdk:"cursor" query:"cursor,optional"`
 	Direction      types.String                      `tfsdk:"direction" query:"direction,computed_optional"`
 	Match          types.String                      `tfsdk:"match" query:"match,computed_optional"`
 	Name           *DNSRecordsNameDataSourceModel    `tfsdk:"name" query:"name,optional"`
 	Order          types.String                      `tfsdk:"order" query:"order,computed_optional"`
+	PrevCursor     types.String                      `tfsdk:"prev_cursor" query:"prev_cursor,optional"`
 	Proxied        types.Bool                        `tfsdk:"proxied" query:"proxied,computed_optional"`
 	Search         types.String                      `tfsdk:"search" query:"search,optional"`
 	ShadowedByName types.String                      `tfsdk:"shadowed_by_name" query:"shadowed_by_name,optional"`

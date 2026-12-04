@@ -53,5 +53,3 @@ Read-Only:
 - `roles` (List of String) List of roles that a user has within an organization.
 - `status` (String) Whether the user is a member of the organization or has an invitation pending.
 Available values: "member", "invited".
-
-

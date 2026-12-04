@@ -39,5 +39,3 @@ data "cloudflare_zero_trust_dlp_data_tag" "example_zero_trust_dlp_data_tag" {
 - `id` (String) The ID of this resource.
 - `name` (String)
 - `updated_at` (String)
-
-

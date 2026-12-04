@@ -77,5 +77,3 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_zone_dnssec.example '<zone_id>'
 ```
-
-

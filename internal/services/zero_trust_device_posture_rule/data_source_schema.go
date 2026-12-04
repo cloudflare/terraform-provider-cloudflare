@@ -224,7 +224,7 @@ func DataSourceSchema(ctx context.Context) schema.Schema {
 						Computed:    true,
 					},
 					"compliance_status": schema.StringAttribute{
-						Description: "Compliance Status.\nAvailable values: \"compliant\", \"noncompliant\", \"unknown\", \"notapplicable\", \"ingraceperiod\", \"error\".",
+						Description: "Compliance Status.\nAvailable values: \"compliant\", \"noncompliant\", \"unknown\", \"notapplicable\", \"ingraceperiod\", \"error\", \"conflict\", \"configmanager\".",
 						Computed:    true,
 						Validators: []validator.String{
 							stringvalidator.OneOfCaseInsensitive(
@@ -234,6 +234,8 @@ func DataSourceSchema(ctx context.Context) schema.Schema {
 								"notapplicable",
 								"ingraceperiod",
 								"error",
+								"conflict",
+								"configmanager",
 							),
 						},
 					},

@@ -55,5 +55,3 @@ Available values: "threshold", "zscore", "advanced_ddos".
 Available values: "low", "medium", "high".
 - `zscore_target` (String) Target of the zscore rule analysis.
 Available values: "bits", "packets".
-
-

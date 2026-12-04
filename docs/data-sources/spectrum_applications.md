@@ -94,5 +94,3 @@ Read-Only:
 - `ttl` (Number) The TTL of our resolution of your DNS record in seconds.
 - `type` (String) The type of DNS record associated with the origin. "" is used to specify a combination of A/AAAA records.
 Available values: "", "A", "AAAA", "SRV".
-
-

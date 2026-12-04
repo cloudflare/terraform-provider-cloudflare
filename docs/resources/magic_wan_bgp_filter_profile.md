@@ -2,7 +2,7 @@
 page_title: "cloudflare_magic_wan_bgp_filter_profile Resource - Cloudflare"
 subcategory: ""
 description: |-
-  
+
 ---
 
 # cloudflare_magic_wan_bgp_filter_profile (Resource)
@@ -49,5 +49,3 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_magic_wan_bgp_filter_profile.example '<account_id>/<profile_id>'
 ```
-
-

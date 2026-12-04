@@ -2,7 +2,7 @@
 page_title: "cloudflare_zero_trust_gateway_logging Resource - Cloudflare"
 subcategory: ""
 description: |-
-  
+
 ---
 
 # cloudflare_zero_trust_gateway_logging (Resource)
@@ -90,5 +90,3 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_zero_trust_gateway_logging.example '<account_id>'
 ```
-
-

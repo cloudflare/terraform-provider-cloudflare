@@ -275,6 +275,8 @@ func (r *ZeroTrustDevicePostureRuleResource) normalizeReadData(ctx context.Conte
 		return
 	}
 
+	keepFieldsOmittedOnRead(data, currentState)
+
 	// Handle name field: API returns "" for unset name even when null was sent.
 	// If state has null name (e.g., after migration) and API returns "", keep it null.
 	if currentState.Name.IsNull() && !data.Name.IsNull() && data.Name.ValueString() == "" {
@@ -356,6 +358,8 @@ func (r *ZeroTrustDevicePostureRuleResource) normalizeImportData(data *ZeroTrust
 	// For imports, remove commonly added defaults that users typically don't configure
 	// Only remove schedule if it's "5m" for rule types that commonly don't need it (like serial_number, application)
 	// but keep it for rule types that typically specify it (like file rules)
+
+	nullEmptyMatch(data)
 
 	if !data.Schedule.IsNull() && data.Schedule.ValueString() == "5m" {
 		ruleType := data.Type.ValueString()

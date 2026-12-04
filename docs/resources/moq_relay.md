@@ -2,7 +2,7 @@
 page_title: "cloudflare_moq_relay Resource - Cloudflare"
 subcategory: ""
 description: |-
-  
+
 ---
 
 # cloudflare_moq_relay (Resource)
@@ -85,5 +85,3 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_moq_relay.example '<account_id>/<relay_id>'
 ```
-
-

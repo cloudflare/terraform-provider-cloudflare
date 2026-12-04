@@ -20,20 +20,29 @@ func DataSourceSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: schemata.Description{
 			Scopes: []string{
+				"Queues Metadata Read",
 				"Queues Read",
 				"Queues Write",
+				"Workers Admin",
+				"Workers Content Read-Only",
+				"Workers Editor",
+				"Workers Metadata Read-Only",
 				"Workers Scripts Read",
 				"Workers Scripts Write",
 			},
 		}.String(),
 		Attributes: map[string]schema.Attribute{
-			"account_id": schema.StringAttribute{
+			"id": schema.StringAttribute{
 				Description: "A Resource identifier.",
-				Required:    true,
+				Computed:    true,
 			},
 			"consumer_id": schema.StringAttribute{
 				Description: "A Resource identifier.",
-				Computed:    true,
+				Required:    true,
+			},
+			"account_id": schema.StringAttribute{
+				Description: "A Resource identifier.",
+				Required:    true,
 			},
 			"queue_id": schema.StringAttribute{
 				Description: "A Resource identifier.",

@@ -51,6 +51,8 @@ Accepted Permissions
 
 -> If you are attempting to sign up a subdomain of a zone you must first have Subdomain Support entitlement for your account.
 
+-> Once a zone is deleted, the API no longer answers for its DNS records. In resources that belong to the zone, such as `cloudflare_dns_record`, set `zone_id = cloudflare_zone.<name>.id` rather than a literal zone ID, so Terraform deletes them before the zone. If the zone is deleted first and the API reports that it no longer exists, the provider removes its DNS records from state with a warning. A zone added back to the same account within about 7 days comes back with its old DNS records, which you can import.
+
 ## Example Usage
 
 ```terraform

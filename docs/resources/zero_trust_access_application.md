@@ -2,7 +2,7 @@
 page_title: "cloudflare_zero_trust_access_application Resource - Cloudflare"
 subcategory: ""
 description: |-
-  
+
 ---
 
 # cloudflare_zero_trust_access_application (Resource)
@@ -169,7 +169,7 @@ resource "cloudflare_zero_trust_access_application" "infrastructure_application_
 - `policies` (Attributes List) The policies that Access applies to the application, in ascending order of precedence. Items can reference existing policies or create new policies exclusive to the application. (see [below for nested schema](#nestedatt--policies))
 - `read_service_tokens_from_header` (String) Allows matching Access Service Tokens passed HTTP in a single header with this name.
 This works as an alternative to the (CF-Access-Client-Id, CF-Access-Client-Secret) pair of headers.
-The header value will be interpreted as a json object similar to: 
+The header value will be interpreted as a json object similar to:
   {
     "cf-access-client-id": "88bf3b6d86161464f6509f7219099e57.access.example.com",
     "cf-access-client-secret": "bdd31cbc4dec990953e39163fbbb194c93313ca9f0a6e420346af9d326b1d2a5"
@@ -218,11 +218,21 @@ Optional:
 - `l4_protocol` (String) The L4 protocol of the destination. When omitted, both UDP and TCP traffic will match.
 Available values: "tcp", "udp".
 - `mcp_server_id` (String) A MCP server id configured in ai-controls. Access will secure the MCP server if accessed through a MCP portal.
+- `overrides` (Attributes List) Rules that override how Access handles requests to this destination. Each rule can make a matching path public, bypassing Access authentication. Overrides are supported for public destinations and Worker destinations. (see [below for nested schema](#nestedatt--destinations--overrides))
 - `port_range` (String) The port range of the destination. Can be a single port or a range of ports. When omitted, all ports will match.
 - `type` (String) Available values: "public", "private", "via_mcp_server_portal", "worker", "preview_worker", "all_workers", "all_preview_workers".
 - `uri` (String) The URI of the destination. Public destinations' URIs can include a domain and path with [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
 - `vnet_id` (String) The VNET ID to match the destination. When omitted, all VNETs will match.
 - `worker_id` (String) The ID of the Cloudflare Worker to protect with Access. Required when type is `worker` or `preview_worker`.
+
+<a id="nestedatt--destinations--overrides"></a>
+### Nested Schema for `destinations.overrides`
+
+Required:
+
+- `behavior` (String) The behavior to apply to matching requests.
+Available value: "public".
+- `path_pattern` (String) The request path pattern to match. Wildcards (`*`) are supported, but each path segment may have at most one wildcard. Unlike the `uri` in public destinations, override path patterns do not implicitly cover subpaths; to do that, use a wildcard.
 
 
 <a id="nestedatt--footer_links"></a>
@@ -302,6 +312,7 @@ Available values: "allow", "deny", "non_identity", "bypass".
 - `name` (String) The name of the Access policy.
 - `precedence` (Number) The order of execution for this policy. Must be unique for each policy within an app.
 - `require` (Attributes Set) Rules evaluated with an AND logical operator. To match the policy, a user must meet all of the Require rules. (see [below for nested schema](#nestedatt--policies--require))
+- `session_duration` (String) The amount of time that tokens issued for the application will be valid. Must be in the format `300ms` or `2h45m`. Valid time units are: ns, us (or µs), ms, s, m, h. Takes precedence over the application's `session_duration`. Only for policies created in the application (with `include`), and not supported by infrastructure applications.
 
 <a id="nestedatt--policies--connection_rules"></a>
 ### Nested Schema for `policies.connection_rules`
@@ -1262,5 +1273,3 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_zero_trust_access_application.example '<{accounts|zones}/{account_id|zone_id}>/<app_id>'
 ```
-
-

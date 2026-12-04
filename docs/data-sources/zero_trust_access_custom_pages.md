@@ -54,5 +54,3 @@ Read-Only:
 - `message` (String) Human-readable description of the finding.
 - `ref` (String) Optional pointer to the part of the template the finding refers to.
 - `tier` (String) The validation tier that produced the finding (e.g. html, liquid).
-
-

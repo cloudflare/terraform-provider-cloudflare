@@ -88,5 +88,3 @@ Read-Only:
 
 - `enabled` (Boolean) Whether the Managed Transform is enabled.
 - `id` (String) The human-readable identifier of the Managed Transform.
-
-

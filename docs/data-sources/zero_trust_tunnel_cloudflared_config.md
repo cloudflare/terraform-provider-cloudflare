@@ -122,5 +122,3 @@ Read-Only:
 - `aud_tag` (List of String) Access applications that are allowed to reach this hostname for this Tunnel. Audience tags can be identified in the dashboard or via the List Access policies API.
 - `required` (Boolean) Deny traffic that has not fulfilled Access authorization.
 - `team_name` (String)
-
-

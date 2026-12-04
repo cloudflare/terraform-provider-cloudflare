@@ -19,6 +19,7 @@ type R2BucketModel struct {
 	StorageClass types.String `tfsdk:"storage_class" json:"storage_class,computed_optional"`
 	CreationDate types.String `tfsdk:"creation_date" json:"creation_date,computed"`
 	Jurisdiction types.String `tfsdk:"jurisdiction" json:"jurisdiction,computed_optional,no_refresh"`
+	ForceDestroy types.Bool   `tfsdk:"force_destroy" json:"-,optional"`
 }
 
 type CreateR2BucketModel struct {
@@ -29,6 +30,7 @@ type CreateR2BucketModel struct {
 	Jurisdiction types.String `tfsdk:"jurisdiction" json:"-,computed_optional,no_refresh"`
 	StorageClass types.String `tfsdk:"storage_class" json:"storageClass,computed_optional"`
 	CreationDate types.String `tfsdk:"creation_date" json:"-,computed"`
+	ForceDestroy types.Bool   `tfsdk:"force_destroy" json:"-,optional"`
 }
 
 func (m CreateR2BucketModel) MarshalJSON() (data []byte, err error) {

@@ -42,5 +42,3 @@ Read-Only:
 - `id` (String)
 - `name` (String) TSIG key name.
 - `secret` (String, Sensitive) TSIG secret.
-
-

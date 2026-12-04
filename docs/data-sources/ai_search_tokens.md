@@ -2,7 +2,7 @@
 page_title: "cloudflare_ai_search_tokens Data Source - Cloudflare"
 subcategory: ""
 description: |-
-  
+
 ---
 
 # cloudflare_ai_search_tokens (Data Source)
@@ -38,5 +38,3 @@ Read-Only:
 - `modified_at` (String)
 - `modified_by` (String)
 - `name` (String)
-
-

@@ -2,7 +2,7 @@
 page_title: "cloudflare_zero_trust_device_deployment_groups Resource - Cloudflare"
 subcategory: ""
 description: |-
-  
+
 ---
 
 # cloudflare_zero_trust_device_deployment_groups (Resource)
@@ -57,5 +57,3 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_zero_trust_device_deployment_groups.example '<account_id>/<group_id>'
 ```
-
-

@@ -224,6 +224,7 @@ func (r *ListResource) Read(ctx context.Context, req resource.ReadRequest, resp 
 		resp.Diagnostics.AddError("failed to deserialize http request", err.Error())
 		return
 	}
+	keepEmptyDescription(&env.Result.Description, data.Description)
 	data = &env.Result
 
 	if !prevItemsNull {

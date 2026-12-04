@@ -2,7 +2,7 @@
 page_title: "cloudflare_zero_trust_access_infrastructure_target Resource - Cloudflare"
 subcategory: ""
 description: |-
-  
+
 ---
 
 # cloudflare_zero_trust_access_infrastructure_target (Resource)
@@ -86,5 +86,3 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_zero_trust_access_infrastructure_target.example '<account_id>/<target_id>'
 ```
-
-

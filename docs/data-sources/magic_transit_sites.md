@@ -57,5 +57,3 @@ Read-Only:
 
 - `lat` (String) Latitude
 - `lon` (String) Longitude
-
-

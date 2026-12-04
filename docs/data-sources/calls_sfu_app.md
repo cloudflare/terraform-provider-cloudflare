@@ -36,5 +36,3 @@ data "cloudflare_calls_sfu_app" "example_calls_sfu_app" {
 - `modified` (String) The date and time the item was last modified.
 - `name` (String) A short description of a Realtime SFU app, not shown to end users.
 - `uid` (String) A Cloudflare-generated unique identifier for a item.
-
-

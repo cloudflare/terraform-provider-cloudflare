@@ -2,7 +2,7 @@
 page_title: "cloudflare_email_sending_subdomains Data Source - Cloudflare"
 subcategory: ""
 description: |-
-  
+
 ---
 
 # cloudflare_email_sending_subdomains (Data Source)
@@ -49,5 +49,3 @@ rest, instead of failing the entire request.
 - `preview_enabled` (Boolean) Whether sent messages from this subdomain can be previewed in the activity log.
 - `return_path_domain` (String) The return-path domain used for bounce handling. Wildcard rows use `cf-bounce.<base>`.
 - `tag` (String) Sending subdomain identifier.
-
-

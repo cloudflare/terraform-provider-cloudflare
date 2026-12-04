@@ -37,4 +37,5 @@ type TargetR2BucketModel struct {
 	Jurisdiction types.String `tfsdk:"jurisdiction"`  // NEW in v5: default "default"
 	StorageClass types.String `tfsdk:"storage_class"` // NEW in v5: default "Standard"
 	CreationDate types.String `tfsdk:"creation_date"` // NEW in v5: computed, API-assigned
+	ForceDestroy types.Bool   `tfsdk:"force_destroy"` // Provider-only, never sent to the API
 }

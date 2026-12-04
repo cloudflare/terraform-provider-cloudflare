@@ -2,7 +2,7 @@
 page_title: "cloudflare_origin_cloud_region Resource - Cloudflare"
 subcategory: ""
 description: |-
-  
+
 ---
 
 # cloudflare_origin_cloud_region (Resource)
@@ -43,5 +43,3 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_origin_cloud_region.example '<zone_id>/<origin_ip>'
 ```
-
-

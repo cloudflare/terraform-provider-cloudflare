@@ -85,5 +85,3 @@ widget, and where it is used.
 - `region` (String) Region where this widget can be used. This cannot be changed after creation.
 Available values: "world", "china".
 - `sitekey` (String) Unique identifier for a Turnstile widget.
-
-

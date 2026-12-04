@@ -26,7 +26,7 @@ type OrganizationsDataSourceModel struct {
 	Containing *OrganizationsContainingDataSourceModel                          `tfsdk:"containing" query:"containing,optional"`
 	Member     *OrganizationsMemberDataSourceModel                              `tfsdk:"member" query:"member,optional"`
 	Name       *OrganizationsNameDataSourceModel                                `tfsdk:"name" query:"name,optional"`
-	Parent     *OrganizationsParentDataSourceModel                              `tfsdk:"parent" query:"parent,optional"`
+	Parent     *OrganizationsQueryParentDataSourceModel                         `tfsdk:"parent" query:"parent,optional"`
 	MaxItems   types.Int64                                                      `tfsdk:"max_items"`
 	Result     customfield.NestedObjectList[OrganizationsResultDataSourceModel] `tfsdk:"result"`
 }
@@ -113,6 +113,10 @@ type OrganizationsNameDataSourceModel struct {
 	Contains   types.String `tfsdk:"contains" json:"contains,optional"`
 	EndsWith   types.String `tfsdk:"ends_with" json:"endsWith,optional"`
 	StartsWith types.String `tfsdk:"starts_with" json:"startsWith,optional"`
+}
+
+type OrganizationsQueryParentDataSourceModel struct {
+	ID types.String `tfsdk:"id" json:"id,optional"`
 }
 
 type OrganizationsParentDataSourceModel struct {

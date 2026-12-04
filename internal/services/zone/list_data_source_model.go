@@ -23,7 +23,7 @@ type ZonesDataSourceModel struct {
 	Order     types.String                                             `tfsdk:"order" query:"order,optional"`
 	Status    types.String                                             `tfsdk:"status" query:"status,optional"`
 	Type      *[]types.String                                          `tfsdk:"type" query:"type,optional"`
-	Account   *ZonesAccountDataSourceModel                             `tfsdk:"account" query:"account,optional"`
+	Account   *ZonesQueryAccountDataSourceModel                        `tfsdk:"account" query:"account,optional"`
 	Match     types.String                                             `tfsdk:"match" query:"match,computed_optional"`
 	MaxItems  types.Int64                                              `tfsdk:"max_items"`
 	Result    customfield.NestedObjectList[ZonesResultDataSourceModel] `tfsdk:"result"`
@@ -70,9 +70,9 @@ func (m *ZonesDataSourceModel) toListParams(_ context.Context) (params zones.Zon
 	return
 }
 
-type ZonesAccountDataSourceModel struct {
-	ID   types.String `tfsdk:"id" json:"id,computed" query:"id,optional"`
-	Name types.String `tfsdk:"name" json:"name,computed" query:"name,optional"`
+type ZonesQueryAccountDataSourceModel struct {
+	ID   types.String `tfsdk:"id" json:"id,optional" query:"id,optional"`
+	Name types.String `tfsdk:"name" json:"name,optional" query:"name,optional"`
 }
 
 type ZonesResultDataSourceModel struct {
@@ -99,6 +99,11 @@ type ZonesResultDataSourceModel struct {
 	Type                types.String                                             `tfsdk:"type" json:"type,computed"`
 	VanityNameServers   customfield.List[types.String]                           `tfsdk:"vanity_name_servers" json:"vanity_name_servers,computed"`
 	VerificationKey     types.String                                             `tfsdk:"verification_key" json:"verification_key,computed"`
+}
+
+type ZonesAccountDataSourceModel struct {
+	ID   types.String `tfsdk:"id" json:"id,computed"`
+	Name types.String `tfsdk:"name" json:"name,computed"`
 }
 
 type ZonesMetaDataSourceModel struct {

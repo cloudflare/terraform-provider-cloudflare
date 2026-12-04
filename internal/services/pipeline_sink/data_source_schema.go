@@ -44,6 +44,10 @@ func DataSourceSchema(ctx context.Context) schema.Schema {
 				Computed:   true,
 				CustomType: timetypes.RFC3339Type{},
 			},
+			"latest": schema.Int64Attribute{
+				Description: "Indicates the latest version of this sink.",
+				Computed:    true,
+			},
 			"modified_at": schema.StringAttribute{
 				Computed:   true,
 				CustomType: timetypes.RFC3339Type{},
@@ -62,6 +66,10 @@ func DataSourceSchema(ctx context.Context) schema.Schema {
 						"basin_catalog",
 					),
 				},
+			},
+			"version": schema.Int64Attribute{
+				Description: "Indicates the version of this sink.",
+				Computed:    true,
 			},
 			"config": schema.SingleNestedAttribute{
 				Description: "Defines the configuration of the R2 Sink.",
@@ -270,6 +278,30 @@ func DataSourceSchema(ctx context.Context) schema.Schema {
 					},
 					"inferred": schema.BoolAttribute{
 						Computed: true,
+					},
+				},
+			},
+			"used_by": schema.ListNestedAttribute{
+				Description: "Lists the pipelines that use this sink. Omitted when no pipeline uses it.",
+				Computed:    true,
+				CustomType:  customfield.NewNestedObjectListType[PipelineSinkUsedByDataSourceModel](ctx),
+				NestedObject: schema.NestedAttributeObject{
+					Attributes: map[string]schema.Attribute{
+						"id": schema.StringAttribute{
+							Description: "Indicates the unique identifier of the pipeline.",
+							Computed:    true,
+						},
+						"href": schema.StringAttribute{
+							Description: "Indicates the API URL of the pipeline.",
+							Computed:    true,
+						},
+						"type": schema.StringAttribute{
+							Description: "Indicates the type of resource using this sink.\nAvailable values: \"pipeline\".",
+							Computed:    true,
+							Validators: []validator.String{
+								stringvalidator.OneOfCaseInsensitive("pipeline"),
+							},
+						},
 					},
 				},
 			},

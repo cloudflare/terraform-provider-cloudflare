@@ -92,6 +92,7 @@ func (r *WaitingRoomRulesResource) Create(ctx context.Context, req resource.Crea
 		return
 	}
 	data.Rules = env.Result
+	data.ID = data.WaitingRoomID
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }
@@ -141,6 +142,7 @@ func (r *WaitingRoomRulesResource) Update(ctx context.Context, req resource.Upda
 		return
 	}
 	data.Rules = env.Result
+	data.ID = data.WaitingRoomID
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }
@@ -181,6 +183,7 @@ func (r *WaitingRoomRulesResource) Read(ctx context.Context, req resource.ReadRe
 		return
 	}
 	data.Rules = env.Result
+	data.ID = data.WaitingRoomID
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }
@@ -254,6 +257,7 @@ func (r *WaitingRoomRulesResource) ImportState(ctx context.Context, req resource
 		return
 	}
 	data.Rules = env.Result
+	data.ID = data.WaitingRoomID
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }

@@ -24,6 +24,7 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: schemata.Description{
 			Scopes: []string{
+				"Stream Metadata Read",
 				"Stream Read",
 				"Stream Write",
 			},

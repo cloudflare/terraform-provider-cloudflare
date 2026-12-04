@@ -62,5 +62,3 @@ Read-Only:
 
 - `mode` (String) The read replication mode for the database. Mode 'auto' denotes that D1 creates replicas and automatically places them around the world. Mode 'disabled' denotes that no database replicas are used.
 Available values: "auto", "disabled".
-
-

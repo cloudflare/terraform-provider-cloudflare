@@ -32,7 +32,5 @@ data "cloudflare_certificate_authorities_hostname_associations" "example_certifi
 
 ### Read-Only
 
-- `hostnames` (Set of String) Hostnames are returned in lowercase punycode, in no particular order. Null when there are no associations.
+- `hostnames` (List of String)
 - `id` (String) Identifier.
-
-

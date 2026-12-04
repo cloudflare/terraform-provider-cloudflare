@@ -43,5 +43,3 @@ data "cloudflare_schema_validation_operation_settings" "example_schema_validatio
   - `"block"` - deny access to the site when request does not conform to schema for this operation
   - `"none"` - will skip mitigation for this operation
 Available values: "log", "block", "none".
-
-

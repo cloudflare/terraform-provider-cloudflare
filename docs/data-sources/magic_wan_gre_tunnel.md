@@ -124,5 +124,3 @@ Read-Only:
 
 - `effective` (String) The effective health check target. If 'saved' is empty, then this field will be populated with the calculated default value on GET requests. Ignored in POST, PUT, and PATCH requests.
 - `saved` (String) The saved health check target. Setting the value to the empty string indicates that the calculated default value will be used.
-
-

@@ -2,7 +2,7 @@
 page_title: "cloudflare_snippets Data Source - Cloudflare"
 subcategory: ""
 description: |-
-  
+
 ---
 
 # cloudflare_snippets (Data Source)
@@ -29,5 +29,3 @@ data "cloudflare_snippets" "example_snippets" {
 
 - `created_on` (String) The timestamp of when the snippet was created.
 - `modified_on` (String) The timestamp of when the snippet was last modified.
-
-

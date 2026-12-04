@@ -2,7 +2,7 @@
 page_title: "cloudflare_mtls_certificates Data Source - Cloudflare"
 subcategory: ""
 description: |-
-  
+
 ---
 
 # cloudflare_mtls_certificates (Data Source)
@@ -46,5 +46,3 @@ Read-Only:
 - `serial_number` (String) The certificate serial number.
 - `signature` (String) The type of hash used for the certificate.
 - `uploaded_on` (String) This is the time the certificate was uploaded.
-
-

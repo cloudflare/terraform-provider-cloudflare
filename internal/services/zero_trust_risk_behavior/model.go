@@ -26,5 +26,6 @@ func (m ZeroTrustRiskBehaviorModel) MarshalJSONForUpdate(state ZeroTrustRiskBeha
 
 type ZeroTrustRiskBehaviorBehaviorsModel struct {
 	Enabled   types.Bool   `tfsdk:"enabled" json:"enabled,required"`
-	RiskLevel types.String `tfsdk:"risk_level" json:"risk_level,required"`
+	Points    types.Int64  `tfsdk:"points" json:"points,optional"`
+	RiskLevel types.String `tfsdk:"risk_level" json:"risk_level,optional"`
 }

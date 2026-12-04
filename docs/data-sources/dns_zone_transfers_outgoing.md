@@ -40,5 +40,3 @@ data "cloudflare_dns_zone_transfers_outgoing" "example_dns_zone_transfers_outgoi
 - `name` (String) Zone name.
 - `peers` (Set of String) A list of peer tags.
 - `soa_serial` (Number) The serial number of the SOA for the given zone.
-
-

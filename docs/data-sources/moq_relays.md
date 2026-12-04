@@ -2,7 +2,7 @@
 page_title: "cloudflare_moq_relays Data Source - Cloudflare"
 subcategory: ""
 description: |-
-  
+
 ---
 
 # cloudflare_moq_relays (Data Source)
@@ -54,5 +54,3 @@ Read-Only:
 - `modified` (String)
 - `name` (String)
 - `uid` (String)
-
-

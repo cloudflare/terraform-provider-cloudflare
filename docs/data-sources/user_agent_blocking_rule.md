@@ -57,5 +57,3 @@ Read-Only:
 
 - `target` (String) The configuration target for this rule. You must set the target to `ua` for User Agent Blocking rules.
 - `value` (String) The exact user agent string to match. This value will be compared to the received `User-Agent` HTTP header value.
-
-

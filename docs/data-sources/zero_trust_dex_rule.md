@@ -65,5 +65,3 @@ Read-Only:
 Available values: "http", "traceroute".
 - `method` (String) The HTTP request method type.
 Available values: "GET".
-
-

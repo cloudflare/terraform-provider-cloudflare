@@ -18,6 +18,7 @@ Accepted Permissions
 ```terraform
 data "cloudflare_stream_key" "example_stream_key" {
   account_id = "023e105f4ecef8ad9ca31a8372d0c353"
+  key_id     = "023e105f4ecef8ad9ca31a8372d0c353"
 }
 ```
 
@@ -27,11 +28,9 @@ data "cloudflare_stream_key" "example_stream_key" {
 ### Optional
 
 - `account_id` (String) Identifier.
+- `key_id` (String) The unique identifier for the signing key. Set it to select a key of the account. When it is not set, the account's only key is used. It is required when the account has several keys, since none is preferred.
 
 ### Read-Only
 
 - `created` (String) The date and time a signing key was created.
 - `id` (String) Identifier.
-- `key_id` (String) The unique identifier for the signing key.
-
-

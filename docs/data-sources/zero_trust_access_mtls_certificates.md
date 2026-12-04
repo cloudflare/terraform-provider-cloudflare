@@ -45,5 +45,3 @@ Read-Only:
 - `fingerprint` (String) The MD5 fingerprint of the certificate.
 - `id` (String) The ID of the application that will use this certificate.
 - `name` (String) The name of the certificate.
-
-

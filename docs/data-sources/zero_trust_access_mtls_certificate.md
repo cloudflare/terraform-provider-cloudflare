@@ -42,5 +42,3 @@ data "cloudflare_zero_trust_access_mtls_certificate" "example_zero_trust_access_
 - `fingerprint` (String) The MD5 fingerprint of the certificate.
 - `id` (String) UUID.
 - `name` (String) The name of the certificate.
-
-

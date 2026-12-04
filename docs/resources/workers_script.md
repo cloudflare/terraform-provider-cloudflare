@@ -3,7 +3,7 @@ page_title: "cloudflare_workers_script Resource - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Workers Scripts ReadWorkers Scripts WriteIndividual Workers AdminIndividual Workers Content Read-OnlyIndividual Workers EditorWorkers AdminWorkers Content Read-OnlyWorkers EditorWorkers Tail Read
+  Workers Scripts ReadWorkers Scripts WriteWorkers Tail Read
 ---
 
 # cloudflare_workers_script (Resource)
@@ -12,12 +12,6 @@ Accepted Permissions
 
 - `Workers Scripts Read`
 - `Workers Scripts Write`
-- `Individual Workers Admin`
-- `Individual Workers Content Read-Only`
-- `Individual Workers Editor`
-- `Workers Admin`
-- `Workers Content Read-Only`
-- `Workers Editor`
 - `Workers Tail Read`
 
 -> For more direct control over Workers resources, we recommend the beta `cloudflare_worker`, `cloudflare_worker_version`, and `cloudflare_workers_deployment` resources. See how to use them in the [developer documentation](https://developers.cloudflare.com/workers/platform/infrastructure-as-code/).
@@ -58,9 +52,6 @@ resource "cloudflare_workers_script" "example_workers_script" {
     cache_options = {
       enabled = true
       cross_version_cache = true
-    }
-    code_update_strategy = {
-      mode = "immediate"
     }
     compatibility_date = "2021-01-01T00:00:00Z"
     compatibility_flags = ["nodejs_compat"]
@@ -169,14 +160,13 @@ resource "cloudflare_workers_script" "example_workers_script" {
 - `annotations` (Attributes) Annotations for the version created by this upload. (see [below for nested schema](#nestedatt--annotations))
 - `assets` (Attributes) Configuration for assets within a Worker. (see [below for nested schema](#nestedatt--assets))
 - `bindings` (Attributes List) List of bindings attached to a Worker. You can find more about bindings on our docs: https://developers.cloudflare.com/workers/configuration/multipart-upload-metadata/#bindings. (see [below for nested schema](#nestedatt--bindings))
-- `bindings_inherit` (String) When set to "strict", the upload will fail with error 10057 if any `inherit` type bindings cannot be resolved against the latest uploaded version of the Worker, which may not be the deployed version. Without this, unresolvable inherit bindings are silently dropped.
+- `bindings_inherit` (String) When set to "strict", the upload will fail if any `inherit` type bindings cannot be resolved against the previous version of the Worker. Without this, unresolvable inherit bindings are silently dropped.
 Available values: "strict".
 - `body_part` (String) Name of the uploaded file that contains the script (e.g. the file adding a listener to the `fetch` event). Indicates a `service worker syntax` Worker.
 - `cache_options` (Attributes) Global CacheW configuration for the Worker. When caching is on,
 the platform provisions a `cloudflare.app` zone for the Worker.
 A `type: worker` entry in the `exports` map can override this
 value for a single entrypoint. (see [below for nested schema](#nestedatt--cache_options))
-- `code_update_strategy` (Attributes) Choose whether to apply Durable Object code updates immediately or defer them. When omitted, the default strategy applies. (see [below for nested schema](#nestedatt--code_update_strategy))
 - `compatibility_date` (String) Date indicating targeted support in the Workers runtime. Backwards incompatible fixes to the runtime following this date will not affect this Worker.
 - `compatibility_flags` (Set of String) Flags that enable or disable certain features in the Workers runtime. Used to enable upcoming features or opt in or out of specific changes not included in a `compatibility_date`.
 - `content` (String) Module or Service Worker contents of the Worker. Conflicts with `content_file`.
@@ -194,7 +184,7 @@ value for a single entrypoint. (see [below for nested schema](#nestedatt--cache_
 - `migrations` (Attributes) Migrations to apply for Durable Objects associated with this Worker. (see [below for nested schema](#nestedatt--migrations))
 - `observability` (Attributes) Observability settings for the Worker. (see [below for nested schema](#nestedatt--observability))
 - `package_dependencies` (Attributes List) The list of npm packages that were installed and used when this Worker was built. (see [below for nested schema](#nestedatt--package_dependencies))
-- `placement` (Attributes) Configuration for [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement). Specify mode='smart' for Smart Placement, or one of region/hostname/host. (see [below for nested schema](#nestedatt--placement))
+- `placement` (Attributes) Configuration for [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement). Specify mode='smart' for Smart Placement, or mode='targeted' with one target for targeted placement. The top-level region, hostname and host are not supported. (see [below for nested schema](#nestedatt--placement))
 - `tail_consumers` (Attributes Set) List of Workers that will consume logs from the attached Worker. (see [below for nested schema](#nestedatt--tail_consumers))
 - `usage_model` (String) Usage model for the Worker invocations.
 Available values: "standard", "bundled", "unbound".
@@ -265,7 +255,7 @@ Required:
 
 - `name` (String) A JavaScript variable name for the binding.
 - `type` (String) The kind of resource that the binding provides.
-Available values: "ai", "ai_search", "ai_search_namespace", "messaging", "analytics_engine", "artifacts", "assets", "browser", "d1", "data_blob", "dispatch_namespace", "durable_object_namespace", "hyperdrive", "inherit", "images", "json", "kv_namespace", "media", "mtls_certificate", "plain_text", "pipelines", "k2", "queue", "ratelimit", "r2_bucket", "secret_text", "send_email", "service", "text_blob", "vectorize", "version_metadata", "secrets_store_secret", "flagship", "secret_key", "workflow", "wasm_module", "vpc_service", "vpc_network".
+Available values: "ai", "ai_search", "ai_search_namespace", "messaging", "analytics_engine", "artifacts", "assets", "browser", "d1", "data_blob", "dispatch_namespace", "durable_object_namespace", "hyperdrive", "inherit", "images", "json", "kv_namespace", "media", "mtls_certificate", "plain_text", "pipelines", "k2", "queue", "ratelimit", "r2_bucket", "secret_text", "send_email", "service", "text_blob", "vectorize", "version_metadata", "secrets_store_secret", "flagship", "secret_key", "workflow", "wasm_module", "vpc_service", "vpc_network", "worker_loader".
 
 Optional:
 
@@ -289,7 +279,7 @@ Available values: "raw", "pkcs8", "spki", "jwk".
 - `instance_name` (String) The user-chosen instance name. Must exist at deploy time. The worker can search, chat, update, and manage items/jobs on this instance.
 - `json` (String) JSON data to use.
 - `jurisdiction` (String) The [jurisdiction](https://developers.cloudflare.com/r2/reference/data-location/#jurisdictional-restrictions) of the R2 bucket.
-Available values: "eu", "fedramp", "fedramp-high", "us".
+Available values: "eu", "fedramp", "fedramp-high".
 - `key_base64` (String, Sensitive) Base64-encoded key data. Required if `format` is "raw", "pkcs8", or "spki".
 - `key_jwk` (String, Sensitive) Key data in [JSON Web Key](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#json_web_key) format. Required if `format` is "jwk".
 - `namespace` (String) The namespace the instance belongs to. Defaults to "default" if omitted. Customers who don't use namespaces can simply omit this field.
@@ -311,7 +301,7 @@ Available values: "eu", "fedramp", "fedramp-high", "us".
 - `text` (String, Sensitive) The text value to use.
 - `tunnel_id` (String) UUID of the Cloudflare Tunnel to bind to. Mutually exclusive with network_id.
 - `usages` (Set of String) Allowed operations with the key. [Learn more](https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/importKey#keyUsages).
-- `version_id` (String) Identifier for the version to inherit the binding from. This can be a version ID, or the literal "latest" to inherit from the most recently uploaded version, which may not be the deployed version. Defaults to "latest". Only the Workers API version endpoints under `/accounts/{account_id}/workers/workers/{worker_id}/versions` accept a version ID. Other endpoints, including script upload and script version upload, accept only "latest" and reject a version ID with error 10057.
+- `version_id` (String) Identifier for the version to inherit the binding from, which can be the version ID or the literal "latest" to inherit from the latest version. Defaults to inheriting the binding from the latest version.
 - `workflow_name` (String) Name of the Workflow to bind to.
 
 <a id="nestedatt--bindings--outbound"></a>
@@ -319,14 +309,23 @@ Available values: "eu", "fedramp", "fedramp-high", "us".
 
 Optional:
 
-- `params` (List of String) Pass information from the Dispatch Worker to the Outbound Worker through the parameters.
+- `params` (Attributes List) Pass information from the Dispatch Worker to the Outbound Worker through the parameters. (see [below for nested schema](#nestedatt--bindings--outbound--params))
 - `worker` (Attributes) Outbound worker. (see [below for nested schema](#nestedatt--bindings--outbound--worker))
+
+<a id="nestedatt--bindings--outbound--params"></a>
+### Nested Schema for `bindings.outbound.params`
+
+Required:
+
+- `name` (String) Name of the parameter.
+
 
 <a id="nestedatt--bindings--outbound--worker"></a>
 ### Nested Schema for `bindings.outbound.worker`
 
 Optional:
 
+- `entrypoint` (String) Entrypoint to invoke on the outbound worker.
 - `environment` (String) Environment of the outbound worker.
 - `service` (String) Name of the outbound worker.
 
@@ -365,19 +364,6 @@ uploads. This is independent of `enabled`. It can stay true
 while caching is off, so the preference survives turning
 caching off and back on.
 - `enabled` (Boolean) Whether caching is enabled for this Worker.
-
-
-<a id="nestedatt--code_update_strategy"></a>
-### Nested Schema for `code_update_strategy`
-
-Required:
-
-- `mode` (String) Apply Durable Object code updates immediately.
-Available values: "immediate", "deferred".
-
-Optional:
-
-- `max_delay` (Number) Set the maximum number of seconds to wait before forcing the update. When omitted, the default maximum delay applies.
 
 
 <a id="nestedatt--exports"></a>
@@ -503,6 +489,7 @@ Optional:
 - `head_sampling_rate` (Number) The sampling rate for incoming requests. From 0 to 1 (1 = 100%, 0.1 = 10%). Default is 1.
 - `issues` (Attributes) Real-time Issues settings for the Worker. (see [below for nested schema](#nestedatt--observability--issues))
 - `logs` (Attributes) Log settings for the Worker. (see [below for nested schema](#nestedatt--observability--logs))
+- `redact_query_string` (Boolean) Whether query strings are removed from request URLs in logs and traces.
 - `traces` (Attributes) Trace settings for the Worker. (see [below for nested schema](#nestedatt--observability--traces))
 
 <a id="nestedatt--observability--issues"></a>
@@ -557,25 +544,23 @@ Required:
 
 Optional:
 
-- `mode` (String) Enables [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement).
-
-Targeted placement mode.
+- `host` (String) Not supported: setting it fails validation. Use mode='targeted' and target = [{ host = "db.example.com:5432" }] instead.
+- `hostname` (String) Not supported: setting it fails validation. Use mode='targeted' and target = [{ hostname = "api.example.com" }] instead.
+- `mode` (String) Placement mode. "smart" enables [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement). "targeted" runs the Worker near the one entry in target, which is required.
 Available values: "smart", "targeted".
+- `region` (String) Not supported: setting it fails validation. Use mode='targeted' and target = [{ region = "aws:us-east-1" }] instead.
+- `target` (Attributes List) Array of placement targets (currently limited to single target). Requires mode='targeted'. (see [below for nested schema](#nestedatt--placement--target))
 
 Read-Only:
 
-- `host` (String) TCP host and port for targeted placement.
-- `hostname` (String) HTTP hostname for targeted placement.
 - `last_analyzed_at` (String) The last time the script was analyzed for [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement).
-- `region` (String) Cloud region for targeted placement in format 'provider:region'.
 - `status` (String) Status of [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement).
 Available values: "SUCCESS", "UNSUPPORTED_APPLICATION", "INSUFFICIENT_INVOCATIONS".
-- `target` (Attributes List) Array of placement targets (currently limited to single target). (see [below for nested schema](#nestedatt--placement--target))
 
 <a id="nestedatt--placement--target"></a>
 ### Nested Schema for `placement.target`
 
-Read-Only:
+Optional:
 
 - `host` (String) TCP host:port for targeted placement.
 - `hostname` (String) HTTP hostname for targeted placement.

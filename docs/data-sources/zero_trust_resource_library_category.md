@@ -2,18 +2,12 @@
 page_title: "cloudflare_zero_trust_resource_library_category Data Source - Cloudflare"
 subcategory: ""
 description: |-
-  Accepted Permissions
-  Resource Library ReadResource Library WriteZero Trust ReadZero Trust Write
+
 ---
 
 # cloudflare_zero_trust_resource_library_category (Data Source)
 
-Accepted Permissions
 
-- `Resource Library Read`
-- `Resource Library Write`
-- `Zero Trust Read`
-- `Zero Trust Write`
 
 ## Example Usage
 
@@ -37,5 +31,3 @@ data "cloudflare_zero_trust_resource_library_category" "example_zero_trust_resou
 - `created_at` (String) Returns the category creation time.
 - `description` (String) Returns the category description.
 - `name` (String) Returns the category name.
-
-

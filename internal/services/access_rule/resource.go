@@ -166,6 +166,7 @@ func (r *AccessRuleResource) Read(ctx context.Context, req resource.ReadRequest,
 		return
 	}
 
+	priorValue := configurationValue(data)
 	res := new(http.Response)
 	env := AccessRuleResultEnvelope{*data}
 	params := firewall.AccessRuleGetParams{}
@@ -199,6 +200,7 @@ func (r *AccessRuleResource) Read(ctx context.Context, req resource.ReadRequest,
 		return
 	}
 	data = &env.Result
+	keepEquivalentConfigurationValue(data, priorValue)
 
 	// Decode HTML entities in notes field - API returns HTML-encoded strings
 	if !data.Notes.IsNull() && !data.Notes.IsUnknown() {

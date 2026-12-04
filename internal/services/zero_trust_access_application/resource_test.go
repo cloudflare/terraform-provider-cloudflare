@@ -1696,8 +1696,14 @@ func TestAccCloudflareAccessApplicationWithWorkerDestinations(t *testing.T) {
 					// worker_id is the Worker's server-assigned immutable id, so
 					// assert it is set rather than to a known value.
 					resource.TestCheckResourceAttrSet(name, "destinations.0.worker_id"),
+					resource.TestCheckResourceAttr(name, "destinations.0.overrides.#", "1"),
+					resource.TestCheckResourceAttr(name, "destinations.0.overrides.0.path_pattern", "/health/*"),
+					resource.TestCheckResourceAttr(name, "destinations.0.overrides.0.behavior", "public"),
 					resource.TestCheckResourceAttr(name, "destinations.1.type", "preview_worker"),
 					resource.TestCheckResourceAttrSet(name, "destinations.1.worker_id"),
+					resource.TestCheckResourceAttr(name, "destinations.1.overrides.#", "1"),
+					resource.TestCheckResourceAttr(name, "destinations.1.overrides.0.path_pattern", "/ready"),
+					resource.TestCheckResourceAttr(name, "destinations.1.overrides.0.behavior", "public"),
 					// Both destinations point at the same Worker.
 					resource.TestCheckResourceAttrPair(name, "destinations.0.worker_id", name, "destinations.1.worker_id"),
 				),
@@ -2172,14 +2178,14 @@ func TestAccCloudflareAccessApplication_MCPSetup(t *testing.T) {
 				ImportState:             true,
 				ImportStateVerify:       true,
 				ImportStateIdPrefix:     fmt.Sprintf("accounts/%s/", accountID),
-				ImportStateVerifyIgnore: []string{"enable_binding_cookie", "options_preflight_bypass", "auto_redirect_to_identity"},
+				ImportStateVerifyIgnore: []string{"auto_redirect_to_identity"},
 			},
 			{
 				ResourceName:            mcpAppName,
 				ImportState:             true,
 				ImportStateVerify:       true,
 				ImportStateIdPrefix:     fmt.Sprintf("accounts/%s/", accountID),
-				ImportStateVerifyIgnore: []string{"service_auth_401_redirect", "destinations", "enable_binding_cookie", "options_preflight_bypass", "self_hosted_domains", "tags", "auto_redirect_to_identity"},
+				ImportStateVerifyIgnore: []string{"service_auth_401_redirect", "destinations", "self_hosted_domains", "tags", "auto_redirect_to_identity"},
 			},
 			{
 				Config:   testAccCloudflareAccessApplicationMCPConfig(rnd, domain, accountID),

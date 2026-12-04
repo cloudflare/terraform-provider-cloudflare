@@ -1,0 +1,15 @@
+{
+  "id": "map-1",
+  "account_id": "acct",
+  "description": "example BYOIP map",
+  "default_sni": null,
+  "enabled": true,
+  "can_delete": true,
+  "can_modify_ips": true,
+  "created_at": "2025-01-01T00:00:00Z",
+  "modified_at": "2025-06-01T00:00:00Z",
+  "ips": ["192.0.2.10", "192.0.2.11"],
+  "memberships": [
+    {"can_delete": true, "created_at": "2025-01-01T00:00:00Z", "identifier": "aaaa0000000000000000000000000000", "kind": "zone"}
+  ]
+}

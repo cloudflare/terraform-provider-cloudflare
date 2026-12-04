@@ -61,6 +61,7 @@ type TargetLogpushJobModel struct {
 	ZoneID                   types.String                        `tfsdk:"zone_id"`
 	Dataset                  types.String                        `tfsdk:"dataset"`
 	DestinationConf          types.String                        `tfsdk:"destination_conf"`
+	DestinationName          types.String                        `tfsdk:"destination_name"`
 	Filter                   types.String                        `tfsdk:"filter"`
 	FilterAttackTraffic      types.Bool                          `tfsdk:"filter_attack_traffic"`
 	LogpullOptions           types.String                        `tfsdk:"logpull_options"`

@@ -33,5 +33,3 @@ data "cloudflare_leaked_credential_check" "example_leaked_credential_check" {
 ### Read-Only
 
 - `enabled` (Boolean) Determines whether or not Leaked Credential Checks are enabled.
-
-

@@ -53,7 +53,6 @@ Read-Only:
 - `name` (String)
 - `nat` (Attributes) (see [below for nested schema](#nestedatt--result--nat))
 - `physport` (Number)
-- `remote_subnets` (Attributes List) (see [below for nested schema](#nestedatt--result--remote_subnets))
 - `routed_subnets` (Attributes List) (see [below for nested schema](#nestedatt--result--routed_subnets))
 - `site_id` (String) Identifier
 - `static_addressing` (Attributes) If the site is not configured in high availability mode, this configuration is optional (if omitted, use DHCP). However, if in high availability mode, static_address is required along with secondary and virtual address. (see [below for nested schema](#nestedatt--result--static_addressing))
@@ -65,15 +64,6 @@ Read-Only:
 Read-Only:
 
 - `static_prefix` (String) A valid CIDR notation representing an IP range.
-
-
-<a id="nestedatt--result--remote_subnets"></a>
-### Nested Schema for `result.remote_subnets`
-
-Read-Only:
-
-- `local_alias_prefix` (String) A valid CIDR notation representing an IP range.
-- `remote_prefix` (String) A valid CIDR notation representing an IP range.
 
 
 <a id="nestedatt--result--routed_subnets"></a>
@@ -134,5 +124,3 @@ Read-Only:
 - `type` (String) The type of the option value. text: a string (max 255 bytes). hex: colon-separated hex bytes (e.g. "01:04:aa:bb:cc", max 255 bytes). ip: an IPv4 address (e.g. "10.20.30.40"). byte: an unsigned integer 0-255 (1 byte). short: an unsigned integer 0-65535 (2 bytes). integer: an unsigned integer 0-4294967295 (4 bytes).
 Available values: "text", "hex", "ip", "byte", "short", "integer".
 - `value` (String) The option value, interpreted according to the type field.
-
-

@@ -53,5 +53,3 @@ Read-Only:
 - `code` (String) DNS verification code. Add this entire string to the DNS TXT record of the email domain to validate ownership.
 - `status` (String) The status of the verification code from the verification process.
 Available values: "awaiting", "pending", "failed", "verified".
-
-

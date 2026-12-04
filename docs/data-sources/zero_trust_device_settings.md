@@ -2,7 +2,7 @@
 page_title: "cloudflare_zero_trust_device_settings Data Source - Cloudflare"
 subcategory: ""
 description: |-
-  
+
 ---
 
 # cloudflare_zero_trust_device_settings (Data Source)
@@ -35,5 +35,3 @@ data "cloudflare_zero_trust_device_settings" "example_zero_trust_device_settings
 - `gateway_udp_proxy_enabled` (Boolean) Enable gateway proxy filtering on UDP.
 - `root_certificate_installation_enabled` (Boolean) Enable installation of cloudflare managed root certificate.
 - `use_zt_virtual_ip` (Boolean) Enable using CGNAT virtual IPv4.
-
-

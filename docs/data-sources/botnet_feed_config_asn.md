@@ -31,5 +31,3 @@ data "cloudflare_botnet_feed_config_asn" "example_botnet_feed_config_asn" {
 ### Read-Only
 
 - `asn` (Number)
-
-

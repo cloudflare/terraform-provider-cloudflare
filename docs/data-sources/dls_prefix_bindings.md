@@ -2,16 +2,12 @@
 page_title: "cloudflare_dls_prefix_bindings Data Source - Cloudflare"
 subcategory: ""
 description: |-
-  Accepted Permissions
-  DLS: ReadDLS: Write
+
 ---
 
 # cloudflare_dls_prefix_bindings (Data Source)
 
-Accepted Permissions
 
-- `DLS: Read`
-- `DLS: Write`
 
 ## Example Usage
 
@@ -45,5 +41,3 @@ Read-Only:
 - `id` (String) The ID of the binding.
 - `prefix_id` (String) The ID of the parent prefix.
 - `region_key` (String) The region key used for the binding.
-
-

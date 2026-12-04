@@ -47,5 +47,3 @@ Read-Only:
 - `modified` (String) The date and time the destination address was last modified.
 - `tag` (String, Deprecated) Destination address tag. (Deprecated, replaced by destination address identifier)
 - `verified` (String) The date and time the destination address has been verified. Null means not verified yet.
-
-

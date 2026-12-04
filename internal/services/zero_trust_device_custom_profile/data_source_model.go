@@ -29,6 +29,7 @@ type ZeroTrustDeviceCustomProfileDataSourceModel struct {
 	Description                          types.String                                                                                `tfsdk:"description" json:"description,computed"`
 	DisableAutoFallback                  types.Bool                                                                                  `tfsdk:"disable_auto_fallback" json:"disable_auto_fallback,computed"`
 	EnableDeviceCredentialAuthentication types.Bool                                                                                  `tfsdk:"enable_device_credential_authentication" json:"enable_device_credential_authentication,computed"`
+	EnableNetbt                          types.Bool                                                                                  `tfsdk:"enable_netbt" json:"enable_netbt,computed"`
 	Enabled                              types.Bool                                                                                  `tfsdk:"enabled" json:"enabled,computed"`
 	ExcludeOfficeIPs                     types.Bool                                                                                  `tfsdk:"exclude_office_ips" json:"exclude_office_ips,computed"`
 	GatewayUniqueID                      types.String                                                                                `tfsdk:"gateway_unique_id" json:"gateway_unique_id,computed"`

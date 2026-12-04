@@ -362,7 +362,7 @@ func testCheckAPIShieldOperationRecreated(operationID1, operationID2 *string) re
 }
 
 // TestAccCloudflareAPIShieldOperation_WithSchemasNoSpuriousUpdate reproduces
-// APIX-1815 / GH-7394: codegen commit 45a7e379 added GET query parameters
+// GH-7394: codegen commit 45a7e379 added GET query parameters
 // feature and with_schemas as resource schema attributes. This caused a
 // model-schema mismatch that broke fresh creates with "Value Conversion Error:
 // Struct defines fields not found in object: feature and with_schemas".

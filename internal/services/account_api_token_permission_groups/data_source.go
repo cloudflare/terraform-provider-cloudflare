@@ -64,7 +64,7 @@ func (d *AccountAPITokenPermissionGroupsDataSource) Read(ctx context.Context, re
 	}
 
 	res := new(http.Response)
-	env := AccountAPITokenPermissionGroupsResultDataSourceEnvelope{*data}
+	env := AccountAPITokenPermissionGroupsResultDataSourceEnvelope{data.PermissionGroups}
 	_, err := d.client.Accounts.Tokens.PermissionGroups.Get(
 		ctx,
 		params,
@@ -81,7 +81,7 @@ func (d *AccountAPITokenPermissionGroupsDataSource) Read(ctx context.Context, re
 		resp.Diagnostics.AddError("failed to deserialize http request", err.Error())
 		return
 	}
-	data = &env.Result
+	data.PermissionGroups = env.Result
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }

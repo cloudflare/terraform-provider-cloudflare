@@ -2,7 +2,7 @@
 page_title: "cloudflare_ai_search_token Data Source - Cloudflare"
 subcategory: ""
 description: |-
-  
+
 ---
 
 # cloudflare_ai_search_token (Data Source)
@@ -37,5 +37,3 @@ description: |-
 Optional:
 
 - `search` (String) Filter tokens whose name contains this string (case-insensitive).
-
-

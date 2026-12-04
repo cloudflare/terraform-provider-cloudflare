@@ -36,7 +36,7 @@ var v5BasicConfig string
 // Note: We test with enforce_twofactor=false only because the Cloudflare API
 // ignores enforce_twofactor on the POST (create) endpoint. Testing with
 // enforce_twofactor=true would require a create-then-update flow which is
-// outside the scope of migration testing. See PT-792.
+// outside the scope of migration testing.
 func TestMigrateAccount_V4ToV5_Basic(t *testing.T) {
 	acctest.TestAccSkipForDefaultAccount(t, "Requires account creation permissions not available on default test account.")
 

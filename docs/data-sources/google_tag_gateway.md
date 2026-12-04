@@ -37,5 +37,3 @@ data "cloudflare_google_tag_gateway" "example_google_tag_gateway" {
 - `id` (String) Identifier.
 - `measurement_id` (String) Specify the Google Tag Manager container or measurement ID (e.g. GTM-XXXXXXX or G-XXXXXXXXXX).
 - `set_up_tag` (Boolean) Set up the associated Google Tag on the zone automatically when enabled.
-
-

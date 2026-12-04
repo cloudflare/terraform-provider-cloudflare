@@ -55,5 +55,3 @@ Read-Only:
 - `type` (String) Type of the connection.
 Available values: "stream", "sink".
 - `version` (Number) Current version of the connection used by this pipeline.
-
-

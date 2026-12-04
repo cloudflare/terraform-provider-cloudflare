@@ -43,5 +43,3 @@ Read-Only:
 - `id` (String) DNS hostname to be regionalized, must be a subdomain of the zone. Wildcards are supported for one level, e.g `*.example.com`
 - `region_key` (String) Identifying key for the region
 - `routing` (String) Configure which routing method to use for the regional hostname
-
-

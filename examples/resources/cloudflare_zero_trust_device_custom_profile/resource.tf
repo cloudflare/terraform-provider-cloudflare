@@ -4,6 +4,12 @@ resource "cloudflare_zero_trust_device_custom_profile" "example_zero_trust_devic
   allow_mode_switch = true
   allow_updates = true
   allowed_to_leave = true
+  always_exclude = [{
+    foo = "bar"
+  }]
+  always_include = [{
+    foo = "bar"
+  }]
   auto_connect = 0
   browser_extension_config = {
     proxy_control = "unlocked"
@@ -18,12 +24,18 @@ resource "cloudflare_zero_trust_device_custom_profile" "example_zero_trust_devic
     description = "Example internal domains"
   }]
   enable_device_credential_authentication = false
+  enable_netbt = false
   enabled = true
   exclude = [{
     address = "192.0.2.0/24"
     description = "Exclude testing domains from the tunnel"
   }]
   exclude_office_ips = true
+  fallback_domains = [{
+    suffix = "example.com"
+    description = "Domain bypass for local development"
+    dns_server = ["1.1.1.1"]
+  }]
   global_acceleration = {
     api_endpoints = ["198.51.100.1:443"]
     enabled = true
@@ -46,6 +58,9 @@ resource "cloudflare_zero_trust_device_custom_profile" "example_zero_trust_devic
   service_mode_v2 = {
     mode = "proxy"
     port = 3000
+  }
+  speed_test_settings = {
+    foo = "bar"
   }
   support_url = "https://1.1.1.1/help"
   switch_locked = true

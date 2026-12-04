@@ -220,15 +220,21 @@ type ZeroTrustAccessApplicationTargetRuleAttributesModel struct {
 }
 
 type ZeroTrustAccessApplicationDestinationsModel struct {
-	Type        types.String `tfsdk:"type" json:"type,computed_optional"`
-	URI         types.String `tfsdk:"uri" json:"uri,optional"`
-	CIDR        types.String `tfsdk:"cidr" json:"cidr,optional"`
-	Hostname    types.String `tfsdk:"hostname" json:"hostname,optional"`
-	L4Protocol  types.String `tfsdk:"l4_protocol" json:"l4_protocol,optional"`
-	PortRange   types.String `tfsdk:"port_range" json:"port_range,optional"`
-	VnetID      types.String `tfsdk:"vnet_id" json:"vnet_id,optional"`
-	McpServerID types.String `tfsdk:"mcp_server_id" json:"mcp_server_id,optional"`
-	WorkerID    types.String `tfsdk:"worker_id" json:"worker_id,optional"`
+	Type        types.String                                                                      `tfsdk:"type" json:"type,computed_optional"`
+	URI         types.String                                                                      `tfsdk:"uri" json:"uri,optional"`
+	CIDR        types.String                                                                      `tfsdk:"cidr" json:"cidr,optional"`
+	Hostname    types.String                                                                      `tfsdk:"hostname" json:"hostname,optional"`
+	L4Protocol  types.String                                                                      `tfsdk:"l4_protocol" json:"l4_protocol,optional"`
+	PortRange   types.String                                                                      `tfsdk:"port_range" json:"port_range,optional"`
+	VnetID      types.String                                                                      `tfsdk:"vnet_id" json:"vnet_id,optional"`
+	McpServerID types.String                                                                      `tfsdk:"mcp_server_id" json:"mcp_server_id,optional"`
+	WorkerID    types.String                                                                      `tfsdk:"worker_id" json:"worker_id,optional"`
+	Overrides   customfield.NestedObjectList[ZeroTrustAccessApplicationDestinationOverridesModel] `tfsdk:"overrides" json:"overrides,optional"`
+}
+
+type ZeroTrustAccessApplicationDestinationOverridesModel struct {
+	PathPattern types.String `tfsdk:"path_pattern" json:"path_pattern,required"`
+	Behavior    types.String `tfsdk:"behavior" json:"behavior,required"`
 }
 
 type ZeroTrustAccessApplicationLandingPageDesignModel struct {
@@ -255,6 +261,7 @@ type ZeroTrustAccessApplicationPoliciesModel struct {
 	Exclude         customfield.NestedObjectSet[ZeroTrustAccessApplicationPoliciesExcludeModel] `tfsdk:"exclude" json:"exclude,optional"`
 	MFAConfig       *ZeroTrustAccessApplicationPoliciesMFAConfigModel                           `tfsdk:"mfa_config" json:"mfa_config,optional"`
 	Require         customfield.NestedObjectSet[ZeroTrustAccessApplicationPoliciesRequireModel] `tfsdk:"require" json:"require,optional"`
+	SessionDuration types.String                                                                `tfsdk:"session_duration" json:"session_duration,optional"`
 }
 
 type ZeroTrustAccessApplicationPoliciesMFAConfigModel struct {

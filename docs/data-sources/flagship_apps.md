@@ -45,5 +45,3 @@ Read-Only:
 - `name` (String)
 - `updated_at` (String)
 - `updated_by` (String) Email of the actor who last modified the app, or `edge-gateway` for gateway-authenticated changes.
-
-

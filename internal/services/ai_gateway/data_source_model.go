@@ -28,6 +28,7 @@ type AIGatewayDataSourceModel struct {
 	CreatedAt               timetypes.RFC3339                                             `tfsdk:"created_at" json:"created_at,computed" format:"date-time"`
 	FedrampLevel            types.String                                                  `tfsdk:"fedramp_level" json:"fedramp_level,computed"`
 	FedrampMode             types.String                                                  `tfsdk:"fedramp_mode" json:"fedramp_mode,computed"`
+	InternalID              types.String                                                  `tfsdk:"internal_id" json:"internal_id,computed"`
 	IsDefault               types.Bool                                                    `tfsdk:"is_default" json:"is_default,computed"`
 	LogClassification       types.Bool                                                    `tfsdk:"log_classification" json:"log_classification,computed"`
 	LogManagement           types.Int64                                                   `tfsdk:"log_management" json:"log_management,computed"`
@@ -35,6 +36,7 @@ type AIGatewayDataSourceModel struct {
 	Logpush                 types.Bool                                                    `tfsdk:"logpush" json:"logpush,computed"`
 	LogpushPublicKey        types.String                                                  `tfsdk:"logpush_public_key" json:"logpush_public_key,computed"`
 	ModifiedAt              timetypes.RFC3339                                             `tfsdk:"modified_at" json:"modified_at,computed" format:"date-time"`
+	MultiproviderEnabled    types.Bool                                                    `tfsdk:"multiprovider_enabled" json:"multiprovider_enabled,computed"`
 	RateLimitingInterval    types.Int64                                                   `tfsdk:"rate_limiting_interval" json:"rate_limiting_interval,computed"`
 	RateLimitingLimit       types.Int64                                                   `tfsdk:"rate_limiting_limit" json:"rate_limiting_limit,computed"`
 	RateLimitingTechnique   types.String                                                  `tfsdk:"rate_limiting_technique" json:"rate_limiting_technique,computed"`

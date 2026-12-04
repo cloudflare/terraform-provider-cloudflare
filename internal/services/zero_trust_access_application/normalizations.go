@@ -110,6 +110,13 @@ func normalizeZeroTrustApplicationPolicyAPIData(ctx context.Context, data, state
 	persistNullFromState(&data.Include, stateData.Include)
 	persistNullFromState(&data.Require, stateData.Require)
 	persistNullFromState(&data.Exclude, stateData.Exclude)
+	// A policy referenced by id is a reusable policy, which the API expands with
+	// its own session_duration: keep that null. An inline policy takes the API's
+	// value, since the API has no default for it, so a session set outside
+	// Terraform shows as drift.
+	if !stateData.ID.IsNull() {
+		persistNullFromState(&data.SessionDuration, stateData.SessionDuration)
+	}
 
 	// connection_rules is a pointer, so we can't use persistNullFromState (which requires the IsNull interface).
 	// If the user didn't configure connection_rules (nil in state), preserve nil even if the API
@@ -204,7 +211,7 @@ func normalizeReadZeroTrustApplicationAPIData(ctx context.Context, data, stateDa
 	normalizeFalseAndNullBool(&data.EnableBindingCookie, stateData.EnableBindingCookie)
 	normalizeFalseAndNullBool(&data.OptionsPreflightBypass, stateData.OptionsPreflightBypass)
 	normalizeFalseAndNullBool(&data.AutoRedirectToIdentity, stateData.AutoRedirectToIdentity)
-	if slices.Contains(selfHostedAppTypes, data.Type.ValueString()) {
+	if slices.Contains(selfHostedSettingsAppTypes, data.Type.ValueString()) {
 		normalizeTrueAndNullBool(&data.HTTPOnlyCookieAttribute, stateData.HTTPOnlyCookieAttribute)
 		normalizeFalseAndNullBool(&data.SkipInterstitial, stateData.SkipInterstitial)
 		normalizeFalseAndNullBool(&data.AllowIframe, stateData.AllowIframe)
@@ -333,6 +340,7 @@ func normalizeImportZeroTrustAccessApplicationAPIData(ctx context.Context, data 
 				// Same treatment for mfa_config: API expands it from the reusable policy on import;
 				// we strip it so imported state matches the user's intended config (policy ID only).
 				policy.MFAConfig = nil
+				policy.SessionDuration = types.StringNull()
 			} else {
 				if !policy.Include.IsNull() && len(policy.Include.Elements()) == 0 {
 					policy.Include = customfield.NullObjectSet[ZeroTrustAccessApplicationPoliciesIncludeModel](ctx)
@@ -353,5 +361,17 @@ func normalizeImportZeroTrustAccessApplicationAPIData(ctx context.Context, data 
 		}
 	}
 
+	// The API always returns these, false when unset. Import false as null so a configuration
+	// that omits them plans no change. Refresh treats false and null as the same.
+	nullifyFalseBool(&data.EnableBindingCookie)
+	nullifyFalseBool(&data.OptionsPreflightBypass)
+	nullifyFalseBool(&data.AutoRedirectToIdentity)
+
 	return diags
+}
+
+func nullifyFalseBool(data *basetypes.BoolValue) {
+	if !data.IsNull() && !data.IsUnknown() && !data.ValueBool() {
+		*data = types.BoolNull()
+	}
 }

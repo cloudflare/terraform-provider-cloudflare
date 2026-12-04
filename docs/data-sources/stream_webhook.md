@@ -33,5 +33,3 @@ data "cloudflare_stream_webhook" "example_stream_webhook" {
 - `modified` (String) The date and time the webhook was last modified.
 - `notification_url` (String) The URL where webhooks will be sent.
 - `secret` (String, Sensitive) The secret used to verify webhook signatures.
-
-

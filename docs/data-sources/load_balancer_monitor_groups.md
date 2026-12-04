@@ -2,7 +2,7 @@
 page_title: "cloudflare_load_balancer_monitor_groups Data Source - Cloudflare"
 subcategory: ""
 description: |-
-  
+
 ---
 
 # cloudflare_load_balancer_monitor_groups (Data Source)
@@ -54,5 +54,3 @@ Read-Only:
 - `monitoring_only` (Boolean) Whether this monitor is used for monitoring only (does not affect pool health)
 - `must_be_healthy` (Boolean) Whether this monitor must be healthy for the pool to be considered healthy
 - `updated_at` (String) The timestamp of when the monitor group member was last updated
-
-

@@ -43,5 +43,3 @@ data "cloudflare_stream_watermark" "example_stream_watermark" {
 - `size` (Number) The size of the image in bytes.
 - `uid` (String) The unique identifier for a watermark profile.
 - `width` (Number) The width of the image in pixels.
-
-

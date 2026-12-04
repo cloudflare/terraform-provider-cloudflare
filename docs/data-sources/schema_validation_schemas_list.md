@@ -51,5 +51,3 @@ Available values: "openapi_v3".
 - `schema_id` (String) A unique identifier of this schema
 - `source` (String) The raw schema, e.g., the OpenAPI schema, either as JSON or YAML
 - `validation_enabled` (Boolean) An indicator if this schema is enabled
-
-

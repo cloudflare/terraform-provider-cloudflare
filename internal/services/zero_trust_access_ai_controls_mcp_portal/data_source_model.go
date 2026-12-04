@@ -19,20 +19,20 @@ type ZeroTrustAccessAIControlsMcpPortalResultDataSourceEnvelope struct {
 }
 
 type ZeroTrustAccessAIControlsMcpPortalDataSourceModel struct {
-	ID               types.String                                                                          `tfsdk:"id" path:"id,computed_optional"`
-	AccountID        types.String                                                                          `tfsdk:"account_id" path:"account_id,optional"`
-	AllowCodeMode    types.Bool                                                                            `tfsdk:"allow_code_mode" json:"allow_code_mode,computed"`
-	CodeMode         types.String                                                                          `tfsdk:"code_mode" json:"code_mode,computed"`
-	CreatedAt        timetypes.RFC3339                                                                     `tfsdk:"created_at" json:"created_at,computed" format:"date-time"`
-	CreatedBy        types.String                                                                          `tfsdk:"created_by" json:"created_by,computed"`
-	Description      types.String                                                                          `tfsdk:"description" json:"description,computed"`
-	Hostname         types.String                                                                          `tfsdk:"hostname" json:"hostname,computed"`
-	ModifiedAt       timetypes.RFC3339                                                                     `tfsdk:"modified_at" json:"modified_at,computed" format:"date-time"`
-	ModifiedBy       types.String                                                                          `tfsdk:"modified_by" json:"modified_by,computed"`
-	Name             types.String                                                                          `tfsdk:"name" json:"name,computed"`
-	SecureWebGateway types.Bool                                                                            `tfsdk:"secure_web_gateway" json:"secure_web_gateway,computed"`
-	Servers          customfield.NestedObjectSet[ZeroTrustAccessAIControlsMcpPortalServersDataSourceModel] `tfsdk:"servers" json:"servers,computed"`
-	Filter           *ZeroTrustAccessAIControlsMcpPortalFindOneByDataSourceModel                           `tfsdk:"filter"`
+	ID               types.String                                                                           `tfsdk:"id" path:"id,computed_optional"`
+	AccountID        types.String                                                                           `tfsdk:"account_id" path:"account_id,optional"`
+	AllowCodeMode    types.Bool                                                                             `tfsdk:"allow_code_mode" json:"allow_code_mode,computed"`
+	CodeMode         types.String                                                                           `tfsdk:"code_mode" json:"code_mode,computed"`
+	CreatedAt        timetypes.RFC3339                                                                      `tfsdk:"created_at" json:"created_at,computed" format:"date-time"`
+	CreatedBy        types.String                                                                           `tfsdk:"created_by" json:"created_by,computed"`
+	Description      types.String                                                                           `tfsdk:"description" json:"description,computed"`
+	Hostname         types.String                                                                           `tfsdk:"hostname" json:"hostname,computed"`
+	ModifiedAt       timetypes.RFC3339                                                                      `tfsdk:"modified_at" json:"modified_at,computed" format:"date-time"`
+	ModifiedBy       types.String                                                                           `tfsdk:"modified_by" json:"modified_by,computed"`
+	Name             types.String                                                                           `tfsdk:"name" json:"name,computed"`
+	SecureWebGateway types.Bool                                                                             `tfsdk:"secure_web_gateway" json:"secure_web_gateway,computed"`
+	Servers          customfield.NestedObjectList[ZeroTrustAccessAIControlsMcpPortalServersDataSourceModel] `tfsdk:"servers" json:"servers,computed"`
+	Filter           *ZeroTrustAccessAIControlsMcpPortalFindOneByDataSourceModel                            `tfsdk:"filter"`
 }
 
 func (m *ZeroTrustAccessAIControlsMcpPortalDataSourceModel) toReadParams(_ context.Context) (params zero_trust.AccessAIControlMcpPortalReadParams, diags diag.Diagnostics) {
@@ -120,8 +120,10 @@ type ZeroTrustAccessAIControlsMcpPortalServersUpdatedPromptsDataSourceModel stru
 	Enabled           types.Bool   `tfsdk:"enabled" json:"enabled,computed"`
 	PortalAlias       types.String `tfsdk:"portal_alias" json:"portal_alias,computed"`
 	PortalDescription types.String `tfsdk:"portal_description" json:"portal_description,computed"`
+	PortalEnabled     types.Bool   `tfsdk:"portal_enabled" json:"portal_enabled,computed"`
 	ServerAlias       types.String `tfsdk:"server_alias" json:"server_alias,computed"`
 	ServerDescription types.String `tfsdk:"server_description" json:"server_description,computed"`
+	ServerEnabled     types.Bool   `tfsdk:"server_enabled" json:"server_enabled,computed"`
 }
 
 type ZeroTrustAccessAIControlsMcpPortalServersUpdatedToolsDataSourceModel struct {
@@ -129,8 +131,10 @@ type ZeroTrustAccessAIControlsMcpPortalServersUpdatedToolsDataSourceModel struct
 	Enabled           types.Bool   `tfsdk:"enabled" json:"enabled,computed"`
 	PortalAlias       types.String `tfsdk:"portal_alias" json:"portal_alias,computed"`
 	PortalDescription types.String `tfsdk:"portal_description" json:"portal_description,computed"`
+	PortalEnabled     types.Bool   `tfsdk:"portal_enabled" json:"portal_enabled,computed"`
 	ServerAlias       types.String `tfsdk:"server_alias" json:"server_alias,computed"`
 	ServerDescription types.String `tfsdk:"server_description" json:"server_description,computed"`
+	ServerEnabled     types.Bool   `tfsdk:"server_enabled" json:"server_enabled,computed"`
 }
 
 type ZeroTrustAccessAIControlsMcpPortalFindOneByDataSourceModel struct {

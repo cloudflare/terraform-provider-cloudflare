@@ -93,6 +93,7 @@ func (r *CallsTURNAppResource) Create(ctx context.Context, req resource.CreateRe
 	data = &env.Result
 
 	normalizeCallsTURNKeyID(data)
+	normalizeCallsTURNKey(data, bytes)
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }
@@ -152,6 +153,7 @@ func (r *CallsTURNAppResource) Update(ctx context.Context, req resource.UpdateRe
 	data = &env.Result
 
 	normalizeCallsTURNKeyID(data)
+	preserveCallsTURNKey(data, state)
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }

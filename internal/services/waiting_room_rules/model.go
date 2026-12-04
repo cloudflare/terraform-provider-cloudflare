@@ -12,7 +12,7 @@ type WaitingRoomRulesResultEnvelope struct {
 }
 
 type WaitingRoomRulesModel struct {
-	ID            types.String                   `tfsdk:"id" json:"id,computed"`
+	ID            types.String                   `tfsdk:"id" json:"-,computed"`
 	WaitingRoomID types.String                   `tfsdk:"waiting_room_id" path:"waiting_room_id,required"`
 	ZoneID        types.String                   `tfsdk:"zone_id" path:"zone_id,required"`
 	Rules         *[]*WaitingRoomRulesRulesModel `tfsdk:"rules" json:"rules,required"`

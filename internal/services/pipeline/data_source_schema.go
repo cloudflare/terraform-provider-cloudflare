@@ -50,6 +50,10 @@ func DataSourceSchema(ctx context.Context) schema.Schema {
 				Description: "Indicates the name of the Pipeline.",
 				Computed:    true,
 			},
+			"outdated": schema.BoolAttribute{
+				Description: "Indicates that a stream or sink has a newer version than the one this pipeline uses. Update Pipeline Tables moves the pipeline to the latest versions.",
+				Computed:    true,
+			},
 			"sql": schema.StringAttribute{
 				Description: "Specifies SQL for the Pipeline processing flow.",
 				Computed:    true,

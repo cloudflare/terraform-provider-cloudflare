@@ -24,12 +24,15 @@ type StreamDataSourceModel struct {
 	ClippedFrom           types.String                                                 `tfsdk:"clipped_from" json:"clippedFrom,computed"`
 	Created               timetypes.RFC3339                                            `tfsdk:"created" json:"created,computed" format:"date-time"`
 	Creator               types.String                                                 `tfsdk:"creator" json:"creator,computed"`
+	CustomerCode          types.String                                                 `tfsdk:"customer_code" json:"customerCode,computed"`
 	Duration              types.Float64                                                `tfsdk:"duration" json:"duration,computed"`
+	EncodingMode          types.String                                                 `tfsdk:"encoding_mode" json:"encodingMode,computed"`
 	LiveInput             types.String                                                 `tfsdk:"live_input" json:"liveInput,computed"`
 	MaxDurationSeconds    types.Int64                                                  `tfsdk:"max_duration_seconds" json:"maxDurationSeconds,computed"`
 	MaxSizeBytes          types.Int64                                                  `tfsdk:"max_size_bytes" json:"maxSizeBytes,computed"`
 	Modified              timetypes.RFC3339                                            `tfsdk:"modified" json:"modified,computed" format:"date-time"`
 	Preview               types.String                                                 `tfsdk:"preview" json:"preview,computed"`
+	PreviewStatus         types.String                                                 `tfsdk:"preview_status" json:"previewStatus,computed"`
 	ReadyToStream         types.Bool                                                   `tfsdk:"ready_to_stream" json:"readyToStream,computed"`
 	ReadyToStreamAt       timetypes.RFC3339                                            `tfsdk:"ready_to_stream_at" json:"readyToStreamAt,computed" format:"date-time"`
 	RequireSignedURLs     types.Bool                                                   `tfsdk:"require_signed_urls" json:"requireSignedURLs,computed"`

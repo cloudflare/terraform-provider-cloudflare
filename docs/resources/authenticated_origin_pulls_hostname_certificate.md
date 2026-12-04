@@ -2,7 +2,7 @@
 page_title: "cloudflare_authenticated_origin_pulls_hostname_certificate Resource - Cloudflare"
 subcategory: ""
 description: |-
-  
+
 ---
 
 # cloudflare_authenticated_origin_pulls_hostname_certificate (Resource)
@@ -99,5 +99,3 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_authenticated_origin_pulls_hostname_certificate.example '<zone_id>/<certificate_id>'
 ```
-
-

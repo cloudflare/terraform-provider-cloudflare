@@ -33,6 +33,7 @@ resource "cloudflare_workers_for_platforms_dispatch_namespace" "example_workers_
 ### Optional
 
 - `name` (String) The name of the dispatch namespace.
+- `trusted_workers` (Boolean) Whether the Workers in the namespace are executed in a "trusted" manner. When a Worker is trusted, it has access to the shared caches for the zone in the Cache API, and has access to the `request.cf` object on incoming Requests. When a Worker is untrusted, caches are not shared across the zone, and `request.cf` is undefined. By default, Workers in a namespace are "untrusted".
 
 ### Read-Only
 
@@ -44,7 +45,6 @@ resource "cloudflare_workers_for_platforms_dispatch_namespace" "example_workers_
 - `namespace_id` (String) API Resource UUID tag.
 - `namespace_name` (String) Name of the Workers for Platforms dispatch namespace.
 - `script_count` (Number) The current number of scripts in this Dispatch Namespace.
-- `trusted_workers` (Boolean) Whether the Workers in the namespace are executed in a "trusted" manner. When a Worker is trusted, it has access to the shared caches for the zone in the Cache API, and has access to the `request.cf` object on incoming Requests. When a Worker is untrusted, caches are not shared across the zone, and `request.cf` is undefined. By default, Workers in a namespace are "untrusted".
 
 ## Import
 
@@ -53,5 +53,3 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_workers_for_platforms_dispatch_namespace.example '<account_id>/<dispatch_namespace>'
 ```
-
-

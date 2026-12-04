@@ -20,8 +20,8 @@ type FlagshipFlagModel struct {
 	AppID            types.String                       `tfsdk:"app_id" path:"app_id,required"`
 	DefaultVariation types.String                       `tfsdk:"default_variation" json:"default_variation,required"`
 	Enabled          types.Bool                         `tfsdk:"enabled" json:"enabled,required"`
-	Variations       *map[string]types.String           `tfsdk:"variations" json:"variations,required"`
 	Rules            *[]*FlagshipFlagRulesModel         `tfsdk:"rules" json:"rules,required"`
+	Variations       customfield.NormalizedDynamicValue `tfsdk:"variations" json:"variations,required"`
 	Description      types.String                       `tfsdk:"description" json:"description,optional"`
 	Metadata         customfield.NormalizedDynamicValue `tfsdk:"metadata" json:"metadata,optional"`
 	Type             types.String                       `tfsdk:"type" json:"type,computed_optional"`

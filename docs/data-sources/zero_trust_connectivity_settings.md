@@ -34,5 +34,3 @@ data "cloudflare_zero_trust_connectivity_settings" "example_zero_trust_connectiv
 - `icmp_proxy_enabled` (Boolean) A flag to enable the ICMP proxy for the account network.
 - `id` (String) Cloudflare account ID
 - `offramp_warp_enabled` (Boolean) A flag to enable WARP to WARP traffic.
-
-

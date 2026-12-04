@@ -13,6 +13,8 @@ Accepted Permissions
 - `Billing Read`
 - `Billing Write`
 
+~> Zones on the Free plan normally have no zone subscription. For these zones the API returns `404 Not Found` with error code `1207` ("The zone does not have an active core subscription"), and this data source fails.
+
 ## Example Usage
 
 ```terraform
@@ -54,5 +56,3 @@ Available values: "free", "lite", "pro", "pro_plus", "business", "enterprise", "
 - `public_name` (String) The full name of the rate plan.
 - `scope` (String) The scope that this rate plan applies to.
 - `sets` (List of String) The list of sets this rate plan applies to. Returns array of strings.
-
-

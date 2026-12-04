@@ -12,7 +12,6 @@ import (
 	"github.com/cloudflare/cloudflare-go/v7/option"
 	"github.com/cloudflare/cloudflare-go/v7/zero_trust"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/apijson"
-	"github.com/cloudflare/terraform-provider-cloudflare/internal/customfield"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/importpath"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/logging"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -326,15 +325,16 @@ func (r *ZeroTrustAccessPolicyResource) ModifyPlan(ctx context.Context, req reso
 		return
 	}
 
-	// If rule fields are not configured, ensure they stay null in the plan
-	if config.Include.IsNull() {
-		plan.Include = customfield.NullObjectSet[ZeroTrustAccessPolicyIncludeModel](ctx)
+	var state *ZeroTrustAccessPolicyModel
+	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
+	if resp.Diagnostics.HasError() {
+		return
 	}
-	if config.Require.IsNull() {
-		plan.Require = customfield.NullObjectSet[ZeroTrustAccessPolicyRequireModel](ctx)
-	}
-	if config.Exclude.IsNull() {
-		plan.Exclude = customfield.NullObjectSet[ZeroTrustAccessPolicyExcludeModel](ctx)
+
+	planUnconfiguredRules(ctx, plan, config, state)
+	resp.Diagnostics.Append(keepComputedOnNoOpPlan(ctx, plan, req.State)...)
+	if resp.Diagnostics.HasError() {
+		return
 	}
 
 	resp.Diagnostics.Append(resp.Plan.Set(ctx, plan)...)

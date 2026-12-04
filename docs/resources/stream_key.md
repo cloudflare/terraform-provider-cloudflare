@@ -41,7 +41,5 @@ resource "cloudflare_stream_key" "example_stream_key" {
 Import is supported using the following syntax:
 
 ```shell
-$ terraform import cloudflare_stream_key.example '<account_id>'
+$ terraform import cloudflare_stream_key.example '<account_id>/<key_id>'
 ```
-
-

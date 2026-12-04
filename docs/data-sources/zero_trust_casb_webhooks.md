@@ -60,5 +60,3 @@ Read-Only:
 
 - `key` (String) Header key name (lowercase).
 - `value` (String, Sensitive) Header value. This field is never returned in API responses for security reasons.
-
-

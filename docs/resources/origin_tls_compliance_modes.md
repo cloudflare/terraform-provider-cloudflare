@@ -2,7 +2,7 @@
 page_title: "cloudflare_origin_tls_compliance_modes Resource - Cloudflare"
 subcategory: ""
 description: |-
-  
+
 ---
 
 # cloudflare_origin_tls_compliance_modes (Resource)
@@ -39,5 +39,3 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_origin_tls_compliance_modes.example '<zone_id>'
 ```
-
-

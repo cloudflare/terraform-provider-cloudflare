@@ -60,7 +60,6 @@ data "cloudflare_account" "example_account" {
 
 - `created_on` (String) Timestamp for the creation of the account
 - `id` (String) Account identifier tag.
-- `legacy_flags` (Attributes) Legacy account flags. (see [below for nested schema](#nestedatt--legacy_flags))
 - `managed_by` (Attributes) Parent container details (see [below for nested schema](#nestedatt--managed_by))
 - `name` (String) Account name
 - `settings` (Attributes) Account settings (see [below for nested schema](#nestedatt--settings))
@@ -76,24 +75,6 @@ Available values: "asc", "desc".
 - `name` (String) Name of the account.
 
 
-<a id="nestedatt--legacy_flags"></a>
-### Nested Schema for `legacy_flags`
-
-Read-Only:
-
-- `enterprise_zone_quota` (Attributes) Enterprise zone quota for standard and enterprise accounts. Accounts without a quota have a maximum of 0. (see [below for nested schema](#nestedatt--legacy_flags--enterprise_zone_quota))
-
-<a id="nestedatt--legacy_flags--enterprise_zone_quota"></a>
-### Nested Schema for `legacy_flags.enterprise_zone_quota`
-
-Read-Only:
-
-- `available` (Number) Number of additional Enterprise zones available. Returns 0 if the quota is not allocated or is exhausted.
-- `current` (Number) Current number of Enterprise zones.
-- `maximum` (Number) Maximum number of Enterprise zones allowed.
-
-
-
 <a id="nestedatt--managed_by"></a>
 ### Nested Schema for `managed_by`
 
@@ -101,8 +82,6 @@ Read-Only:
 
 - `parent_org_id` (String) ID of the parent Organization, if one exists
 - `parent_org_name` (String) Name of the parent Organization, if one exists
-- `root_org_id` (String) ID of the root Organization, if one exists
-- `should_display_parent_orgs` (Boolean) Indicates whether the parent Organization hierarchy should be displayed
 
 
 <a id="nestedatt--settings"></a>
@@ -113,5 +92,3 @@ Read-Only:
 - `abuse_contact_email` (String) Sets an abuse contact email to notify for abuse reports.
 - `enforce_twofactor` (Boolean) Indicates whether membership in this account requires that
 Two-Factor Authentication is enabled
-
-

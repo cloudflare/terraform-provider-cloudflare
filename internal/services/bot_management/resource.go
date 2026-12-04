@@ -111,16 +111,12 @@ func (r *BotManagementResource) Update(ctx context.Context, req resource.UpdateR
 		return
 	}
 
-	var state *BotManagementModel
-
-	resp.Diagnostics.Append(req.State.Get(ctx, &state)...)
-
+	// Convert Terraform model to API model
+	apiModel := data.ToAPIModel()
+	resp.Diagnostics.Append(omitUnconfiguredAICrawlerPolicies(ctx, req.Config, &apiModel)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
-
-	// Convert Terraform model to API model
-	apiModel := data.ToAPIModel()
 	dataBytes, err := json.Marshal(apiModel)
 	if err != nil {
 		resp.Diagnostics.AddError("failed to serialize http request", err.Error())
@@ -150,8 +146,7 @@ func (r *BotManagementResource) Update(ctx context.Context, req resource.UpdateR
 		return
 	}
 
-	// Start with current state, then update from API response (preserves values for missing fields)
-	*data = *state
+	// Keep the planned values the API omits, as Create does
 	data.UpdateFromAPIModel(env.Result)
 	data.ID = data.ZoneID
 
@@ -274,4 +269,5 @@ func (r *BotManagementResource) ModifyPlan(ctx context.Context, req resource.Mod
 				"in the API, refer to the documentation for how to do it manually.",
 		)
 	}
+	unknownAITrainingOnProtectionChange(ctx, req, resp)
 }

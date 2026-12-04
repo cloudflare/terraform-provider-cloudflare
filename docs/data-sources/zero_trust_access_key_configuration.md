@@ -34,5 +34,3 @@ data "cloudflare_zero_trust_access_key_configuration" "example_zero_trust_access
 - `id` (String) Identifier.
 - `key_rotation_interval_days` (Number) The number of days between key rotations.
 - `last_key_rotation_at` (String) The timestamp of the previous key rotation.
-
-

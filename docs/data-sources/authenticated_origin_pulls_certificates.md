@@ -2,7 +2,7 @@
 page_title: "cloudflare_authenticated_origin_pulls_certificates Data Source - Cloudflare"
 subcategory: ""
 description: |-
-  
+
 ---
 
 # cloudflare_authenticated_origin_pulls_certificates (Data Source)
@@ -46,5 +46,3 @@ Read-Only:
 - `status` (String) Status of the certificate activation.
 Available values: "initializing", "pending_deployment", "pending_deletion", "active", "deleted", "deployment_timed_out", "deletion_timed_out".
 - `uploaded_on` (String) This is the time the certificate was uploaded.
-
-

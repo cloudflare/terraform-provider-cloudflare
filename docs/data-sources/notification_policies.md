@@ -135,5 +135,3 @@ Read-Only:
 Read-Only:
 
 - `id` (String) UUID
-
-

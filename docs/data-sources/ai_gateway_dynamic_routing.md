@@ -144,5 +144,3 @@ Read-Only:
 - `data` (String)
 - `is_valid` (Boolean)
 - `version_id` (String)
-
-

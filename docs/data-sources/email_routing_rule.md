@@ -73,5 +73,3 @@ Available values: "to".
 - `type` (String) Type of matcher.
 Available values: "all", "literal".
 - `value` (String) Value for matcher.
-
-

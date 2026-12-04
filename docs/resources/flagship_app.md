@@ -44,5 +44,3 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_flagship_app.example '<account_id>/<app_id>'
 ```
-
-

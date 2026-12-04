@@ -76,5 +76,3 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_snippet.example '<zone_id>/<snippet_name>'
 ```
-
-

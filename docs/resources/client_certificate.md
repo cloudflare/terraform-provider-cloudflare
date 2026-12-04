@@ -75,5 +75,3 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_client_certificate.example '<zone_id>/<client_certificate_id>'
 ```
-
-

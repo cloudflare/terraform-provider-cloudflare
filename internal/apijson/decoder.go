@@ -8,6 +8,7 @@ import (
 	"math/big"
 	"reflect"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 	"unsafe"
@@ -15,6 +16,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-jsontypes/jsontypes"
 	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
+	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
 	"github.com/tidwall/gjson"
@@ -29,6 +31,10 @@ var decoders sync.Map
 
 // Unmarshal is similar to [encoding/json.Unmarshal] and parses the JSON-encoded
 // data and stores it in the given pointer.
+//
+// Values the API returned that cannot be represented (e.g. duplicate elements
+// for a set attribute) are reported as an error; warnings are dropped. Use
+// [UnmarshalWithDiagnostics] to receive warnings and to pass [DecodeOption]s.
 func Unmarshal(raw []byte, to any) error {
 	d := &decoderBuilder{dateFormat: time.RFC3339, unmarshalComputedOnly: false}
 	return d.unmarshal(raw, to)
@@ -47,6 +53,84 @@ func UnmarshalComputed(raw []byte, to any) error {
 func UnmarshalRoot(raw []byte, to any) error {
 	d := &decoderBuilder{dateFormat: time.RFC3339, root: true}
 	return d.unmarshal(raw, to)
+}
+
+// UnmarshalWithDiagnostics is like [Unmarshal] but returns diagnostics
+// (errors and warnings) and accepts [DecodeOption]s.
+func UnmarshalWithDiagnostics(raw []byte, to any, opts ...DecodeOption) diag.Diagnostics {
+	d := &decoderBuilder{dateFormat: time.RFC3339, unmarshalComputedOnly: false}
+	return d.unmarshalWithDiagnostics(raw, to, opts)
+}
+
+// UnmarshalComputedWithDiagnostics is like [UnmarshalComputed] but returns
+// diagnostics (errors and warnings) and accepts [DecodeOption]s.
+func UnmarshalComputedWithDiagnostics(raw []byte, to any, opts ...DecodeOption) diag.Diagnostics {
+	d := &decoderBuilder{dateFormat: time.RFC3339, unmarshalComputedOnly: true}
+	return d.unmarshalWithDiagnostics(raw, to, opts)
+}
+
+// DecodeOption changes run-time decoding behaviour. Options are passed to
+// [UnmarshalWithDiagnostics] / [UnmarshalComputedWithDiagnostics].
+type DecodeOption func(*decoderState)
+
+// WithDedupeSets makes the decoder drop exact duplicate elements the API
+// returned for nested object set attributes (keeping the first occurrence),
+// emitting a warning diagnostic per affected attribute, instead of failing
+// the decode. Intended for resources whose API is known to return duplicates.
+//
+// Without arguments every set is deduplicated. With arguments only sets inside
+// the listed top-level Terraform attributes are deduplicated, including sets
+// nested anywhere below them. Attributes are matched by their `tfsdk` struct
+// tag name (the Terraform attribute name, not the JSON key), and "top-level"
+// is the outermost field carrying a `tfsdk` tag, so response envelopes such as
+// `{"result": ...}` (which have no `tfsdk` tag) are transparently skipped.
+func WithDedupeSets(attrs ...string) DecodeOption {
+	return func(s *decoderState) {
+		if len(attrs) == 0 {
+			s.dedupeAllSets = true
+			return
+		}
+		if s.dedupeSetAttrs == nil {
+			s.dedupeSetAttrs = make(map[string]bool, len(attrs))
+		}
+		for _, a := range attrs {
+			s.dedupeSetAttrs[a] = true
+		}
+	}
+}
+
+// errorFromDecode keeps the error-returning entrypoints' contract: only error
+// diagnostics become an error, warnings are dropped.
+func errorFromDecode(diags diag.Diagnostics) error {
+	errs := diags.Errors()
+	if len(errs) == 0 {
+		return nil
+	}
+	if len(errs) == 1 {
+		if e, ok := errs[0].(decodeErrorDiagnostic); ok {
+			return e.err
+		}
+	}
+	return errorFromDiagnostics(errs)
+}
+
+// decodeErrorDiagnostic wraps a plain decoder error so that the
+// error-returning entrypoints return it unchanged.
+type decodeErrorDiagnostic struct {
+	diag.ErrorDiagnostic
+	err error
+}
+
+func newDecodeErrorDiagnostic(err error) decodeErrorDiagnostic {
+	return decodeErrorDiagnostic{
+		ErrorDiagnostic: diag.NewErrorDiagnostic("Failed to decode API response", err.Error()),
+		err:             err,
+	}
+}
+
+func (d decodeErrorDiagnostic) Equal(o diag.Diagnostic) bool {
+	other, ok := o.(decodeErrorDiagnostic)
+	return ok && d.ErrorDiagnostic.Equal(other.ErrorDiagnostic)
 }
 
 type TerraformUpdateBehavior int
@@ -83,6 +167,68 @@ type decoderBuilder struct {
 type decoderState struct {
 	strict    bool
 	exactness exactness
+
+	// diags collects diagnostics that must reach the caller even though the
+	// struct decoder ignores per-field errors (e.g. duplicate set elements).
+	diags diag.Diagnostics
+	// path is the JSON path of the value being decoded: string elements are
+	// object keys, int elements are array indexes. Only used for messages.
+	path []any
+	// dedupeAllSets / dedupeSetAttrs drop duplicate elements of nested object
+	// sets, see [WithDedupeSets].
+	dedupeAllSets  bool
+	dedupeSetAttrs map[string]bool
+	// topAttr is the tfsdk name of the outermost tfsdk-tagged field currently
+	// being decoded ("" outside of any), used to scope [WithDedupeSets].
+	topAttr string
+}
+
+// shouldDedupeSets reports whether the set currently being decoded is covered
+// by [WithDedupeSets].
+func (s *decoderState) shouldDedupeSets() bool {
+	return s.dedupeAllSets || (s.topAttr != "" && s.dedupeSetAttrs[s.topAttr])
+}
+
+// enterField records the tfsdk name of a field being decoded if it is the
+// outermost tfsdk-tagged field. It reports whether it did, in which case the
+// caller must call leaveField after decoding the field.
+func (s *decoderState) enterField(df decoderField) bool {
+	if df.tag.tfsdk == "" || s.topAttr != "" {
+		return false
+	}
+	s.topAttr = df.tag.tfsdk
+	return true
+}
+
+func (s *decoderState) leaveField(entered bool) {
+	if entered {
+		s.topAttr = ""
+	}
+}
+
+func (s *decoderState) pushPath(p any) { s.path = append(s.path, p) }
+func (s *decoderState) popPath()       { s.path = s.path[:len(s.path)-1] }
+
+// pathString renders the current path, e.g. `rules[1].include`.
+func (s *decoderState) pathString() string {
+	var b strings.Builder
+	for _, p := range s.path {
+		switch p := p.(type) {
+		case int:
+			b.WriteString("[")
+			b.WriteString(strconv.Itoa(p))
+			b.WriteString("]")
+		default:
+			if b.Len() > 0 {
+				b.WriteString(".")
+			}
+			fmt.Fprint(&b, p)
+		}
+	}
+	if b.Len() == 0 {
+		return "(root)"
+	}
+	return b.String()
 }
 
 // Exactness refers to how close to the type the result was if deserialization
@@ -120,12 +266,25 @@ type decoderEntry struct {
 }
 
 func (d *decoderBuilder) unmarshal(raw []byte, to any) error {
+	return errorFromDecode(d.unmarshalWithDiagnostics(raw, to, nil))
+}
+
+func (d *decoderBuilder) unmarshalWithDiagnostics(raw []byte, to any, opts []DecodeOption) diag.Diagnostics {
 	value := reflect.ValueOf(to).Elem()
 	result := gjson.ParseBytes(raw)
 	if !value.IsValid() {
-		return fmt.Errorf("apijson: cannot marshal into invalid value")
+		return diag.Diagnostics{newDecodeErrorDiagnostic(fmt.Errorf("apijson: cannot marshal into invalid value"))}
 	}
-	return d.typeDecoder(value.Type())(result, value, &decoderState{strict: false, exactness: exact})
+	state := &decoderState{strict: false, exactness: exact}
+	for _, opt := range opts {
+		opt(state)
+	}
+	err := d.typeDecoder(value.Type())(result, value, state)
+	diags := state.diags
+	if err != nil && !diags.HasError() {
+		diags = append(diags, newDecodeErrorDiagnostic(err))
+	}
+	return diags
 }
 
 func (d *decoderBuilder) typeDecoder(t reflect.Type) decoderFunc {
@@ -405,7 +564,9 @@ func (d *decoderBuilder) newArrayTypeDecoder(t reflect.Type) decoderFunc {
 			if i >= numItems {
 				break
 			}
+			state.pushPath(i)
 			err = itemDecoder(itemNode, arrayValue.Index(i), state)
+			state.popPath()
 			if err != nil {
 				return err
 			}
@@ -780,7 +941,12 @@ func (d *decoderBuilder) newTerraformTypeDecoder(t reflect.Type) decoderFunc {
 				return err
 			}
 			structInterface := newObjectListValue.Interface()
-			updated := existingObjectListValue.KnownValue(ctx, structInterface)
+			updated, err := knownObjectListValue(existingObjectListValue, structInterface, state)
+			if err != nil {
+				// leave the existing value in place; the diagnostic recorded on
+				// state fails the decode.
+				return err
+			}
 			value.Set(reflect.ValueOf(updated))
 			return nil
 		}
@@ -1017,6 +1183,57 @@ func shouldUpdatePrimitive(value reflect.Value, behavior TerraformUpdateBehavior
 	}
 }
 
+// knownObjectListValue builds the known NestedObjectList/Set from the decoded
+// slice without panicking. Failures (notably duplicate set elements returned by
+// the API) are recorded on state as an error diagnostic naming the attribute
+// path; with [WithDedupeSets] duplicates are dropped with a warning instead.
+func knownObjectListValue(existing customfield.NestedObjectListLike, structSlice any, state *decoderState) (customfield.NestedObjectListLike, error) {
+	ctx := context.TODO()
+	if state.shouldDedupeSets() {
+		if deduper, ok := existing.(customfield.NestedObjectSetLikeDeduper); ok {
+			updated, dropped, diags := deduper.KnownValueDeduped(ctx, structSlice)
+			if diags.HasError() {
+				return nil, state.addKnownValueError(diags)
+			}
+			if dropped > 0 {
+				path := state.pathString()
+				state.diags.AddWarning(
+					"API returned duplicate set elements",
+					fmt.Sprintf("The API response for set attribute %q contained %d duplicate element(s). "+
+						"A Terraform set cannot hold duplicates, so the duplicates were dropped from state. "+
+						"Removing the duplicates on the server side will make this warning go away.", path, dropped),
+				)
+			}
+			return updated, nil
+		}
+	}
+
+	withDiags, ok := existing.(customfield.NestedObjectListLikeWithDiagnostics)
+	if !ok {
+		return existing.KnownValue(ctx, structSlice), nil
+	}
+	updated, diags := withDiags.KnownValueWithDiagnostics(ctx, structSlice)
+	if diags.HasError() {
+		return nil, state.addKnownValueError(diags)
+	}
+	return updated, nil
+}
+
+func (s *decoderState) addKnownValueError(diags diag.Diagnostics) error {
+	path := s.pathString()
+	var summary, detail string
+	if customfield.HasDuplicateSetElementError(diags) {
+		summary = "API returned duplicate set elements"
+		detail = fmt.Sprintf("The API response for set attribute %q contains duplicate elements, which a Terraform set cannot hold. "+
+			"Remove the duplicates on the server side. Underlying error: %s", path, errorFromDiagnostics(diags.Errors()))
+	} else {
+		summary = "Failed to decode API response"
+		detail = fmt.Sprintf("Could not build the value for attribute %q from the API response: %s", path, errorFromDiagnostics(diags.Errors()))
+	}
+	s.diags.AddError(summary, detail)
+	return fmt.Errorf("apijson: %s: %s", summary, detail)
+}
+
 func (d *decoderBuilder) newStructTypeDecoder(t reflect.Type) decoderFunc {
 	// map of json field name to struct field decoders
 	decoderFields := map[string][]decoderField{}
@@ -1050,6 +1267,7 @@ func (d *decoderBuilder) newStructTypeDecoder(t reflect.Type) decoderFunc {
 			if !ok {
 				continue
 			}
+			ptag.tfsdk = field.Tag.Get("tfsdk")
 
 			// sets the appropriate unmarshal behavior if we are only un-marshaling
 			// computed properties.
@@ -1148,7 +1366,11 @@ func (d *decoderBuilder) newStructTypeDecoder(t reflect.Type) decoderFunc {
 				}
 
 				if dest.IsValid() {
+					state.pushPath(fieldName)
+					entered := explicit && state.enterField(dfs[i])
 					_ = fn(itemNode, dest, state)
+					state.leaveField(entered)
+					state.popPath()
 				}
 
 				if !explicit && extraDecoder != nil {
@@ -1172,7 +1394,11 @@ func (d *decoderBuilder) newStructTypeDecoder(t reflect.Type) decoderFunc {
 				// that could be recursive and would cause an infinite loop.
 				// if dest.IsValid() && dest.Kind() == reflect.Struct {
 				if dest.IsValid() {
+					state.pushPath(fieldName)
+					entered := state.enterField(df)
 					_ = fn(gjson.Result{}, dest, state)
+					state.leaveField(entered)
+					state.popPath()
 				}
 			}
 		}

@@ -125,5 +125,3 @@ Read-Only:
 Read-Only:
 
 - `url` (String, Sensitive) The URL used to play live video over WebRTC.
-
-

@@ -647,6 +647,44 @@ func TestAccCloudflareDevicePostureRule_SerialNumber(t *testing.T) {
 	})
 }
 
+// GET omits an os_version rule's input.operating_system and
+// input.version_operator and a gateway rule's description and schedule, and
+// returns `match: []` for a rule without match. Each must plan clean after
+// apply.
+func TestAccCloudflareDevicePostureRule_OmittedFieldsNoDrift(t *testing.T) {
+	if os.Getenv("CLOUDFLARE_API_TOKEN") != "" {
+		t.Setenv("CLOUDFLARE_API_TOKEN", "")
+	}
+
+	rnd := utils.GenerateRandomResourceName()
+	prefix := fmt.Sprintf("cloudflare_zero_trust_device_posture_rule.%s", rnd)
+	config := acctest.LoadTestCase("devicepostureruleconfigomittedfields.tf", rnd, accountID)
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.TestAccPreCheck(t) },
+		ProtoV6ProviderFactories: acctest.TestAccProtoV6ProviderFactories,
+		CheckDestroy:             testAccCheckCloudflareDevicePostureRuleDestroy,
+		Steps: []resource.TestStep{
+			{
+				Config: config,
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(prefix+"_os_version", tfjsonpath.New("input").AtMapKey("operating_system"), knownvalue.StringExact("mac")),
+					statecheck.ExpectKnownValue(prefix+"_os_version", tfjsonpath.New("input").AtMapKey("version_operator"), knownvalue.StringExact(">=")),
+					statecheck.ExpectKnownValue(prefix+"_serial_number", tfjsonpath.New("match"), knownvalue.Null()),
+					statecheck.ExpectKnownValue(prefix+"_gateway", tfjsonpath.New("description"), knownvalue.StringExact("Require the Gateway.")),
+					statecheck.ExpectKnownValue(prefix+"_gateway", tfjsonpath.New("schedule"), knownvalue.StringExact("5m")),
+				},
+			},
+			{
+				Config: config,
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+		},
+	})
+}
+
 // Test for Update scenarios with ConfigPlanChecks
 func TestAccCloudflareDevicePostureRule_Update(t *testing.T) {
 	if os.Getenv("CLOUDFLARE_API_TOKEN") != "" {

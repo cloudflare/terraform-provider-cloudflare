@@ -2,7 +2,7 @@
 page_title: "cloudflare_ai_search_token Resource - Cloudflare"
 subcategory: ""
 description: |-
-  
+
 ---
 
 # cloudflare_ai_search_token (Resource)
@@ -41,5 +41,3 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_ai_search_token.example '<account_id>/<id>'
 ```
-
-

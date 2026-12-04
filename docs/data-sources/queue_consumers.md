@@ -49,7 +49,7 @@ Read-Only:
 - `created_on` (String)
 - `dead_letter_queue` (String) Name of the dead letter queue, or empty string if not configured
 - `queue_name` (String)
-- `script_name` (String) For `type: worker`: Name of a Worker
+- `script_name` (String) Name of a Worker
 - `settings` (Attributes) (see [below for nested schema](#nestedatt--result--settings))
 - `type` (String) Available values: "worker", "http_pull".
 
@@ -64,5 +64,3 @@ Read-Only:
 - `max_wait_time_ms` (Number) The number of milliseconds to wait for a batch to fill up before attempting to deliver it
 - `retry_delay` (Number) The number of seconds to delay before making the message available for another attempt.
 - `visibility_timeout_ms` (Number) The number of milliseconds that a message is exclusively leased. After the timeout, the message becomes available for another attempt.
-
-

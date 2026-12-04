@@ -2,7 +2,7 @@
 page_title: "cloudflare_zero_trust_access_infrastructure_targets Data Source - Cloudflare"
 subcategory: ""
 description: |-
-  
+
 ---
 
 # cloudflare_zero_trust_access_infrastructure_targets (Data Source)
@@ -115,5 +115,3 @@ Read-Only:
 
 - `ip_addr` (String) IP address of the target
 - `virtual_network_id` (String) (optional) Private virtual network identifier for the target. If omitted, the default virtual network ID will be used.
-
-

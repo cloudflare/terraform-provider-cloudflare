@@ -108,6 +108,10 @@ func ListDataSourceSchema(ctx context.Context) schema.Schema {
 							Computed:    true,
 							Sensitive:   true,
 						},
+						"destination_name": schema.StringAttribute{
+							Description: "Sanitized destination descriptor with credentials removed.",
+							Computed:    true,
+						},
 						"enabled": schema.BoolAttribute{
 							Description: "Flag that indicates if the job is enabled.",
 							Computed:    true,

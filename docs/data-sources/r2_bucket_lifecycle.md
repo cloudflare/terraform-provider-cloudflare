@@ -2,7 +2,7 @@
 page_title: "cloudflare_r2_bucket_lifecycle Data Source - Cloudflare"
 subcategory: ""
 description: |-
-  
+
 ---
 
 # cloudflare_r2_bucket_lifecycle (Data Source)
@@ -101,5 +101,3 @@ Read-Only:
 - `date` (String)
 - `max_age` (Number)
 - `type` (String) Available values: "Age", "Date".
-
-

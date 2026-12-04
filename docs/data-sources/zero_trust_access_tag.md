@@ -2,7 +2,7 @@
 page_title: "cloudflare_zero_trust_access_tag Data Source - Cloudflare"
 subcategory: ""
 description: |-
-  
+
 ---
 
 # cloudflare_zero_trust_access_tag (Data Source)
@@ -33,5 +33,3 @@ data "cloudflare_zero_trust_access_tag" "example_zero_trust_access_tag" {
 
 - `id` (String) The name of the tag
 - `name` (String) The name of the tag
-
-

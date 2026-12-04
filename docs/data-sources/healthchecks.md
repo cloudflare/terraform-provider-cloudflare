@@ -82,5 +82,3 @@ Read-Only:
 - `method` (String) The TCP connection method to use for the health check.
 Available values: "connection_established".
 - `port` (Number) Port number to connect to for the health check. Defaults to 80.
-
-

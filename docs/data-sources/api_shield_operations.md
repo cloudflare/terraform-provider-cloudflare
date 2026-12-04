@@ -190,5 +190,3 @@ Read-Only:
 - `period_seconds` (Number) The period over which this threshold is suggested.
 - `requests` (Number) The estimated number of requests covered by these calculations.
 - `suggested_threshold` (Number) The suggested threshold in requests done by the same auth_id or period_seconds.
-
-

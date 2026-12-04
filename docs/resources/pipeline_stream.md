@@ -147,5 +147,3 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_pipeline_stream.example '<account_id>/<stream_id>'
 ```
-
-

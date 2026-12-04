@@ -21,6 +21,8 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 			Scopes: []string{
 				"Logs Read",
 				"Logs Write",
+				"Observability Read",
+				"Observability Write",
 			},
 		}.String(),
 		Version: 500,

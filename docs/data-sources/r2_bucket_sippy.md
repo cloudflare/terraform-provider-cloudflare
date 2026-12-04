@@ -2,7 +2,7 @@
 page_title: "cloudflare_r2_bucket_sippy Data Source - Cloudflare"
 subcategory: ""
 description: |-
-  
+
 ---
 
 # cloudflare_r2_bucket_sippy (Data Source)
@@ -54,5 +54,3 @@ Read-Only:
 - `container` (String) Name of the Azure Blob Storage container (Azure only).
 - `r2_bucket_sippy_provider` (String) Available values: "aws", "gcs", "s3", "azure".
 - `region` (String) Region where the bucket resides (AWS only).
-
-

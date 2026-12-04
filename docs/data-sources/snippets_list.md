@@ -2,7 +2,7 @@
 page_title: "cloudflare_snippets_list Data Source - Cloudflare"
 subcategory: ""
 description: |-
-  
+
 ---
 
 # cloudflare_snippets_list (Data Source)
@@ -34,5 +34,3 @@ Read-Only:
 - `created_on` (String) The timestamp of when the snippet was created.
 - `modified_on` (String) The timestamp of when the snippet was last modified.
 - `snippet_name` (String) The identifying name of the snippet.
-
-
