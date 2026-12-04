@@ -66,7 +66,7 @@ func TestAccCloudflarePipelineSink_R2(t *testing.T) {
 				ImportState:             true,
 				ImportStateIdPrefix:     fmt.Sprintf("%s/", accountID),
 				ImportStateVerify:       true,
-				ImportStateVerifyIgnore: []string{"config"},
+				ImportStateVerifyIgnore: []string{"config", "latest"}, // create response omits latest; GET (import) returns it
 			},
 		},
 	})
