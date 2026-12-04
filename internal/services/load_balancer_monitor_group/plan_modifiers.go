@@ -14,6 +14,11 @@ import (
 // state do not survive it, and a set element's plan modifier is matched to
 // prior state by index, which can hand one member another member's
 // created_at.
+//
+// Update (resource.go, custom edit) pairs with this: the PUT response carries
+// zero-value timestamps ("0001-01-01T00:00:00Z") for created_on and the
+// members, so Update closes the unused PUT body and takes the computed values
+// from a follow-up GET.
 func modifyPlanMemberTimestamps(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
 	if req.State.Raw.IsNull() || req.Plan.Raw.IsNull() || req.Plan.Raw.Equal(req.State.Raw) {
 		return

@@ -60,6 +60,12 @@ func normalizeRead(prior SpectrumApplicationModel, refreshed *SpectrumApplicatio
 	}
 }
 
+// edge_ips.connectivity and edge_ips.type are Computed with UseStateForUnknown
+// in schema.go (custom edit; upstream fix tracked in APIX-2206). Read refreshes
+// edge_ips from the API, so when edge_ips or one of its fields is not
+// configured Terraform must keep the refreshed value instead of proposing
+// null, or every plan after a refresh is an update.
+
 // keepEdgeIPsOrder keeps the prior order of edge_ips.ips when the API returns
 // the same IPs in another order. pa-config-service compares static edge IPs as
 // a set and does not keep the request order.

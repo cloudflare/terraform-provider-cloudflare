@@ -184,10 +184,6 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 				Optional:    true,
 				CustomType:  customfield.NewNestedObjectType[SpectrumApplicationEdgeIPsModel](ctx),
 				Attributes: map[string]schema.Attribute{
-					// Computed: Read refreshes edge_ips from the API. When edge_ips
-					// or a field of it is not configured, Terraform must keep the
-					// refreshed value instead of proposing null, or every plan
-					// after a refresh is an update.
 					"connectivity": schema.StringAttribute{
 						Description:   "For `type: dynamic`: The IP versions supported for inbound connections on Spectrum anycast IPs.\nAvailable values: \"all\", \"ipv4\", \"ipv6\".",
 						Computed:      true,
