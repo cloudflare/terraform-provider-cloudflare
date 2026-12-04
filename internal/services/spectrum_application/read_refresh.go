@@ -3,9 +3,11 @@
 package spectrum_application
 
 import (
+	"context"
 	"strings"
 
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/customfield"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
@@ -47,6 +49,7 @@ func normalizeRead(prior SpectrumApplicationModel, refreshed *SpectrumApplicatio
 		refreshed.DNS.Name = keepEqualFold(prior.DNS.Name, refreshed.DNS.Name)
 		refreshed.DNS.Type = keepEqualFold(prior.DNS.Type, refreshed.DNS.Type)
 	}
+	refreshed.EdgeIPs = keepEdgeIPsOrder(prior.EdgeIPs, refreshed.EdgeIPs)
 	if prior.OriginDNS != nil && refreshed.OriginDNS != nil {
 		refreshed.OriginDNS.Name = keepEqualFold(prior.OriginDNS.Name, refreshed.OriginDNS.Name)
 		if prior.OriginDNS.Type.ValueString() == "" && !prior.OriginDNS.Type.IsNull() && refreshed.OriginDNS.Type.IsNull() {
@@ -57,6 +60,40 @@ func normalizeRead(prior SpectrumApplicationModel, refreshed *SpectrumApplicatio
 	}
 }
 
+// keepEdgeIPsOrder keeps the prior order of edge_ips.ips when the API returns
+// the same IPs in another order. pa-config-service compares static edge IPs as
+// a set and does not keep the request order.
+func keepEdgeIPsOrder(prior, refreshed customfield.NestedObject[SpectrumApplicationEdgeIPsModel]) customfield.NestedObject[SpectrumApplicationEdgeIPsModel] {
+	ctx := context.Background()
+	if prior.IsNull() || prior.IsUnknown() || refreshed.IsNull() || refreshed.IsUnknown() {
+		return refreshed
+	}
+	p, d := prior.Value(ctx)
+	if d.HasError() || p == nil || p.IPs.IsNullOrUnknown() {
+		return refreshed
+	}
+	r, d := refreshed.Value(ctx)
+	if d.HasError() || r == nil || r.IPs.IsNullOrUnknown() {
+		return refreshed
+	}
+	pIPs, rIPs := p.IPs.Elements(), r.IPs.Elements()
+	if len(pIPs) != len(rIPs) || p.IPs.Equal(r.IPs) {
+		return refreshed
+	}
+	count := map[string]int{}
+	for _, ip := range pIPs {
+		count[ip.String()]++
+	}
+	for _, ip := range rIPs {
+		if count[ip.String()] == 0 {
+			return refreshed
+		}
+		count[ip.String()]--
+	}
+	r.IPs = p.IPs
+	return customfield.NewObjectMust(ctx, r)
+}
+
 func keepEqualFold(prior, refreshed types.String) types.String {
 	if prior.IsNull() || prior.IsUnknown() || refreshed.IsNull() || refreshed.IsUnknown() {
 		return refreshed
@@ -65,4 +102,33 @@ func keepEqualFold(prior, refreshed types.String) types.String {
 		return prior
 	}
 	return refreshed
+}
+
+// nullConnectivityForStaticEdgeIPs plans a null edge_ips.connectivity when it
+// is not configured and edge_ips.type is "static". connectivity only applies
+// to dynamic edge IPs, and as a computed attribute its prior value would
+// otherwise carry over when an application changes from dynamic to static.
+func nullConnectivityForStaticEdgeIPs() planmodifier.String {
+	return nullConnectivityForStatic{}
+}
+
+type nullConnectivityForStatic struct{}
+
+func (nullConnectivityForStatic) Description(context.Context) string {
+	return "Plans null connectivity for static edge IPs when connectivity is not configured."
+}
+
+func (m nullConnectivityForStatic) MarkdownDescription(ctx context.Context) string {
+	return m.Description(ctx)
+}
+
+func (nullConnectivityForStatic) PlanModifyString(ctx context.Context, req planmodifier.StringRequest, resp *planmodifier.StringResponse) {
+	if !req.ConfigValue.IsNull() {
+		return
+	}
+	var edgeType types.String
+	resp.Diagnostics.Append(req.Plan.GetAttribute(ctx, req.Path.ParentPath().AtName("type"), &edgeType)...)
+	if strings.EqualFold(edgeType.ValueString(), "static") {
+		resp.PlanValue = types.StringNull()
+	}
 }

@@ -184,9 +184,15 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 				Optional:    true,
 				CustomType:  customfield.NewNestedObjectType[SpectrumApplicationEdgeIPsModel](ctx),
 				Attributes: map[string]schema.Attribute{
+					// Computed: Read refreshes edge_ips from the API. When edge_ips
+					// or a field of it is not configured, Terraform must keep the
+					// refreshed value instead of proposing null, or every plan
+					// after a refresh is an update.
 					"connectivity": schema.StringAttribute{
-						Description: "For `type: dynamic`: The IP versions supported for inbound connections on Spectrum anycast IPs.\nAvailable values: \"all\", \"ipv4\", \"ipv6\".",
-						Optional:    true,
+						Description:   "For `type: dynamic`: The IP versions supported for inbound connections on Spectrum anycast IPs.\nAvailable values: \"all\", \"ipv4\", \"ipv6\".",
+						Computed:      true,
+						Optional:      true,
+						PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown(), nullConnectivityForStaticEdgeIPs()},
 						Validators: []validator.String{
 							stringvalidator.OneOfCaseInsensitive(
 								"all",
@@ -196,8 +202,10 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 						},
 					},
 					"type": schema.StringAttribute{
-						Description: "For `type: dynamic`: The type of edge IP configuration specified. Dynamically allocated edge IPs use Spectrum anycast IPs in accordance with the connectivity you specify. Only valid with CNAME DNS names.\n\nFor `type: static`: The type of edge IP configuration specified. Statically allocated edge IPs use customer IPs in accordance with the ips array you specify. Only valid with ADDRESS DNS names.\nAvailable values: \"dynamic\", \"static\".",
-						Optional:    true,
+						Description:   "For `type: dynamic`: The type of edge IP configuration specified. Dynamically allocated edge IPs use Spectrum anycast IPs in accordance with the connectivity you specify. Only valid with CNAME DNS names.\n\nFor `type: static`: The type of edge IP configuration specified. Statically allocated edge IPs use customer IPs in accordance with the ips array you specify. Only valid with ADDRESS DNS names.\nAvailable values: \"dynamic\", \"static\".",
+						Computed:      true,
+						Optional:      true,
+						PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 						Validators: []validator.String{
 							stringvalidator.OneOfCaseInsensitive("dynamic", "static"),
 						},
