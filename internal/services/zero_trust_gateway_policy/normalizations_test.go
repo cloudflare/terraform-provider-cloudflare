@@ -102,15 +102,18 @@ func TestRecordEmptyRuleSettings(t *testing.T) {
 	empty := &ZeroTrustGatewayPolicyModel{RuleSettings: &ZeroTrustGatewayPolicyRuleSettingsModel{}}
 	set := &ZeroTrustGatewayPolicyModel{RuleSettings: &ZeroTrustGatewayPolicyRuleSettingsModel{BlockReason: types.StringValue("no")}}
 
-	recordEmptyRuleSettings(ctx, private, empty)
-	if string(private[emptyRuleSettingsKey]) != "true" {
-		t.Fatalf("flag after rule_settings = {}: %q, want true", private[emptyRuleSettingsKey])
-	}
-	for name, planned := range map[string]*ZeroTrustGatewayPolicyModel{"omitted": {}, "set": set} {
-		private[emptyRuleSettingsKey] = []byte("true")
+	// Any configured rule_settings is recorded: the API leaves out false and
+	// default fields, so a set block can read back with every field null.
+	for name, planned := range map[string]*ZeroTrustGatewayPolicyModel{"empty": empty, "set": set} {
+		delete(private, emptyRuleSettingsKey)
 		recordEmptyRuleSettings(ctx, private, planned)
-		if _, ok := private[emptyRuleSettingsKey]; ok {
-			t.Errorf("flag after %s rule_settings still set", name)
+		if string(private[emptyRuleSettingsKey]) != "true" {
+			t.Errorf("flag after %s rule_settings: %q, want true", name, private[emptyRuleSettingsKey])
 		}
+	}
+	private[emptyRuleSettingsKey] = []byte("true")
+	recordEmptyRuleSettings(ctx, private, &ZeroTrustGatewayPolicyModel{})
+	if _, ok := private[emptyRuleSettingsKey]; ok {
+		t.Error("flag after omitted rule_settings still set")
 	}
 }

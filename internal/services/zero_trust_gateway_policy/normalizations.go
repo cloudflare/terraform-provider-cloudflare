@@ -29,7 +29,11 @@ type privateState interface {
 // provider versions holds {} for both too, so the flag can't come from state.
 func recordEmptyRuleSettings(ctx context.Context, private privateState, planned *ZeroTrustGatewayPolicyModel) diag.Diagnostics {
 	var value []byte
-	if planned != nil && planned.RuleSettings != nil && allAttributesNull(*planned.RuleSettings) {
+	// Record any configured rule_settings, not only rule_settings = {}. The API
+	// leaves out false and default fields, so a block that only sets those
+	// (e.g. block_page_enabled = false) reads back with every field null.
+	// Dropping it then plans the whole block as added on every run.
+	if planned != nil && planned.RuleSettings != nil {
 		value = []byte("true")
 	}
 	return private.SetKey(ctx, emptyRuleSettingsKey, value)
