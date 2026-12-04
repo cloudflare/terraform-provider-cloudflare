@@ -98,6 +98,7 @@ func (d *QueueConsumersDataSource) Read(ctx context.Context, req datasource.Read
 	}
 
 	acc = acc[:min(len(acc), maxItems)]
+	scripts = scripts[:min(len(scripts), maxItems)]
 	result, diags := customfield.NewObjectListFromAttributes[QueueConsumersResultDataSourceModel](ctx, acc)
 	resp.Diagnostics.Append(diags...)
 	result, diags = fillListScriptNames(ctx, result, scripts)
