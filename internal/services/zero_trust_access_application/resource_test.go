@@ -136,7 +136,7 @@ func TestAccCloudflareAccessApplication_BasicZone(t *testing.T) {
 				ImportState:             true,
 				ImportStateVerify:       true,
 				ImportStateIdPrefix:     fmt.Sprintf("zones/%s/", zoneID),
-				ImportStateVerifyIgnore: []string{"service_auth_401_redirect", "destinations", "enable_binding_cookie", "options_preflight_bypass", "self_hosted_domains"},
+				ImportStateVerifyIgnore: []string{"service_auth_401_redirect", "destinations", "enable_binding_cookie", "options_preflight_bypass", "self_hosted_domains", "auto_redirect_to_identity"},
 			},
 			{
 				// Ensures no diff on second plan
@@ -177,7 +177,7 @@ func TestAccCloudflareAccessApplication_BasicAccount(t *testing.T) {
 				ImportState:             true,
 				ImportStateVerify:       true,
 				ImportStateIdPrefix:     fmt.Sprintf("accounts/%s/", accountID),
-				ImportStateVerifyIgnore: []string{"service_auth_401_redirect", "destinations", "enable_binding_cookie", "options_preflight_bypass", "self_hosted_domains"},
+				ImportStateVerifyIgnore: []string{"service_auth_401_redirect", "destinations", "enable_binding_cookie", "options_preflight_bypass", "self_hosted_domains", "auto_redirect_to_identity"},
 			},
 			{
 				// Ensures no diff on second plan
@@ -500,7 +500,7 @@ func TestAccCloudflareAccessApplication_WithCORS(t *testing.T) {
 				ImportState:             true,
 				ImportStateVerify:       true,
 				ImportStateIdPrefix:     fmt.Sprintf("zones/%s/", zoneID),
-				ImportStateVerifyIgnore: []string{"destinations", "enable_binding_cookie", "options_preflight_bypass", "self_hosted_domains"},
+				ImportStateVerifyIgnore: []string{"destinations", "enable_binding_cookie", "options_preflight_bypass", "self_hosted_domains", "auto_redirect_to_identity"},
 			},
 			{
 				// Ensures no diff on last plan
@@ -555,7 +555,7 @@ func TestAccCloudflareAccessApplication_WithSAMLSaas(t *testing.T) {
 				ImportState:             true,
 				ImportStateVerify:       true,
 				ImportStateIdPrefix:     fmt.Sprintf("accounts/%s/", accountID),
-				ImportStateVerifyIgnore: []string{"service_auth_401_redirect", "destinations", "enable_binding_cookie", "options_preflight_bypass", "self_hosted_domains"},
+				ImportStateVerifyIgnore: []string{"service_auth_401_redirect", "destinations", "enable_binding_cookie", "options_preflight_bypass", "self_hosted_domains", "auto_redirect_to_identity"},
 			},
 			{
 				// Ensures no diff on last plan
@@ -606,10 +606,12 @@ func TestAccCloudflareAccessApplication_WithSAMLSaas_Import(t *testing.T) {
 				ConfigStateChecks: stateChecks,
 			},
 			{
-				ImportState:         true,
-				ImportStateVerify:   true,
-				ResourceName:        resourceName,
-				ImportStateIdPrefix: fmt.Sprintf("accounts/%s/", accountID),
+				ImportState:       true,
+				ImportStateVerify: true,
+				// Import stores auto_redirect_to_identity = false as null; the config sets it to false.
+				ImportStateVerifyIgnore: []string{"auto_redirect_to_identity"},
+				ResourceName:            resourceName,
+				ImportStateIdPrefix:     fmt.Sprintf("accounts/%s/", accountID),
 			},
 			{
 				// Ensures no diff on last plan
@@ -721,7 +723,7 @@ func TestAccCloudflareAccessApplication_WithOIDCSaas_Import(t *testing.T) {
 			{
 				ImportState:             true,
 				ImportStateVerify:       true,
-				ImportStateVerifyIgnore: []string{"saas_app.client_secret", "saas_app.allow_pkce_without_client_secret"},
+				ImportStateVerifyIgnore: []string{"saas_app.client_secret", "saas_app.allow_pkce_without_client_secret", "auto_redirect_to_identity"},
 				ResourceName:            name,
 				ImportStateIdPrefix:     fmt.Sprintf("accounts/%s/", accountID),
 				Check:                   checkFn,
