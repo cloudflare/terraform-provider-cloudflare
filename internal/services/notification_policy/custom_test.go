@@ -11,6 +11,7 @@ import (
 	"github.com/cloudflare/cloudflare-go/v7"
 	"github.com/cloudflare/cloudflare-go/v7/option"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/apijson"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/customfield"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -233,4 +234,36 @@ func writeAlertsResponse(w http.ResponseWriter, status int, result any) {
 	_ = json.NewEncoder(w).Encode(map[string]any{
 		"success": true, "errors": []any{}, "messages": []any{}, "result": result,
 	})
+}
+
+func TestNotificationPolicyReadKeepsEmptyFilters(t *testing.T) {
+	ctx := context.Background()
+	const mechanisms = `{"email":[{"id":"alerts@example.com"}]}`
+	empty := customfield.NewObjectMust(ctx, &NotificationPolicyFiltersModel{ExecutionInterval: customfield.NullList[types.String](ctx)})
+	zones := []types.String{types.StringValue("example.com")}
+	set := customfield.NewObjectMust(ctx, &NotificationPolicyFiltersModel{Zones: &zones, ExecutionInterval: customfield.NullList[types.String](ctx)})
+	tests := []struct {
+		name     string
+		prior    customfield.NestedObject[NotificationPolicyFiltersModel]
+		wantNull bool
+	}{
+		{name: "empty filters kept", prior: empty, wantNull: false},
+		{name: "unset filters stay null", prior: customfield.NullObject[NotificationPolicyFiltersModel](ctx), wantNull: true},
+		{name: "filters removed outside terraform", prior: set, wantNull: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			state := policyState(t, ctx, mechanisms)
+			diags := state.SetAttribute(ctx, path.Root("filters"), tt.prior)
+			require.False(t, diags.HasError(), "%v", diags)
+			state = readPolicy(t, ctx, state, mechanisms)
+			var got customfield.NestedObject[NotificationPolicyFiltersModel]
+			diags = state.GetAttribute(ctx, path.Root("filters"), &got)
+			require.False(t, diags.HasError(), "%v", diags)
+			require.Equal(t, tt.wantNull, got.IsNull())
+			if !tt.wantNull {
+				require.True(t, got.Equal(tt.prior))
+			}
+		})
+	}
 }

@@ -43,3 +43,21 @@ func keepEmptyDescription(description *types.String, prior types.String) {
 		*description = prior
 	}
 }
+
+// keepEmptyFilters keeps a configured filters = {} through a refresh. The
+// alerts API leaves empty filters out of the policy, so the refresh decodes
+// them as null. Since filters is Optional+Computed, a config of {} against a
+// null state then marks the computed execution_interval unknown and plans an
+// update on every run. Only an all-null prior object is kept, so filters
+// removed outside Terraform still show as drift.
+func keepEmptyFilters(filters *customfield.NestedObject[NotificationPolicyFiltersModel], prior customfield.NestedObject[NotificationPolicyFiltersModel]) {
+	if !filters.IsNull() || prior.IsNull() || prior.IsUnknown() {
+		return
+	}
+	for _, v := range prior.Attributes() {
+		if !v.IsNull() {
+			return
+		}
+	}
+	*filters = prior
+}

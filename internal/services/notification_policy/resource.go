@@ -181,6 +181,7 @@ func (r *NotificationPolicyResource) Read(ctx context.Context, req resource.Read
 		return
 	}
 	keepEmptyDescription(&env.Result.Description, data.Description)
+	keepEmptyFilters(&env.Result.Filters, data.Filters)
 	data = &env.Result
 	keepEmptyMechanisms(priorMechanisms, data.Mechanisms)
 
