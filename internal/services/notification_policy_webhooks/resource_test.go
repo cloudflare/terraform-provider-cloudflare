@@ -264,7 +264,9 @@ func TestAccCloudflareNotificationPolicyWebhooks_URLUpdate(t *testing.T) {
 	accountID := os.Getenv("CLOUDFLARE_ACCOUNT_ID")
 	webhookName := "url update test"
 	webhookURL1 := "https://postman-echo.com/post"
-	webhookURL2 := "https://postman-echo.com/put"
+	// Creating a webhook sends a test POST to the URL, and a url change now
+	// replaces the webhook, so this URL must accept POST.
+	webhookURL2 := "https://postman-echo.com/post?v=2"
 
 	resource.Test(t, resource.TestCase{
 		PreCheck: func() {
