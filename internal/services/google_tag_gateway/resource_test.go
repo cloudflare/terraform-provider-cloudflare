@@ -343,3 +343,50 @@ func testAccGoogleTagGatewayUpdateEndpointOnlyConfig(zoneID, name string) string
 func testAccGoogleTagGatewayUpdateMeasurementIDOnlyConfig(zoneID, name string) string {
 	return acctest.LoadTestCase("update_measurement_id_only.tf", zoneID, name)
 }
+
+// hide_original_ip is deprecated and optional: leaving it out of the
+// configuration must keep the stored value, with no plan on later runs.
+func TestAccCloudflareGoogleTagGateway_OmitHideOriginalIP(t *testing.T) {
+	zoneID := os.Getenv("CLOUDFLARE_ZONE_ID")
+	rnd := utils.GenerateRandomResourceName()
+	name := fmt.Sprintf("cloudflare_google_tag_gateway.%s", rnd)
+
+	resource.Test(t, resource.TestCase{
+		PreCheck: func() {
+			acctest.TestAccPreCheck_ZoneID(t)
+			acctest.TestAccPreCheck_Credentials(t)
+		},
+		ProtoV6ProviderFactories: acctest.TestAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: testAccGoogleTagGatewayBasicConfig(zoneID, rnd),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(name, tfjsonpath.New("hide_original_ip"), knownvalue.Bool(true)),
+				},
+			},
+			// Remove hide_original_ip from the configuration: no change is
+			// planned and the stored value stays in state.
+			{
+				Config: testAccGoogleTagGatewayOmitHideOriginalIPConfig(zoneID, rnd),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectEmptyPlan(),
+					},
+				},
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(name, tfjsonpath.New("hide_original_ip"), knownvalue.Bool(true)),
+				},
+			},
+			// Refresh with the attribute still omitted: no drift.
+			{
+				Config:             testAccGoogleTagGatewayOmitHideOriginalIPConfig(zoneID, rnd),
+				PlanOnly:           true,
+				ExpectNonEmptyPlan: false,
+			},
+		},
+	})
+}
+
+func testAccGoogleTagGatewayOmitHideOriginalIPConfig(zoneID, name string) string {
+	return acctest.LoadTestCase("omit_hide_original_ip.tf", zoneID, name)
+}

@@ -8,6 +8,7 @@ import (
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/schemata"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 )
@@ -47,10 +48,15 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 				Description: "Specify the Google Tag Manager container or measurement ID (e.g. GTM-XXXXXXX or G-XXXXXXXXXX).",
 				Required:    true,
 			},
+			// Computed: the API keeps the stored value when hide_original_ip is
+			// omitted, and Read fills it from the response, so a configuration
+			// without it must keep the state value instead of planning null.
 			"hide_original_ip": schema.BoolAttribute{
 				Description:        "Deprecated. This value is stored but has no effect on traffic. Optional in requests: if omitted, the previously stored value is kept. Responses always include it.",
 				Optional:           true,
+				Computed:           true,
 				DeprecationMessage: "This attribute is deprecated.",
+				PlanModifiers:      []planmodifier.Bool{boolplanmodifier.UseStateForUnknown()},
 			},
 			"set_up_tag": schema.BoolAttribute{
 				Description: "Set up the associated Google Tag on the zone automatically when enabled.",

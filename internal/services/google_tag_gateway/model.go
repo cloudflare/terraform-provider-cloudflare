@@ -17,7 +17,7 @@ type GoogleTagGatewayModel struct {
 	Enabled        types.Bool   `tfsdk:"enabled" json:"enabled,required"`
 	Endpoint       types.String `tfsdk:"endpoint" json:"endpoint,required"`
 	MeasurementID  types.String `tfsdk:"measurement_id" json:"measurementId,required"`
-	HideOriginalIP types.Bool   `tfsdk:"hide_original_ip" json:"hideOriginalIp,optional"`
+	HideOriginalIP types.Bool   `tfsdk:"hide_original_ip" json:"hideOriginalIp,computed_optional"`
 	SetUpTag       types.Bool   `tfsdk:"set_up_tag" json:"setUpTag,optional"`
 }
 
