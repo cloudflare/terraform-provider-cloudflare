@@ -33,7 +33,11 @@ func ipsOf(t *testing.T, ctx context.Context, o customfield.NestedObject[Spectru
 	}
 	var out []string
 	for _, e := range v.IPs.Elements() {
-		out = append(out, e.(types.String).ValueString())
+		s, ok := e.(types.String)
+		if !ok {
+			t.Fatalf("ips element type = %T, want types.String", e)
+		}
+		out = append(out, s.ValueString())
 	}
 	return out
 }
@@ -75,12 +79,18 @@ func TestKeepEdgeIPsOrder(t *testing.T) {
 func planWithEdgeIPsType(t *testing.T, ctx context.Context, edgeType string) tfsdk.Plan {
 	t.Helper()
 	s := ResourceSchema(ctx)
-	objType := s.Type().TerraformType(ctx).(tftypes.Object)
+	objType, ok := s.Type().TerraformType(ctx).(tftypes.Object)
+	if !ok {
+		t.Fatalf("schema type = %T, want tftypes.Object", s.Type().TerraformType(ctx))
+	}
 	vals := map[string]tftypes.Value{}
 	for name, typ := range objType.AttributeTypes {
 		vals[name] = tftypes.NewValue(typ, nil)
 	}
-	edgeObj := objType.AttributeTypes["edge_ips"].(tftypes.Object)
+	edgeObj, ok := objType.AttributeTypes["edge_ips"].(tftypes.Object)
+	if !ok {
+		t.Fatalf("edge_ips type = %T, want tftypes.Object", objType.AttributeTypes["edge_ips"])
+	}
 	edgeVals := map[string]tftypes.Value{}
 	for name, typ := range edgeObj.AttributeTypes {
 		edgeVals[name] = tftypes.NewValue(typ, nil)

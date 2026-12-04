@@ -135,6 +135,10 @@ func (r *LoadBalancerMonitorGroupResource) Update(ctx context.Context, req resou
 	}
 	// The PUT response carries zero-value timestamps ("0001-01-01T00:00:00Z")
 	// for created_on and the members, so take the computed values from a GET.
+	// The PUT body is not used; close it before replacing res.
+	if res != nil && res.Body != nil {
+		res.Body.Close()
+	}
 	res = new(http.Response)
 	_, err = r.client.LoadBalancers.MonitorGroups.Get(
 		ctx,
@@ -149,6 +153,7 @@ func (r *LoadBalancerMonitorGroupResource) Update(ctx context.Context, req resou
 		resp.Diagnostics.AddError("failed to make http request", err.Error())
 		return
 	}
+	defer res.Body.Close()
 	bytes, _ := io.ReadAll(res.Body)
 	err = apijson.UnmarshalComputed(bytes, &env)
 	if err != nil {

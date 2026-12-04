@@ -68,7 +68,11 @@ func TestModifyPlanMemberTimestampsUnknownMembers(t *testing.T) {
 	if d := plan.Set(ctx, m); d.HasError() {
 		t.Fatal(d)
 	}
-	elemType := s.Attributes["members"].GetType().(types.SetType).ElemType
+	setType, ok := s.Attributes["members"].GetType().(types.SetType)
+	if !ok {
+		t.Fatalf("members type = %T, want types.SetType", s.Attributes["members"].GetType())
+	}
+	elemType := setType.ElemType
 	if d := plan.SetAttribute(ctx, path.Root("members"), types.SetUnknown(elemType)); d.HasError() {
 		t.Fatal(d)
 	}

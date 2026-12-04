@@ -80,7 +80,7 @@ func keepEdgeIPsOrder(prior, refreshed customfield.NestedObject[SpectrumApplicat
 	if len(pIPs) != len(rIPs) || p.IPs.Equal(r.IPs) {
 		return refreshed
 	}
-	count := map[string]int{}
+	count := make(map[string]int, len(pIPs))
 	for _, ip := range pIPs {
 		count[ip.String()]++
 	}
