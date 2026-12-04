@@ -6,6 +6,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
+	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
 // modifyPlanMemberTimestamps plans members[].created_at and updated_at as
@@ -17,6 +18,20 @@ func modifyPlanMemberTimestamps(ctx context.Context, req resource.ModifyPlanRequ
 	if req.State.Raw.IsNull() || req.Plan.Raw.IsNull() || req.Plan.Raw.Equal(req.State.Raw) {
 		return
 	}
+	// Read the raw set first: *[]*Model cannot hold an unknown value, and members
+	// (or one of its elements) can be unknown at plan time, for example when it is
+	// built from a collection that is not known yet. Leave those plans alone.
+	var raw types.Set
+	resp.Diagnostics.Append(resp.Plan.GetAttribute(ctx, path.Root("members"), &raw)...)
+	if resp.Diagnostics.HasError() || raw.IsNull() || raw.IsUnknown() {
+		return
+	}
+	for _, e := range raw.Elements() {
+		if e.IsUnknown() {
+			return
+		}
+	}
+
 	var members *[]*LoadBalancerMonitorGroupMembersModel
 	resp.Diagnostics.Append(resp.Plan.GetAttribute(ctx, path.Root("members"), &members)...)
 	if resp.Diagnostics.HasError() || members == nil {
