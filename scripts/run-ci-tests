@@ -39,7 +39,7 @@ get_product_group_services() {
             echo "dns_record dns_settings_internal_view dns_zone_transfers_acl dns_zone_transfers_tsig"
             ;;
         load-balancing)
-            echo "load_balancer load_balancer_monitor load_balancer_pool healthcheck"
+            echo "load_balancer load_balancer_monitor load_balancer_monitor_group load_balancer_pool healthcheck"
             ;;
         workers-core)
             echo "workers_script workers_route workers_kv_namespace workers_kv"
@@ -142,7 +142,7 @@ get_product_group_services() {
             echo "notification_policy_webhooks observatory_scheduled_test sso_connector"
             ;;
         platform-and-advanced)
-            echo "cloud_connector_rules address_map byo_ip_prefix turnstile_widget"
+            echo "cloud_connector_rules address_map byo_ip_prefix dls_prefix_binding turnstile_widget"
             ;;
         zero-trust-list)
             echo "zero_trust_list"
@@ -195,6 +195,7 @@ declare -a ALL_SERVICES=(
     "resource=./internal/services/custom_pages"
     "resource=./internal/services/custom_page_asset"
     "resource=./internal/services/custom_ssl"
+    "resource=./internal/services/dls_prefix_binding"
     "resource=./internal/services/dns_record"
     "resource=./internal/services/dns_settings_internal_view"
     "resource=./internal/services/dns_zone_transfers_acl"
@@ -216,6 +217,7 @@ declare -a ALL_SERVICES=(
     "resource=./internal/services/list_item parallel=1"
     "resource=./internal/services/load_balancer"
     "resource=./internal/services/load_balancer_monitor"
+    "resource=./internal/services/load_balancer_monitor_group depends_on=load_balancer_monitor"
     "resource=./internal/services/load_balancer_pool parallel=1"
     "resource=./internal/services/logpull_retention"
     "resource=./internal/services/logpush_job"

@@ -25,8 +25,14 @@ func DataSourceSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: schemata.Description{
 			Scopes: []string{
+				"Access: Identity Providers Read",
+				"Access: Identity Providers Write",
 				"Access: Organizations, Identity Providers, and Groups Read",
 				"Access: Organizations, Identity Providers, and Groups Write",
+				"Individual Access Identity Provider Admin",
+				"Individual Access Identity Provider Read",
+				"Zero Trust Read",
+				"Zero Trust Write",
 			},
 		}.String(),
 		Attributes: map[string]schema.Attribute{
@@ -225,7 +231,7 @@ func DataSourceSchema(ctx context.Context) schema.Schema {
 						},
 					},
 					"idp_public_certs": schema.ListAttribute{
-						Description: "X509 certificate to verify the signature in the SAML authentication response",
+						Description: "X509 certificate to verify the signature in the SAML authentication response. Mutually exclusive with `metadata_url`.",
 						Computed:    true,
 						CustomType:  customfield.NewListType[types.String](ctx),
 						ElementType: types.StringType,
@@ -236,6 +242,10 @@ func DataSourceSchema(ctx context.Context) schema.Schema {
 						Validators: []validator.Int64{
 							int64validator.Between(512, 100000),
 						},
+					},
+					"metadata_url": schema.StringAttribute{
+						Description: "HTTPS URL of the IdP's SAML metadata document from which Access reads the signing certificates used to verify SAML authentication responses. Mutually exclusive with `idp_public_certs`.",
+						Computed:    true,
 					},
 					"sign_request": schema.BoolAttribute{
 						Description: "Sign the SAML authentication request with Access credentials. To verify the signature, use the public key from the Access certs endpoints.",

@@ -18,41 +18,57 @@ type warpConnectorMetadataHA struct {
 // as a top-level field in Create/Get/Update responses. Instead, ha is embedded
 // in the opaque metadata object (e.g. {"ha": true}). The model tag
 // `no_refresh` prevents the JSON decoder from trying to read a nonexistent
-// top-level ha, so after Import data.Ha is null even though the connector
-// may be HA.
+// top-level ha, so the decoded data.Ha is whatever the state held: null after
+// Import, and the last known value on Read.
 //
 // This function reads metadata.ha and writes it to data.Ha:
-//   - If data.Ha is already a concrete value, it is left unchanged.
-//   - If metadata is absent, null, unknown, or unparseable, the function
-//     returns early without modifying data.Ha.
-//   - If metadata is valid JSON but contains no "ha" key, data.Ha is set to
-//     false (the default for non-HA connectors).
-//   - Otherwise data.Ha is set to the value of metadata.ha.
+//   - If metadata carries a boolean "ha", data.Ha is set to it, even when
+//     data.Ha already holds a value. This is how a refresh notices an HA
+//     mode that changed outside Terraform.
+//   - If metadata is absent, null, unknown, or unparseable, data.Ha is left
+//     unchanged, except that an unknown ha (a create that left ha out)
+//     becomes false, the API's default.
+//   - If metadata is valid JSON without a boolean "ha", a known data.Ha is
+//     kept: the Create response answers with an empty metadata object, so a
+//     missing key says nothing about the connector. A null or unknown data.Ha
+//     is set to false (the default for non-HA connectors).
+//
+// Create, Read and ImportState all call it. On Create the planned ha stays,
+// since the POST response's metadata has no ha key. If a POST response ever
+// reported a different ha, Terraform would stop with an inconsistent-result
+// error instead of recording an ha that the API contradicts.
 func normalizeWARPConnectorHA(data *ZeroTrustTunnelWARPConnectorModel) {
 	if data == nil {
 		return
 	}
 
-	// If ha is already set to a concrete value, respect it.
-	if !data.Ha.IsNull() && !data.Ha.IsUnknown() {
-		return
-	}
-
 	// Metadata absent or not yet known — cannot determine HA status.
 	if data.Metadata.IsNull() || data.Metadata.IsUnknown() {
+		unknownHAIsFalse(data)
 		return
 	}
 
 	var meta warpConnectorMetadataHA
 	if err := json.Unmarshal([]byte(data.Metadata.ValueString()), &meta); err != nil {
-		// Unparseable metadata — leave ha unchanged.
+		// Unparseable metadata: keep a known ha, and set an unknown ha to false.
+		unknownHAIsFalse(data)
 		return
 	}
 
-	// Metadata present but ha key absent → non-HA connector (default false).
-	ha := false
 	if meta.HA != nil {
-		ha = *meta.HA
+		data.Ha = types.BoolValue(*meta.HA)
+		return
 	}
-	data.Ha = types.BoolValue(ha)
+
+	// Metadata present but ha key absent: keep a known ha, and otherwise
+	// assume a non-HA connector (default false).
+	if data.Ha.IsNull() || data.Ha.IsUnknown() {
+		data.Ha = types.BoolValue(false)
+	}
+}
+
+func unknownHAIsFalse(data *ZeroTrustTunnelWARPConnectorModel) {
+	if data.Ha.IsUnknown() {
+		data.Ha = types.BoolValue(false)
+	}
 }

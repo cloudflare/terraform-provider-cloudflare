@@ -3,7 +3,7 @@ page_title: "cloudflare_zero_trust_access_custom_page Data Source - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Access: Custom Pages ReadAccess: Custom Pages Write
+  Access: Custom Pages ReadAccess: Custom Pages WriteZero Trust ReadZero Trust Write
 ---
 
 # cloudflare_zero_trust_access_custom_page (Data Source)
@@ -12,6 +12,8 @@ Accepted Permissions
 
 - `Access: Custom Pages Read`
 - `Access: Custom Pages Write`
+- `Zero Trust Read`
+- `Zero Trust Write`
 
 ## Example Usage
 

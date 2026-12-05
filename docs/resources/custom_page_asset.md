@@ -2,12 +2,20 @@
 page_title: "cloudflare_custom_page_asset Resource - Cloudflare"
 subcategory: ""
 description: |-
-  
+  Accepted Permissions
+  Account Custom Asset ReadAccount Custom Asset WriteAccount Custom Error Rules ReadAccount Custom Error Rules WriteAccount Custom Pages ReadAccount Custom Pages Write
 ---
 
 # cloudflare_custom_page_asset (Resource)
 
+Accepted Permissions
 
+- `Account Custom Asset Read`
+- `Account Custom Asset Write`
+- `Account Custom Error Rules Read`
+- `Account Custom Error Rules Write`
+- `Account Custom Pages Read`
+- `Account Custom Pages Write`
 
 ## Example Usage
 

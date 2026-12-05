@@ -3,7 +3,6 @@ package v500
 import (
 	"context"
 
-	"github.com/cloudflare/terraform-provider-cloudflare/internal/customfield"
 	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -76,15 +75,13 @@ func Transform(ctx context.Context, source *SourceCloudflareTeamsRuleModel) (*Ta
 		target.Filters = nil
 	}
 
-	// Step 5: Handle rule_settings transformation (array[0] → customfield.NestedObject)
+	// Step 5: Handle rule_settings transformation (array[0] → nested object)
 	if len(source.RuleSettings) > 0 {
 		rs, rsDiags := transformRuleSettings(ctx, &source.RuleSettings[0])
 		diags.Append(rsDiags...)
 		if !diags.HasError() {
-			target.RuleSettings, _ = customfield.NewObject(ctx, rs)
+			target.RuleSettings = rs
 		}
-	} else {
-		target.RuleSettings = customfield.NullObject[TargetRuleSettingsModel](ctx)
 	}
 
 	// Step 6: Set computed fields to null (will refresh from API)
@@ -120,11 +117,16 @@ func transformRuleSettings(ctx context.Context, source *SourceRuleSettingsModel)
 	// Field rename: block_page_reason → block_reason
 	target.BlockReason = source.BlockPageReason
 
-	// Handle override_ips conversion (types.List → customfield.List)
+	// Handle override_ips conversion (types.List → *[]types.String)
 	if !source.OverrideIPs.IsNull() && !source.OverrideIPs.IsUnknown() {
-		target.OverrideIPs = customfield.NewListMust[types.String](ctx, source.OverrideIPs.Elements())
-	} else {
-		target.OverrideIPs = customfield.NullList[types.String](ctx)
+		elements := source.OverrideIPs.Elements()
+		overrideIPs := make([]types.String, 0, len(elements))
+		for _, elem := range elements {
+			if str, ok := elem.(types.String); ok {
+				overrideIPs = append(overrideIPs, str)
+			}
+		}
+		target.OverrideIPs = &overrideIPs
 	}
 
 	// Handle add_headers type conversion: map[string]types.String → map[string]*[]types.String

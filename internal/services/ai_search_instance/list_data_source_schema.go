@@ -6,6 +6,7 @@ import (
 	"context"
 
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/customfield"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/schemata"
 	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
 	"github.com/hashicorp/terraform-plugin-framework-validators/float64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
@@ -20,6 +21,15 @@ var _ datasource.DataSourceWithConfigValidators = (*AISearchInstancesDataSource)
 
 func ListDataSourceSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
+		MarkdownDescription: schemata.Description{
+			Scopes: []string{
+				"AI Search Metadata Read",
+				"AI Search Read",
+				"AI Search Write",
+				"Auto Rag Read",
+				"Auto Rag Write",
+			},
+		}.String(),
 		Attributes: map[string]schema.Attribute{
 			"account_id": schema.StringAttribute{
 				Optional: true,
@@ -181,6 +191,10 @@ func ListDataSourceSchema(ctx context.Context) schema.Schema {
 							Computed:   true,
 							CustomType: customfield.NewNestedObjectType[AISearchInstancesIndexingOptionsDataSourceModel](ctx),
 							Attributes: map[string]schema.Attribute{
+								"file_summary": schema.BoolAttribute{
+									Description: "Generates a per-file summary, topics, and keywords during indexing for text files and media transcripts of at least three chunks. The summary and keywords are stored as the item's context metadata (a context you set is kept), and the topics are added to chunk context headers where they fit. Best effort: a file whose summary fails is indexed without one. The model calls are billed to your account through the instance's AI Gateway. Changing this triggers a full re-index. Defaults to false.",
+									Computed:    true,
+								},
 								"keyword_tokenizer": schema.StringAttribute{
 									Description: `Available values: "porter", "trigram".`,
 									Computed:    true,
@@ -391,6 +405,21 @@ func ListDataSourceSchema(ctx context.Context) schema.Schema {
 							Computed:   true,
 							CustomType: customfield.NewNestedObjectType[AISearchInstancesSourceParamsDataSourceModel](ctx),
 							Attributes: map[string]schema.Attribute{
+								"d1": schema.SingleNestedAttribute{
+									Description: "D1 source configuration of a d1 instance.",
+									Computed:    true,
+									CustomType:  customfield.NewNestedObjectType[AISearchInstancesSourceParamsD1DataSourceModel](ctx),
+									Attributes: map[string]schema.Attribute{
+										"query": schema.StringAttribute{
+											Description: "Read-only SELECT query run against the D1 database. It must return an `id` column that uniquely identifies each row. Columns named `title` and `content` set the document title and body, and up to 5 `meta_*` columns become filterable custom metadata; any other column is indexed as a labelled field. Every sync reads the full result, up to 100,000 rows, with the instance's token, and those reads count against your D1 usage. Leading and trailing whitespace is trimmed before the query is stored.",
+											Computed:    true,
+										},
+										"template": schema.StringAttribute{
+											Description: "How each row is rendered into the indexed document: labelled renders the title, the labelled fields, then the content; content_only renders the title and content (labelled fields only when there is no content); key_value renders every column as name: value; json renders every column as a JSON object.",
+											Computed:    true,
+										},
+									},
+								},
 								"exclude_items": schema.ListAttribute{
 									Computed:    true,
 									CustomType:  customfield.NewListType[types.String](ctx),
@@ -457,6 +486,18 @@ func ListDataSourceSchema(ctx context.Context) schema.Schema {
 											Computed:   true,
 											CustomType: customfield.NewNestedObjectType[AISearchInstancesSourceParamsWebCrawlerParseOptionsDataSourceModel](ctx),
 											Attributes: map[string]schema.Attribute{
+												"browser_rendering_wait_until": schema.StringAttribute{
+													Description: `Available values: "load", "domcontentloaded", "networkidle0", "networkidle2".`,
+													Computed:    true,
+													Validators: []validator.String{
+														stringvalidator.OneOfCaseInsensitive(
+															"load",
+															"domcontentloaded",
+															"networkidle0",
+															"networkidle2",
+														),
+													},
+												},
 												"content_selector": schema.ListNestedAttribute{
 													Computed:   true,
 													CustomType: customfield.NewNestedObjectListType[AISearchInstancesSourceParamsWebCrawlerParseOptionsContentSelectorDataSourceModel](ctx),
@@ -504,10 +545,14 @@ func ListDataSourceSchema(ctx context.Context) schema.Schema {
 							Computed: true,
 						},
 						"summarization": schema.BoolAttribute{
-							Computed: true,
+							Description:        "Deprecated and ignored during indexing and search; changing it still re-indexes existing files on the next sync. Use indexing_options.file_summary instead.",
+							Computed:           true,
+							DeprecationMessage: "This attribute is deprecated.",
 						},
 						"summarization_model": schema.StringAttribute{
-							Computed: true,
+							Description:        "Deprecated and ignored during indexing and search; changing it still re-indexes existing files on the next sync. Use indexing_options.file_summary instead.",
+							Computed:           true,
+							DeprecationMessage: "This attribute is deprecated.",
 						},
 						"sync_interval": schema.Float64Attribute{
 							Description: "Available values: 900, 1800, 3600, 7200, 14400, 21600, 43200, 86400.",
@@ -529,7 +574,9 @@ func ListDataSourceSchema(ctx context.Context) schema.Schema {
 							Computed: true,
 						},
 						"system_prompt_index_summarization": schema.StringAttribute{
-							Computed: true,
+							Description:        "Deprecated and has no effect. Use indexing_options.file_summary instead.",
+							Computed:           true,
+							DeprecationMessage: "This attribute is deprecated.",
 						},
 						"system_prompt_rewrite_query": schema.StringAttribute{
 							Computed: true,
@@ -538,10 +585,14 @@ func ListDataSourceSchema(ctx context.Context) schema.Schema {
 							Computed: true,
 						},
 						"type": schema.StringAttribute{
-							Description: `Available values: "r2", "web-crawler".`,
+							Description: `Available values: "r2", "web-crawler", "d1".`,
 							Computed:    true,
 							Validators: []validator.String{
-								stringvalidator.OneOfCaseInsensitive("r2", "web-crawler"),
+								stringvalidator.OneOfCaseInsensitive(
+									"r2",
+									"web-crawler",
+									"d1",
+								),
 							},
 						},
 					},

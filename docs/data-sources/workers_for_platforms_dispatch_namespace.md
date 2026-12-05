@@ -3,13 +3,18 @@ page_title: "cloudflare_workers_for_platforms_dispatch_namespace Data Source - C
 subcategory: ""
 description: |-
   Accepted Permissions
-  Workers Scripts ReadWorkers Scripts WriteWorkers Tail Read
+  Workers AdminWorkers Content Read-OnlyWorkers EditorWorkers Metadata Read-OnlyWorkers Namespace AdminWorkers Scripts ReadWorkers Scripts WriteWorkers Tail Read
 ---
 
 # cloudflare_workers_for_platforms_dispatch_namespace (Data Source)
 
 Accepted Permissions
 
+- `Workers Admin`
+- `Workers Content Read-Only`
+- `Workers Editor`
+- `Workers Metadata Read-Only`
+- `Workers Namespace Admin`
 - `Workers Scripts Read`
 - `Workers Scripts Write`
 - `Workers Tail Read`

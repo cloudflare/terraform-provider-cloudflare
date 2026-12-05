@@ -174,12 +174,16 @@ func (r *NotificationPolicyResource) Read(ctx context.Context, req resource.Read
 		return
 	}
 	bytes, _ := io.ReadAll(res.Body)
+	priorMechanisms := snapshotMechanisms(data.Mechanisms)
 	err = apijson.Unmarshal(bytes, &env)
 	if err != nil {
 		resp.Diagnostics.AddError("failed to deserialize http request", err.Error())
 		return
 	}
+	keepEmptyDescription(&env.Result.Description, data.Description)
+	keepEmptyFilters(&env.Result.Filters, data.Filters)
 	data = &env.Result
+	keepEmptyMechanisms(priorMechanisms, data.Mechanisms)
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }

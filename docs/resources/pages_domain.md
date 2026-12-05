@@ -3,13 +3,14 @@ page_title: "cloudflare_pages_domain Resource - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Pages ReadPages Write
+  Pages Metadata ReadPages ReadPages Write
 ---
 
 # cloudflare_pages_domain (Resource)
 
 Accepted Permissions
 
+- `Pages Metadata Read`
 - `Pages Read`
 - `Pages Write`
 

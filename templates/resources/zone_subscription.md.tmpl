@@ -1,0 +1,34 @@
+---
+page_title: "{{.Name}} {{.Type}} - {{.RenderedProviderName}}"
+subcategory: ""
+description: |-
+{{ .Description | plainmarkdown | trimspace | prefixlines "  " }}
+---
+
+# {{.Name}} ({{.Type}})
+
+{{ .Description | trimspace }}
+
+~> Zones on the Free plan normally have no zone subscription. For these zones the API returns `404 Not Found` with error code `1207` ("The zone does not have an active core subscription"), so this resource cannot create, import or read a Free plan subscription. Use it to manage paid plans.
+
+-> Setting `rate_plan.id` to `"free"` on a paid zone requests a downgrade to the Free plan. Once the downgrade takes effect the subscription no longer exists, and Terraform removes the resource from state on the next refresh. Remove the resource from your configuration at that point. Destroying this resource does not cancel or change the zone's plan.
+
+{{ if .HasExample -}}
+## Example Usage
+
+{{ tffile .ExampleFile }}
+{{- end }}
+
+{{ .SchemaMarkdown | trimspace }}
+
+## Import
+
+{{ if .HasImport -}}
+Import is supported using the following syntax:
+
+{{ codefile "shell" .ImportFile }}
+
+{{ else }}
+~> This resource does not currently support `terraform import`.
+
+{{- end }}

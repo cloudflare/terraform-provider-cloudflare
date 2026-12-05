@@ -18,17 +18,18 @@ type RulesetResultDataSourceEnvelope struct {
 }
 
 type RulesetDataSourceModel struct {
-	ID          types.String                                              `tfsdk:"id" path:"ruleset_id,optional"`
-	RulesetID   types.String                                              `tfsdk:"ruleset_id"`
-	AccountID   types.String                                              `tfsdk:"account_id" path:"account_id,optional"`
-	ZoneID      types.String                                              `tfsdk:"zone_id" path:"zone_id,optional"`
-	Kind        types.String                                              `tfsdk:"kind" json:"kind,computed"`
-	Name        types.String                                              `tfsdk:"name" json:"name,computed"`
-	Phase       types.String                                              `tfsdk:"phase" json:"phase,computed"`
-	Description types.String                                              `tfsdk:"description" json:"description,computed"`
-	Rules       customfield.NestedObjectList[RulesetRulesDataSourceModel] `tfsdk:"rules" json:"rules,computed,decode_null_to_zero"`
-	LastUpdated timetypes.RFC3339                                         `tfsdk:"last_updated" json:"last_updated,computed" format:"date-time"`
-	Version     types.String                                              `tfsdk:"version" json:"version,computed"`
+	ID           types.String                                              `tfsdk:"id" path:"ruleset_id,optional"`
+	RulesetID    types.String                                              `tfsdk:"ruleset_id"`
+	AccountID    types.String                                              `tfsdk:"account_id" path:"account_id,optional"`
+	ZoneID       types.String                                              `tfsdk:"zone_id" path:"zone_id,optional"`
+	IncludeRules types.Bool                                                `tfsdk:"include_rules"`
+	Kind         types.String                                              `tfsdk:"kind" json:"kind,computed"`
+	Name         types.String                                              `tfsdk:"name" json:"name,computed"`
+	Phase        types.String                                              `tfsdk:"phase" json:"phase,computed"`
+	Description  types.String                                              `tfsdk:"description" json:"description,computed"`
+	Rules        customfield.NestedObjectList[RulesetRulesDataSourceModel] `tfsdk:"rules" json:"rules,computed,decode_null_to_zero"`
+	LastUpdated  timetypes.RFC3339                                         `tfsdk:"last_updated" json:"last_updated,computed" format:"date-time"`
+	Version      types.String                                              `tfsdk:"version" json:"version,computed"`
 }
 
 func (m *RulesetDataSourceModel) toReadParams(_ context.Context) (params rulesets.RulesetGetParams, diags diag.Diagnostics) {

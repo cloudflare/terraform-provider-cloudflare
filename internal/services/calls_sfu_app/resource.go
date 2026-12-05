@@ -138,6 +138,8 @@ func (r *CallsSFUAppResource) Update(ctx context.Context, req resource.UpdateReq
 	}
 	data = &env.Result
 
+	preserveCallsSFUAppSecret(data, state)
+
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }
 

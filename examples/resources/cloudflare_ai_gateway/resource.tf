@@ -54,6 +54,7 @@ resource "cloudflare_ai_gateway" "example_ai_gateway" {
   log_management_strategy = "STOP_INSERTING"
   logpush = true
   logpush_public_key = "xxxxxxxxxxxxxxxx"
+  multiprovider_enabled = true
   otel = [{
     headers = {
       foo = "string"

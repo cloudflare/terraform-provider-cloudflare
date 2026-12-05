@@ -18,6 +18,7 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: schemata.Description{
 			Scopes: []string{
+				"Workers Metadata Read-Only",
 				"Workers Routes Read",
 				"Workers Routes Write",
 			},

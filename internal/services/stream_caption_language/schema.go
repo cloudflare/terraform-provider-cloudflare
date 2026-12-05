@@ -20,6 +20,8 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: schemata.Description{
 			Scopes: []string{
+				"AI Search Index Engine",
+				"Stream Metadata Read",
 				"Stream Read",
 				"Stream Write",
 			},

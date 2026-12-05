@@ -43,6 +43,7 @@ type ZeroTrustGatewaySettingsSettingsModel struct {
 	HostSelector          *ZeroTrustGatewaySettingsSettingsHostSelectorModel          `tfsdk:"host_selector" json:"host_selector,optional"`
 	Inspection            *ZeroTrustGatewaySettingsSettingsInspectionModel            `tfsdk:"inspection" json:"inspection,optional"`
 	MaxTTLSecs            types.Int64                                                 `tfsdk:"max_ttl_secs" json:"max_ttl_secs,optional"`
+	Regions               *map[string]ZeroTrustGatewaySettingsSettingsRegionsModel    `tfsdk:"regions" json:"regions,optional"`
 	Sandbox               *ZeroTrustGatewaySettingsSettingsSandboxModel               `tfsdk:"sandbox" json:"sandbox,optional"`
 	TLSDecrypt            *ZeroTrustGatewaySettingsSettingsTLSDecryptModel            `tfsdk:"tls_decrypt" json:"tls_decrypt,optional"`
 }
@@ -125,6 +126,19 @@ type ZeroTrustGatewaySettingsSettingsInspectionModel struct {
 
 type ZeroTrustGatewaySettingsSettingsProtocolDetectionModel struct {
 	Enabled types.Bool `tfsdk:"enabled" json:"enabled,optional"`
+}
+
+type ZeroTrustGatewaySettingsSettingsRegionsModel struct {
+	TLSDecrypt  *ZeroTrustGatewaySettingsSettingsRegionsTLSDecryptModel  `tfsdk:"tls_decrypt" json:"tls_decrypt,optional"`
+	Certificate *ZeroTrustGatewaySettingsSettingsRegionsCertificateModel `tfsdk:"certificate" json:"certificate,optional"`
+}
+
+type ZeroTrustGatewaySettingsSettingsRegionsTLSDecryptModel struct {
+	Enabled types.Bool `tfsdk:"enabled" json:"enabled,optional"`
+}
+
+type ZeroTrustGatewaySettingsSettingsRegionsCertificateModel struct {
+	ID types.String `tfsdk:"id" json:"id,required"`
 }
 
 type ZeroTrustGatewaySettingsSettingsSandboxModel struct {

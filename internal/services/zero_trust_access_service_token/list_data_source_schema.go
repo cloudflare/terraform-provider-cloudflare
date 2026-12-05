@@ -25,6 +25,10 @@ func ListDataSourceSchema(ctx context.Context) schema.Schema {
 			Scopes: []string{
 				"Access: Service Tokens Read",
 				"Access: Service Tokens Write",
+				"Individual Access Service Token Admin",
+				"Individual Access Service Token Read",
+				"Zero Trust Read",
+				"Zero Trust Write",
 			},
 		}.String(),
 		Attributes: map[string]schema.Attribute{

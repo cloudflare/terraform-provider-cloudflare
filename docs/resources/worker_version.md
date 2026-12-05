@@ -134,7 +134,10 @@ resource "cloudflare_worker_version" "example_worker_version" {
 [`_headers`](https://developers.cloudflare.com/workers/static-assets/headers/#custom-headers) and
 [`_redirects`](https://developers.cloudflare.com/workers/static-assets/redirects/) files should be
 included as modules named `_headers` and `_redirects` with content type `text/plain`. (see [below for nested schema](#nestedatt--assets))
-- `bindings` (Attributes List) List of bindings attached to a Worker. You can find more about bindings on our docs: https://developers.cloudflare.com/workers/configuration/multipart-upload-metadata/#bindings. (see [below for nested schema](#nestedatt--bindings))
+- `bindings` (Attributes List) Bindings attached to the version, as an array of objects that
+each name themselves. A create or patch request can send
+`bindings` or `env`, and a read returns both. A request that
+sends both fails with error 10021. (see [below for nested schema](#nestedatt--bindings))
 - `cache_options` (Attributes) Global CacheW configuration for the Worker. When caching is on,
 the platform provisions a `cloudflare.app` zone for the Worker.
 A `type: worker` entry in the `exports` map can override this

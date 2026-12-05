@@ -19,6 +19,8 @@ Accepted Permissions
 data "cloudflare_hostname_tls_settings" "example_hostname_tls_settings" {
   zone_id = "023e105f4ecef8ad9ca31a8372d0c353"
   setting_id = "ciphers"
+  limit = 0
+  offset = 0
 }
 ```
 
@@ -37,7 +39,9 @@ Available values: "ciphers", "min_tls_version", "http2".
 
 ### Optional
 
+- `limit` (Number) Alias for per_page. Defaults to 50 when neither per_page nor limit is provided. Takes precedence over per_page. Values above 1000 are capped at 1000.
 - `max_items` (Number) Max items to fetch, default: 1000
+- `offset` (Number) Number of results to skip. Defaults to 0. Takes precedence over page, including when offset is 0.
 
 ### Read-Only
 

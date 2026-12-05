@@ -3,7 +3,7 @@ page_title: "cloudflare_zero_trust_access_service_token Data Source - Cloudflare
 subcategory: ""
 description: |-
   Accepted Permissions
-  Access: Service Tokens ReadAccess: Service Tokens Write
+  Access: Service Tokens ReadAccess: Service Tokens WriteIndividual Access Service Token AdminIndividual Access Service Token ReadZero Trust ReadZero Trust Write
 ---
 
 # cloudflare_zero_trust_access_service_token (Data Source)
@@ -12,6 +12,10 @@ Accepted Permissions
 
 - `Access: Service Tokens Read`
 - `Access: Service Tokens Write`
+- `Individual Access Service Token Admin`
+- `Individual Access Service Token Read`
+- `Zero Trust Read`
+- `Zero Trust Write`
 
 ## Example Usage
 

@@ -5,12 +5,16 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/cloudflare/cloudflare-go/v7"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/consts"
+	"github.com/hashicorp/terraform-plugin-framework/diag"
+	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/provider"
 	"github.com/hashicorp/terraform-plugin-framework/providerserver"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
@@ -201,5 +205,113 @@ func TestProviderServesActionSchemas(t *testing.T) {
 	}
 	if _, ok := resp.ActionSchemas["cloudflare_zero_trust_access_service_token_refresh"]; !ok {
 		t.Fatalf("action cloudflare_zero_trust_access_service_token_refresh is not served; got %d action schemas", len(resp.ActionSchemas))
+	}
+}
+
+// Configure wires the request policy into the client it hands to resources.
+// This fails if a regeneration of provider.go drops the providerClientOptions
+// call or the schema attributes.
+func TestProviderClientPolicy(t *testing.T) {
+	zero := tftypes.NewValue(tftypes.Number, 0)
+	for _, tc := range []struct {
+		name         string
+		attrs        map[string]tftypes.Value
+		env          map[string]string
+		wantAttempts int
+		serverDelay  string
+		minElapsed   time.Duration
+	}{
+		// Five attempts at the default 4 rps take at least a second.
+		{name: "defaults retry four times and pace", wantAttempts: 5, serverDelay: "1", minElapsed: 990 * time.Millisecond},
+		{name: "explicit zero overrides environment", attrs: map[string]tftypes.Value{"retries": zero}, env: map[string]string{"CLOUDFLARE_V5_RETRIES": "10"}, wantAttempts: 1, serverDelay: "1"},
+		{name: "v5 environment overrides", env: map[string]string{"CLOUDFLARE_V5_RPS": "0", "CLOUDFLARE_V5_RETRIES": "3", "CLOUDFLARE_V5_MIN_BACKOFF": "0", "CLOUDFLARE_V5_MAX_BACKOFF": "0"}, wantAttempts: 4, serverDelay: "1"},
+		{name: "legacy environment ignored", env: map[string]string{"CLOUDFLARE_RPS": "invalid", "CLOUDFLARE_RETRIES": "0", "CLOUDFLARE_MIN_BACKOFF": "31", "CLOUDFLARE_MAX_BACKOFF": "0"}, wantAttempts: 5, serverDelay: "1"},
+		{name: "rate limit includes retry attempts", env: map[string]string{"CLOUDFLARE_V5_RPS": "20"}, wantAttempts: 5, serverDelay: "1", minElapsed: 190 * time.Millisecond},
+		{name: "server retry delay overrides configured backoff", attrs: map[string]tftypes.Value{"rps": zero, "retries": tftypes.NewValue(tftypes.Number, 1), "min_backoff": zero, "max_backoff": zero}, wantAttempts: 2, serverDelay: "300", minElapsed: 300 * time.Millisecond},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			for _, name := range []string{"CLOUDFLARE_V5_RPS", "CLOUDFLARE_V5_RETRIES", "CLOUDFLARE_V5_MIN_BACKOFF", "CLOUDFLARE_V5_MAX_BACKOFF"} {
+				unsetEnv(t, name)
+			}
+			for name, value := range tc.env {
+				t.Setenv(name, value)
+			}
+			attempts := 0
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				attempts++
+				w.Header().Set("Retry-After-Ms", tc.serverDelay)
+				w.WriteHeader(http.StatusTooManyRequests)
+			}))
+			defer srv.Close()
+			attrs := map[string]tftypes.Value{"base_url": tftypes.NewValue(tftypes.String, srv.URL)}
+			for key, value := range tc.attrs {
+				attrs[key] = value
+			}
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer cancel()
+			resp := provider.ConfigureResponse{}
+			internal.NewProvider(testProviderVersion)().Configure(ctx, provider.ConfigureRequest{Config: providerConfig(t, ctx, attrs)}, &resp)
+			if resp.Diagnostics.HasError() {
+				t.Fatalf("Configure failed: %v", resp.Diagnostics)
+			}
+			client, ok := resp.ResourceData.(*cloudflare.Client)
+			if !ok {
+				t.Fatalf("ResourceData is %T, expected *cloudflare.Client", resp.ResourceData)
+			}
+			var out any
+			started := time.Now()
+			if err := client.Get(ctx, "test", nil, &out); err == nil || ctx.Err() != nil || attempts != tc.wantAttempts {
+				t.Fatalf("attempts=%d want=%d error=%v context=%v", attempts, tc.wantAttempts, err, ctx.Err())
+			}
+			if elapsed := time.Since(started); elapsed < tc.minElapsed {
+				t.Fatalf("elapsed %v, want at least %v", elapsed, tc.minElapsed)
+			}
+		})
+	}
+}
+
+func TestProviderSchemaClientPolicyAttributes(t *testing.T) {
+	attrs := internal.ProviderSchema(context.Background()).Attributes
+	for _, name := range []string{"rps", "retries", "min_backoff", "max_backoff"} {
+		attr, ok := attrs[name]
+		if !ok || !attr.IsOptional() || !strings.Contains(attr.GetMarkdownDescription(), "CLOUDFLARE_V5_"+strings.ToUpper(name)) {
+			t.Errorf("provider schema attribute %q missing or not optional with its environment variable", name)
+		}
+	}
+}
+
+func TestProviderClientPolicyUnknownValues(t *testing.T) {
+	for _, name := range []string{"rps", "retries", "min_backoff", "max_backoff"} {
+		for _, withEnv := range []bool{false, true} {
+			t.Run(name+"/environment="+strconv.FormatBool(withEnv), func(t *testing.T) {
+				for _, key := range []string{"CLOUDFLARE_V5_RPS", "CLOUDFLARE_V5_RETRIES", "CLOUDFLARE_V5_MIN_BACKOFF", "CLOUDFLARE_V5_MAX_BACKOFF"} {
+					unsetEnv(t, key)
+				}
+				if withEnv {
+					t.Setenv("CLOUDFLARE_V5_"+strings.ToUpper(name), "4")
+				}
+				attrs := map[string]tftypes.Value{name: tftypes.NewValue(tftypes.Number, tftypes.UnknownValue)}
+				// These known counterparts would fail against the fallback. The
+				// unresolved explicit bound must be diagnosed instead.
+				if name == "min_backoff" {
+					attrs["max_backoff"] = tftypes.NewValue(tftypes.Number, 0)
+				} else if name == "max_backoff" {
+					attrs["min_backoff"] = tftypes.NewValue(tftypes.Number, 31)
+				}
+				ctx := context.Background()
+				resp := provider.ConfigureResponse{}
+				internal.NewProvider(testProviderVersion)().Configure(ctx, provider.ConfigureRequest{Config: providerConfig(t, ctx, attrs)}, &resp)
+				if len(resp.Diagnostics) != 1 || !resp.Diagnostics.HasError() || resp.Diagnostics[0].Summary() != "Unknown client policy configuration" {
+					t.Fatalf("expected unknown-value error, got %v", resp.Diagnostics)
+				}
+				attributeDiag, ok := resp.Diagnostics[0].(diag.DiagnosticWithPath)
+				if !ok || !attributeDiag.Path().Equal(path.Root(name)) {
+					t.Fatalf("expected diagnostic for %s, got %v", name, resp.Diagnostics)
+				}
+				if resp.ResourceData != nil || resp.DataSourceData != nil {
+					t.Fatal("configured client despite an unknown policy value")
+				}
+			})
+		}
 	}
 }

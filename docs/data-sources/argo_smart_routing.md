@@ -3,13 +3,19 @@ page_title: "cloudflare_argo_smart_routing Data Source - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Zone Settings ReadZone Settings Write
+  Workers AdminWorkers Content Read-OnlyWorkers EditorWorkers Metadata Read-OnlyWorkers Routes ReadWorkers Routes WriteZone Settings ReadZone Settings Write
 ---
 
 # cloudflare_argo_smart_routing (Data Source)
 
 Accepted Permissions
 
+- `Workers Admin`
+- `Workers Content Read-Only`
+- `Workers Editor`
+- `Workers Metadata Read-Only`
+- `Workers Routes Read`
+- `Workers Routes Write`
 - `Zone Settings Read`
 - `Zone Settings Write`
 

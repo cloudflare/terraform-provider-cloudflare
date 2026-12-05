@@ -14,12 +14,14 @@ data "cloudflare_dns_records" "example_dns_records" {
     exact = "127.0.0.1"
     startswith = "127.0."
   }
+  cursor = "cursor"
   name = {
     contains = "w.example."
     endswith = ".example.com"
     exact = "www.example.com"
     startswith = "www.example"
   }
+  prev_cursor = "x"
   search = "www.cloudflare.com"
   shadowed_by_name = "sub.example.com"
   shadowing_name = "www.sub.example.com"

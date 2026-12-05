@@ -3,13 +3,15 @@ page_title: "cloudflare_regional_hostnames Data Source - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  DNS ReadDNS Write
+  DLS: ReadDLS: WriteDNS ReadDNS Write
 ---
 
 # cloudflare_regional_hostnames (Data Source)
 
 Accepted Permissions
 
+- `DLS: Read`
+- `DLS: Write`
 - `DNS Read`
 - `DNS Write`
 

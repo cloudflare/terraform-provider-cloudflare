@@ -3,13 +3,14 @@ page_title: "cloudflare_stream_key Resource - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Stream ReadStream Write
+  Stream Metadata ReadStream ReadStream Write
 ---
 
 # cloudflare_stream_key (Resource)
 
 Accepted Permissions
 
+- `Stream Metadata Read`
 - `Stream Read`
 - `Stream Write`
 
@@ -41,7 +42,7 @@ resource "cloudflare_stream_key" "example_stream_key" {
 Import is supported using the following syntax:
 
 ```shell
-$ terraform import cloudflare_stream_key.example '<account_id>'
+$ terraform import cloudflare_stream_key.example '<account_id>/<key_id>'
 ```
 
 

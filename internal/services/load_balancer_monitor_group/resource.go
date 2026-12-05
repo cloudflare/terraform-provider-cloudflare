@@ -133,6 +133,24 @@ func (r *LoadBalancerMonitorGroupResource) Update(ctx context.Context, req resou
 		resp.Diagnostics.AddError("failed to make http request", err.Error())
 		return
 	}
+	if res != nil && res.Body != nil {
+		res.Body.Close()
+	}
+	res = new(http.Response)
+	_, err = r.client.LoadBalancers.MonitorGroups.Get(
+		ctx,
+		data.ID.ValueString(),
+		load_balancers.MonitorGroupGetParams{
+			AccountID: cloudflare.F(data.AccountID.ValueString()),
+		},
+		option.WithResponseBodyInto(&res),
+		option.WithMiddleware(logging.Middleware(ctx)),
+	)
+	if err != nil {
+		resp.Diagnostics.AddError("failed to make http request", err.Error())
+		return
+	}
+	defer res.Body.Close()
 	bytes, _ := io.ReadAll(res.Body)
 	err = apijson.UnmarshalComputed(bytes, &env)
 	if err != nil {
@@ -254,6 +272,6 @@ func (r *LoadBalancerMonitorGroupResource) ImportState(ctx context.Context, req 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }
 
-func (r *LoadBalancerMonitorGroupResource) ModifyPlan(_ context.Context, _ resource.ModifyPlanRequest, _ *resource.ModifyPlanResponse) {
-
+func (r *LoadBalancerMonitorGroupResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
+	modifyPlanMemberTimestamps(ctx, req, resp)
 }

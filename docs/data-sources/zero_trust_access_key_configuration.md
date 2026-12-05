@@ -3,15 +3,19 @@ page_title: "cloudflare_zero_trust_access_key_configuration Data Source - Cloudf
 subcategory: ""
 description: |-
   Accepted Permissions
-  Access: Organizations, Identity Providers, and Groups ReadAccess: Organizations, Identity Providers, and Groups Write
+  Access: Keys ReadAccess: Keys WriteAccess: Organizations, Identity Providers, and Groups ReadAccess: Organizations, Identity Providers, and Groups WriteZero Trust ReadZero Trust Write
 ---
 
 # cloudflare_zero_trust_access_key_configuration (Data Source)
 
 Accepted Permissions
 
+- `Access: Keys Read`
+- `Access: Keys Write`
 - `Access: Organizations, Identity Providers, and Groups Read`
 - `Access: Organizations, Identity Providers, and Groups Write`
+- `Zero Trust Read`
+- `Zero Trust Write`
 
 ## Example Usage
 

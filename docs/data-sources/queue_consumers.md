@@ -3,15 +3,20 @@ page_title: "cloudflare_queue_consumers Data Source - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Queues ReadQueues WriteWorkers Scripts ReadWorkers Scripts Write
+  Queues Metadata ReadQueues ReadQueues WriteWorkers AdminWorkers Content Read-OnlyWorkers EditorWorkers Metadata Read-OnlyWorkers Scripts ReadWorkers Scripts Write
 ---
 
 # cloudflare_queue_consumers (Data Source)
 
 Accepted Permissions
 
+- `Queues Metadata Read`
 - `Queues Read`
 - `Queues Write`
+- `Workers Admin`
+- `Workers Content Read-Only`
+- `Workers Editor`
+- `Workers Metadata Read-Only`
 - `Workers Scripts Read`
 - `Workers Scripts Write`
 

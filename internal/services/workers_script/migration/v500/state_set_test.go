@@ -39,9 +39,8 @@ func TestWorkersScriptMigrationFromV4SetsState(t *testing.T) {
 		{
 			name: "UpgradeFromV0",
 			migrate: func(t *testing.T) tfsdk.State {
-				sourceState := decodeState(t, ctx, *upgrader.PriorSchema, v4WorkerScriptState)
 				resp := resource.UpgradeStateResponse{State: tfsdk.State{Schema: targetSchema}}
-				upgrader.StateUpgrader(ctx, resource.UpgradeStateRequest{State: &sourceState}, &resp)
+				upgrader.StateUpgrader(ctx, resource.UpgradeStateRequest{RawState: &tfprotov6.RawState{JSON: []byte(v4WorkerScriptState)}}, &resp)
 				if resp.Diagnostics.HasError() {
 					t.Fatalf("UpgradeFromV0 failed: %v", resp.Diagnostics)
 				}

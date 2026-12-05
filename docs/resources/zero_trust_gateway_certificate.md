@@ -2,18 +2,23 @@
 page_title: "cloudflare_zero_trust_gateway_certificate Resource - Cloudflare"
 subcategory: ""
 description: |-
-  
+  Accepted Permissions
+  Zero Trust ReadZero Trust Write
 ---
 
 # cloudflare_zero_trust_gateway_certificate (Resource)
 
+Accepted Permissions
 
+- `Zero Trust Read`
+- `Zero Trust Write`
 
 ## Example Usage
 
 ```terraform
 resource "cloudflare_zero_trust_gateway_certificate" "example_zero_trust_gateway_certificate" {
   account_id = "699d98642c564d2e855e9661899b7252"
+  region = "wnam"
   validity_period_days = 1826
 }
 ```
@@ -28,7 +33,8 @@ resource "cloudflare_zero_trust_gateway_certificate" "example_zero_trust_gateway
 ### Optional
 
 - `activate` (Boolean) Whether to activate the certificate on Cloudflare's edge. When true, the certificate will be activated. When false, the certificate will be deactivated at the edge. This is a Terraform-only field and does not appear in the API response. Monitor `binding_status` for the activation status. Once a certificate is activated, you may use the certificate to intercept traffic
-- `validity_period_days` (Number) Sets the certificate validity period in days (range: 1-10,950 days / ~30 years). Defaults to 1,825 days (5 years). **Important**: This field is only settable during the certificate creation.  Certificates becomes immutable after creation - use the `/activate` and `/deactivate` endpoints to manage certificate lifecycle.
+- `region` (String) Pin the generated certificate authority's key material to one of the account's selected Data Localization Suite regions. **Important**: This field is only settable during certificate creation. Certificates become immutable after creation - use the `/activate` and `/deactivate` endpoints to manage certificate lifecycle.
+- `validity_period_days` (Number) Sets the certificate validity period in days (range: 1-10,950 days / ~30 years). Defaults to 1,825 days (5 years). **Important**: This field is only settable during the certificate creation. Certificates becomes immutable after creation - use the `/activate` and `/deactivate` endpoints to manage certificate lifecycle.
 
 ### Read-Only
 
@@ -42,7 +48,6 @@ Available values: "pending_deployment", "available", "pending_deletion", "inacti
 - `in_use` (Boolean) Indicate whether Gateway TLS interception uses this certificate (read-only). You cannot set this value directly. To configure interception, use the Gateway configuration setting named `certificate` (read-only).
 - `issuer_org` (String) Indicate the organization that issued the certificate (read-only).
 - `issuer_raw` (String) Provide the entire issuer field of the certificate (read-only).
-- `region` (String) Indicate the read-only region the certificate authority's key material is pinned to. Omitted for certificates that were created without a region.
 - `type` (String) Indicate the read-only certificate type, BYO-PKI (custom) or Gateway-managed.
 Available values: "custom", "gateway_managed".
 - `updated_at` (String)

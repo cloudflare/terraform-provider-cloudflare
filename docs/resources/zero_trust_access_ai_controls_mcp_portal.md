@@ -62,7 +62,7 @@ resource "cloudflare_zero_trust_access_ai_controls_mcp_portal" "example_zero_tru
 Available values: "off", "opt_in", "default_on", "enforced".
 - `description` (String) Optional description of the MCP portal.
 - `secure_web_gateway` (Boolean) Route outbound MCP traffic through Zero Trust Secure Web Gateway.
-- `servers` (Attributes Set) MCP servers attached to the portal and their portal-specific settings. (see [below for nested schema](#nestedatt--servers))
+- `servers` (Attributes List) MCP servers attached to the portal and their portal-specific settings. (see [below for nested schema](#nestedatt--servers))
 
 ### Read-Only
 

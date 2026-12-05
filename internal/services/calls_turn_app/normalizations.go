@@ -1,5 +1,10 @@
 package calls_turn_app
 
+import (
+	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/tidwall/gjson"
+)
+
 // normalizeCallsTURNKeyID copies uid → key_id when key_id is not set.
 //
 // The Calls TURN API returns the resource identifier as uid in the JSON
@@ -28,4 +33,29 @@ func normalizeCallsTURNKeyID(data *CallsTURNAppModel) {
 	if !data.UID.IsNull() && !data.UID.IsUnknown() {
 		data.KeyID = data.UID
 	}
+}
+
+// normalizeCallsTURNKey fills key from the create response's secret field.
+//
+// POST /calls/turn_keys returns the credential as "secret" (cffs
+// handlers/calls/turn_keys.go TURNKeyRESTResponse), but the spec this model
+// was generated from names it "key", so the decoder leaves key null. Once a
+// regeneration picks up the corrected spec, the decoder sets key itself and
+// this is a no-op.
+func normalizeCallsTURNKey(data *CallsTURNAppModel, body []byte) {
+	if data == nil || (!data.Key.IsNull() && !data.Key.IsUnknown()) {
+		return
+	}
+	if secret := gjson.GetBytes(body, "result.secret"); secret.Type == gjson.String {
+		data.Key = types.StringValue(secret.String())
+	}
+}
+
+// preserveCallsTURNKey keeps key from state. Only create returns the secret,
+// so a PUT response always leaves it null.
+func preserveCallsTURNKey(data *CallsTURNAppModel, state *CallsTURNAppModel) {
+	if data == nil || state == nil || (!data.Key.IsNull() && !data.Key.IsUnknown()) {
+		return
+	}
+	data.Key = state.Key
 }

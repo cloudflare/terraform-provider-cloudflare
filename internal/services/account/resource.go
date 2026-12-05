@@ -68,10 +68,15 @@ func (r *AccountResource) Create(ctx context.Context, req resource.CreateRequest
 		resp.Diagnostics.AddError("failed to serialize http request", err.Error())
 		return
 	}
+	params, err := newAccountParams()
+	if err != nil {
+		resp.Diagnostics.AddError("failed to generate idempotency key", err.Error())
+		return
+	}
 	res := new(http.Response)
 	_, err = r.client.Accounts.New(
 		ctx,
-		accounts.AccountNewParams{},
+		params,
 		option.WithRequestBody("application/json", dataBytes),
 		option.WithResponseBodyInto(&res),
 		option.WithMiddleware(logging.Middleware(ctx)),

@@ -3,13 +3,15 @@ page_title: "cloudflare_stream_caption_language Data Source - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Stream ReadStream Write
+  AI Search Index EngineStream Metadata ReadStream ReadStream Write
 ---
 
 # cloudflare_stream_caption_language (Data Source)
 
 Accepted Permissions
 
+- `AI Search Index Engine`
+- `Stream Metadata Read`
 - `Stream Read`
 - `Stream Write`
 

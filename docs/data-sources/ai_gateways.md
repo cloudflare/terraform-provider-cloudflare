@@ -3,15 +3,18 @@ page_title: "cloudflare_ai_gateways Data Source - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  AI Gateway ReadAI Gateway Write
+  AI Gateway Metadata ReadAI Gateway ReadAI Gateway WriteAI Search Index EngineAuto Rag Write Run Engine
 ---
 
 # cloudflare_ai_gateways (Data Source)
 
 Accepted Permissions
 
+- `AI Gateway Metadata Read`
 - `AI Gateway Read`
 - `AI Gateway Write`
+- `AI Search Index Engine`
+- `Auto Rag Write Run Engine`
 
 ## Example Usage
 
@@ -53,6 +56,7 @@ Available values: "fedramp-medium", "fedramp-high".
 Available values: "prefer", "require".
 - `guardrails` (Attributes) (see [below for nested schema](#nestedatt--result--guardrails))
 - `id` (String) Unique identifier of the AI Gateway within the account.
+- `internal_id` (String) Identifier of the AI Gateway that never changes and is never reused, even after the gateway is deleted. Accepted in place of the gateway ID in any gateway path.
 - `is_default` (Boolean)
 - `log_classification` (Boolean)
 - `log_management` (Number)
@@ -60,6 +64,7 @@ Available values: "prefer", "require".
 - `logpush` (Boolean)
 - `logpush_public_key` (String)
 - `modified_at` (String)
+- `multiprovider_enabled` (Boolean) Lets requests to a model use every provider that serves it. When off, a model uses only the providers it launched with, so a provider added later receives none of its traffic. A request that names providers (the cf-aig-allowed-providers header or routing.allowedProviders) can still use any of them. Model aliases (custom/) are not restricted.
 - `otel` (Attributes List) (see [below for nested schema](#nestedatt--result--otel))
 - `rate_limiting_interval` (Number)
 - `rate_limiting_limit` (Number)

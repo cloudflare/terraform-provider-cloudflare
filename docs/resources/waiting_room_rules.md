@@ -39,7 +39,7 @@ resource "cloudflare_waiting_room_rules" "example_waiting_room_rules" {
 
 ### Read-Only
 
-- `id` (String) The ID of the rule.
+- `id` (String) The ID of this resource.
 
 <a id="nestedatt--rules"></a>
 ### Nested Schema for `rules`

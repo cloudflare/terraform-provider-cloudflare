@@ -839,6 +839,39 @@ func testAccessPolicyBypassEmptySessionDurationConfig(resourceID, accountID stri
 	return acctest.LoadTestCase("accesspolicybypassemptysessionduration.tf", resourceID, accountID)
 }
 
+func TestAccCloudflareAccessPolicy_EmptyPurposeJustificationPrompt(t *testing.T) {
+	// Reproduces https://github.com/cloudflare/terraform-provider-cloudflare/issues/7478
+	// The API omits an empty purpose_justification_prompt, which planned an update on every run.
+	rnd := utils.GenerateRandomResourceName()
+	accountID := os.Getenv("CLOUDFLARE_ACCOUNT_ID")
+
+	resource.Test(t, resource.TestCase{
+		PreCheck: func() {
+			acctest.TestAccPreCheck(t)
+			acctest.TestAccPreCheck_AccountID(t)
+		},
+		ProtoV6ProviderFactories: acctest.TestAccProtoV6ProviderFactories,
+		CheckDestroy:             testAccCheckCloudflareZeroTrustAccessPolicyDestroy,
+		Steps: []resource.TestStep{
+			{
+				Config: testAccessPolicyEmptyPurposeJustificationPromptConfig(rnd, accountID),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PostApplyPostRefresh: []plancheck.PlanCheck{
+						plancheck.ExpectEmptyPlan(),
+					},
+				},
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue("cloudflare_zero_trust_access_policy."+rnd, tfjsonpath.New("purpose_justification_prompt"), knownvalue.StringExact("")),
+				},
+			},
+		},
+	})
+}
+
+func testAccessPolicyEmptyPurposeJustificationPromptConfig(resourceID, accountID string) string {
+	return acctest.LoadTestCase("accesspolicyemptypurposejustificationprompt.tf", resourceID, accountID)
+}
+
 func TestAccCloudflareAccessPolicy_DecisionTypes(t *testing.T) {
 	// Temporarily unset CLOUDFLARE_API_TOKEN if it is set as the Access
 	// service does not yet support the API tokens and it results in

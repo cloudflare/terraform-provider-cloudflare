@@ -25,6 +25,12 @@ func DataSourceSchema(ctx context.Context) schema.Schema {
 			Scopes: []string{
 				"Access: Apps and Policies Read",
 				"Access: Apps and Policies Write",
+				"Access: Policies Read",
+				"Access: Policies Write",
+				"Individual Access Policy Admin",
+				"Individual Access Policy Read",
+				"Zero Trust Read",
+				"Zero Trust Write",
 			},
 		}.String(),
 		Attributes: map[string]schema.Attribute{

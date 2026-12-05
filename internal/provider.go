@@ -176,6 +176,8 @@ import (
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/services/schema_validation_settings"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/services/secrets_store"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/services/secrets_store_secret"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/services/security_insights_configuration"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/services/security_txt"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/services/share"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/services/share_recipient"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/services/share_resource"
@@ -207,6 +209,7 @@ import (
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/services/vulnerability_scanner_credential"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/services/vulnerability_scanner_credential_set"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/services/vulnerability_scanner_target_environment"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/services/waf_payload_logging_key"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/services/waiting_room"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/services/waiting_room_event"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/services/waiting_room_rules"
@@ -353,6 +356,10 @@ type CloudflareProviderModel struct {
 	APIToken                types.String `tfsdk:"api_token" json:"api_token"`
 	UserAgentOperatorSuffix types.String `tfsdk:"user_agent_operator_suffix" json:"user_agent_operator_suffix"`
 	BaseURL                 types.String `tfsdk:"base_url" json:"base_url"`
+	RPS                     types.Int64  `tfsdk:"rps" json:"rps"`
+	Retries                 types.Int64  `tfsdk:"retries" json:"retries"`
+	MinBackoffSeconds       types.Int64  `tfsdk:"min_backoff" json:"min_backoff"`
+	MaxBackoffSeconds       types.Int64  `tfsdk:"max_backoff" json:"max_backoff"`
 }
 
 func (p *CloudflareProvider) Metadata(ctx context.Context, req provider.MetadataRequest, resp *provider.MetadataResponse) {
@@ -363,6 +370,10 @@ func (p *CloudflareProvider) Metadata(ctx context.Context, req provider.Metadata
 func ProviderSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
 		Attributes: map[string]schema.Attribute{
+			"rps":         clientPolicyAttribute("rps"),
+			"retries":     clientPolicyAttribute("retries"),
+			"min_backoff": clientPolicyAttribute("min_backoff"),
+			"max_backoff": clientPolicyAttribute("max_backoff"),
 			consts.EmailSchemaKey: schema.StringAttribute{
 				Optional:            true,
 				MarkdownDescription: fmt.Sprintf("A registered Cloudflare email address. Alternatively, can be configured using the `%s` environment variable. Required when using `api_key`. Conflicts with `api_token`.", consts.EmailEnvVarKey),
@@ -424,8 +435,15 @@ func (p *CloudflareProvider) Configure(ctx context.Context, req provider.Configu
 	var data CloudflareProviderModel
 
 	resp.Diagnostics.Append(req.Config.Get(ctx, &data)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
 
-	opts := []option.RequestOption{}
+	opts, diags := providerClientOptions(data)
+	resp.Diagnostics.Append(diags...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
 
 	if !data.BaseURL.IsNull() && !data.BaseURL.IsUnknown() {
 		opts = append(opts, option.WithBaseURL(data.BaseURL.ValueString()))
@@ -565,6 +583,7 @@ func (p *CloudflareProvider) Resources(ctx context.Context) []func() resource.Re
 		firewall_rule.NewResource,
 		access_rule.NewResource,
 		user_agent_blocking_rule.NewResource,
+		waf_payload_logging_key.NewResource,
 		healthcheck.NewResource,
 		keyless_certificate.NewResource,
 		log_explorer_dataset.NewResource,
@@ -760,6 +779,7 @@ func (p *CloudflareProvider) Resources(ctx context.Context) []func() resource.Re
 		sso_connector.NewResource,
 		oauth_client.NewResource,
 		cloud_connector_rules.NewResource,
+		security_txt.NewResource,
 		workflow.NewResource,
 		share.NewResource,
 		share_recipient.NewResource,
@@ -773,6 +793,7 @@ func (p *CloudflareProvider) Resources(ctx context.Context) []func() resource.Re
 		ai_search_namespace.NewResource,
 		ai_search_instance.NewResource,
 		ai_search_token.NewResource,
+		security_insights_configuration.NewResource,
 		custom_pages.NewResource,
 		custom_page_asset.NewResource,
 		secrets_store.NewResource,
@@ -900,6 +921,7 @@ func (p *CloudflareProvider) DataSources(ctx context.Context) []func() datasourc
 		access_rule.NewAccessRulesDataSource,
 		user_agent_blocking_rule.NewUserAgentBlockingRuleDataSource,
 		user_agent_blocking_rule.NewUserAgentBlockingRulesDataSource,
+		waf_payload_logging_key.NewWAFPayloadLoggingKeyDataSource,
 		healthcheck.NewHealthcheckDataSource,
 		healthcheck.NewHealthchecksDataSource,
 		keyless_certificate.NewKeylessCertificateDataSource,
@@ -1246,6 +1268,7 @@ func (p *CloudflareProvider) DataSources(ctx context.Context) []func() datasourc
 		oauth_scope.NewOAuthScopesDataSource,
 		cloud_connector_rules.NewCloudConnectorRulesDataSource,
 		botnet_feed_config_asn.NewBotnetFeedConfigASNDataSource,
+		security_txt.NewSecurityTXTDataSource,
 		workflow.NewWorkflowDataSource,
 		workflow.NewWorkflowsDataSource,
 		share.NewShareDataSource,
@@ -1267,6 +1290,7 @@ func (p *CloudflareProvider) DataSources(ctx context.Context) []func() datasourc
 		ai_search_instance.NewAISearchInstancesDataSource,
 		ai_search_token.NewAISearchTokenDataSource,
 		ai_search_token.NewAISearchTokensDataSource,
+		security_insights_configuration.NewSecurityInsightsConfigurationDataSource,
 		custom_pages.NewCustomPagesDataSource,
 		custom_pages.NewCustomPagesListDataSource,
 		custom_page_asset.NewCustomPageAssetDataSource,

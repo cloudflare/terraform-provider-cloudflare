@@ -41,7 +41,7 @@ Read-Only:
 - `id` (String) Identifier
 - `legacy_flags` (Attributes) Legacy account flags. (see [below for nested schema](#nestedatt--result--legacy_flags))
 - `managed_by` (Attributes) Parent container details (see [below for nested schema](#nestedatt--result--managed_by))
-- `name` (String) Account name
+- `name` (String) Account name. When creating or updating an account, the name is limited to 65 UTF-8 bytes.
 - `settings` (Attributes) Account settings (see [below for nested schema](#nestedatt--result--settings))
 - `type` (String) Available values: "standard", "enterprise".
 

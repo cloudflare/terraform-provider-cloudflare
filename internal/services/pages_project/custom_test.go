@@ -2,6 +2,7 @@ package pages_project
 
 import (
 	"context"
+	"reflect"
 	"testing"
 
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/customfield"
@@ -525,4 +526,251 @@ func TestMergeBuildConfigFromState_NilInputs(t *testing.T) {
 	mergeBuildConfigFromState(nil, nil)
 	mergeBuildConfigFromState(nil, &PagesProjectBuildConfigModel{})
 	mergeBuildConfigFromState(&PagesProjectBuildConfigModel{}, nil)
+}
+
+func newDeploymentConfigsForBindingTest(
+	t *testing.T,
+	secretValue string,
+	previewR2 *map[string]PagesProjectDeploymentConfigsPreviewR2BucketsModel,
+	productionR2 *map[string]PagesProjectDeploymentConfigsProductionR2BucketsModel,
+) customfield.NestedObject[PagesProjectDeploymentConfigsModel] {
+	t.Helper()
+	ctx := context.Background()
+
+	preview, d := customfield.NewObject(ctx, &PagesProjectDeploymentConfigsPreviewModel{
+		CompatibilityDate: types.StringValue("2024-01-17"),
+		EnvVars: &map[string]PagesProjectDeploymentConfigsPreviewEnvVarsModel{
+			"SECRET_KEY": {Type: types.StringValue("secret_text"), Value: types.StringValue(secretValue)},
+		},
+		R2Buckets: previewR2,
+	})
+	if d.HasError() {
+		t.Fatalf("unexpected diagnostics: %v", d)
+	}
+	production, d := customfield.NewObject(ctx, &PagesProjectDeploymentConfigsProductionModel{
+		CompatibilityDate: types.StringValue("2024-01-17"),
+		EnvVars: &map[string]PagesProjectDeploymentConfigsProductionEnvVarsModel{
+			"SECRET_KEY": {Type: types.StringValue("secret_text"), Value: types.StringValue(secretValue)},
+		},
+		R2Buckets: productionR2,
+	})
+	if d.HasError() {
+		t.Fatalf("unexpected diagnostics: %v", d)
+	}
+	configs, d := customfield.NewObject(ctx, &PagesProjectDeploymentConfigsModel{
+		Preview:    preview,
+		Production: production,
+	})
+	if d.HasError() {
+		t.Fatalf("unexpected diagnostics: %v", d)
+	}
+	return configs
+}
+
+// TestPreserveSecretEnvVars_ReadsBackBindingsAddedOutsideTerraform tests the read-back half of #7447.
+func TestPreserveSecretEnvVars_ReadsBackBindingsAddedOutsideTerraform(t *testing.T) {
+	ctx := context.Background()
+
+	state := newDeploymentConfigsForBindingTest(t, "my-secret-value", nil, nil)
+	api := newDeploymentConfigsForBindingTest(t, "",
+		&map[string]PagesProjectDeploymentConfigsPreviewR2BucketsModel{
+			"LIVE": {Name: types.StringValue("example-bucket")},
+		},
+		&map[string]PagesProjectDeploymentConfigsProductionR2BucketsModel{
+			"LIVE": {Name: types.StringValue("example-bucket")},
+		},
+	)
+
+	result, diags := PreserveSecretEnvVars(ctx, state, api)
+	if diags.HasError() {
+		t.Fatalf("unexpected diagnostics: %v", diags)
+	}
+
+	resultValue, _ := result.Value(ctx)
+	preview, _ := resultValue.Preview.Value(ctx)
+	production, _ := resultValue.Production.Value(ctx)
+
+	if preview.R2Buckets == nil || (*preview.R2Buckets)["LIVE"].Name.ValueString() != "example-bucket" {
+		t.Errorf("expected preview r2_buckets.LIVE from the API, got %v", preview.R2Buckets)
+	}
+	if production.R2Buckets == nil || (*production.R2Buckets)["LIVE"].Name.ValueString() != "example-bucket" {
+		t.Errorf("expected production r2_buckets.LIVE from the API, got %v", production.R2Buckets)
+	}
+
+	if got := (*preview.EnvVars)["SECRET_KEY"].Value.ValueString(); got != "my-secret-value" {
+		t.Errorf("expected preview secret value to be preserved, got %q", got)
+	}
+	if got := (*production.EnvVars)["SECRET_KEY"].Value.ValueString(); got != "my-secret-value" {
+		t.Errorf("expected production secret value to be preserved, got %q", got)
+	}
+}
+
+// TestPreserveSecretEnvVars_ReturnsSourceWhenBindingsMatch tests that unchanged bindings keep the source.
+func TestPreserveSecretEnvVars_ReturnsSourceWhenBindingsMatch(t *testing.T) {
+	ctx := context.Background()
+
+	previewR2 := func() *map[string]PagesProjectDeploymentConfigsPreviewR2BucketsModel {
+		return &map[string]PagesProjectDeploymentConfigsPreviewR2BucketsModel{
+			"LIVE": {Name: types.StringValue("example-bucket")},
+		}
+	}
+	productionR2 := func() *map[string]PagesProjectDeploymentConfigsProductionR2BucketsModel {
+		return &map[string]PagesProjectDeploymentConfigsProductionR2BucketsModel{
+			"LIVE": {Name: types.StringValue("example-bucket")},
+		}
+	}
+
+	state := newDeploymentConfigsForBindingTest(t, "my-secret-value", previewR2(), productionR2())
+	api := newDeploymentConfigsForBindingTest(t, "", previewR2(), productionR2())
+
+	result, diags := PreserveSecretEnvVars(ctx, state, api)
+	if diags.HasError() {
+		t.Fatalf("unexpected diagnostics: %v", diags)
+	}
+	if !result.Equal(state) {
+		t.Errorf("expected result to equal source when bindings match")
+	}
+}
+
+// TestPreserveSecretEnvVars_EmptyBindingMapMatchesNull tests that {} in the plan matches a missing map from the API.
+func TestPreserveSecretEnvVars_EmptyBindingMapMatchesNull(t *testing.T) {
+	ctx := context.Background()
+
+	plan := newDeploymentConfigsForBindingTest(t, "my-secret-value",
+		&map[string]PagesProjectDeploymentConfigsPreviewR2BucketsModel{},
+		&map[string]PagesProjectDeploymentConfigsProductionR2BucketsModel{},
+	)
+	api := newDeploymentConfigsForBindingTest(t, "", nil, nil)
+
+	result, diags := PreserveSecretEnvVars(ctx, plan, api)
+	if diags.HasError() {
+		t.Fatalf("unexpected diagnostics: %v", diags)
+	}
+	if !result.Equal(plan) {
+		t.Errorf("expected result to equal source when an empty binding map meets a null one")
+	}
+}
+
+// TestPreserveSecretEnvVars_NullAndEmptyBindingFieldMatch tests that a null optional field matches "" from the API.
+func TestPreserveSecretEnvVars_NullAndEmptyBindingFieldMatch(t *testing.T) {
+	ctx := context.Background()
+
+	state := newDeploymentConfigsForBindingTest(t, "my-secret-value",
+		&map[string]PagesProjectDeploymentConfigsPreviewR2BucketsModel{
+			"LIVE": {Name: types.StringValue("example-bucket"), Jurisdiction: types.StringNull()},
+		},
+		&map[string]PagesProjectDeploymentConfigsProductionR2BucketsModel{
+			"LIVE": {Name: types.StringValue("example-bucket"), Jurisdiction: types.StringNull()},
+		},
+	)
+	api := newDeploymentConfigsForBindingTest(t, "",
+		&map[string]PagesProjectDeploymentConfigsPreviewR2BucketsModel{
+			"LIVE": {Name: types.StringValue("example-bucket"), Jurisdiction: types.StringValue("")},
+		},
+		&map[string]PagesProjectDeploymentConfigsProductionR2BucketsModel{
+			"LIVE": {Name: types.StringValue("example-bucket"), Jurisdiction: types.StringValue("")},
+		},
+	)
+
+	result, diags := PreserveSecretEnvVars(ctx, state, api)
+	if diags.HasError() {
+		t.Fatalf("unexpected diagnostics: %v", diags)
+	}
+	if !result.Equal(state) {
+		t.Errorf("expected result to equal source when jurisdiction is null in state and \"\" from the API")
+	}
+}
+
+// TestPreserveSecretEnvVars_AddedBindingKeepsNullFieldsOnExistingBindings tests that the merge keeps nulls on unchanged bindings.
+func TestPreserveSecretEnvVars_AddedBindingKeepsNullFieldsOnExistingBindings(t *testing.T) {
+	ctx := context.Background()
+
+	state := newDeploymentConfigsForBindingTest(t, "my-secret-value",
+		&map[string]PagesProjectDeploymentConfigsPreviewR2BucketsModel{
+			"LIVE": {Name: types.StringValue("example-bucket"), Jurisdiction: types.StringNull()},
+		},
+		&map[string]PagesProjectDeploymentConfigsProductionR2BucketsModel{
+			"LIVE": {Name: types.StringValue("example-bucket"), Jurisdiction: types.StringNull()},
+		},
+	)
+	api := newDeploymentConfigsForBindingTest(t, "",
+		&map[string]PagesProjectDeploymentConfigsPreviewR2BucketsModel{
+			"LIVE":  {Name: types.StringValue("example-bucket"), Jurisdiction: types.StringValue("")},
+			"OTHER": {Name: types.StringValue("other-bucket"), Jurisdiction: types.StringValue("eu")},
+		},
+		&map[string]PagesProjectDeploymentConfigsProductionR2BucketsModel{
+			"LIVE":  {Name: types.StringValue("example-bucket"), Jurisdiction: types.StringValue("")},
+			"OTHER": {Name: types.StringValue("other-bucket"), Jurisdiction: types.StringValue("eu")},
+		},
+	)
+
+	result, diags := PreserveSecretEnvVars(ctx, state, api)
+	if diags.HasError() {
+		t.Fatalf("unexpected diagnostics: %v", diags)
+	}
+
+	resultValue, _ := result.Value(ctx)
+	preview, _ := resultValue.Preview.Value(ctx)
+	production, _ := resultValue.Production.Value(ctx)
+
+	if preview.R2Buckets == nil || len(*preview.R2Buckets) != 2 {
+		t.Fatalf("expected two preview r2_buckets, got %v", preview.R2Buckets)
+	}
+	if production.R2Buckets == nil || len(*production.R2Buckets) != 2 {
+		t.Fatalf("expected two production r2_buckets, got %v", production.R2Buckets)
+	}
+	if got := (*preview.R2Buckets)["LIVE"].Jurisdiction; !got.IsNull() {
+		t.Errorf("expected preview LIVE jurisdiction to stay null, got %v", got)
+	}
+	if got := (*production.R2Buckets)["LIVE"].Jurisdiction; !got.IsNull() {
+		t.Errorf("expected production LIVE jurisdiction to stay null, got %v", got)
+	}
+	if got := (*preview.R2Buckets)["OTHER"].Jurisdiction.ValueString(); got != "eu" {
+		t.Errorf("expected preview OTHER jurisdiction from the API, got %q", got)
+	}
+	if got := (*preview.EnvVars)["SECRET_KEY"].Value.ValueString(); got != "my-secret-value" {
+		t.Errorf("expected preview secret value to be preserved, got %q", got)
+	}
+}
+
+func TestBindingValuesEqual(t *testing.T) {
+	tests := []struct {
+		name     string
+		source   PagesProjectDeploymentConfigsPreviewServicesModel
+		dest     PagesProjectDeploymentConfigsPreviewServicesModel
+		expected bool
+	}{
+		{
+			name:     "null and empty string match",
+			source:   PagesProjectDeploymentConfigsPreviewServicesModel{Service: types.StringValue("worker"), Entrypoint: types.StringNull()},
+			dest:     PagesProjectDeploymentConfigsPreviewServicesModel{Service: types.StringValue("worker"), Entrypoint: types.StringValue("")},
+			expected: true,
+		},
+		{
+			name:     "different values differ",
+			source:   PagesProjectDeploymentConfigsPreviewServicesModel{Service: types.StringValue("worker"), Entrypoint: types.StringValue("A")},
+			dest:     PagesProjectDeploymentConfigsPreviewServicesModel{Service: types.StringValue("worker"), Entrypoint: types.StringValue("B")},
+			expected: false,
+		},
+		{
+			name:     "null and a value differ",
+			source:   PagesProjectDeploymentConfigsPreviewServicesModel{Service: types.StringValue("worker"), Entrypoint: types.StringNull()},
+			dest:     PagesProjectDeploymentConfigsPreviewServicesModel{Service: types.StringValue("worker"), Entrypoint: types.StringValue("A")},
+			expected: false,
+		},
+		{
+			name:     "unknown and empty string differ",
+			source:   PagesProjectDeploymentConfigsPreviewServicesModel{Service: types.StringValue("worker"), Environment: types.StringUnknown()},
+			dest:     PagesProjectDeploymentConfigsPreviewServicesModel{Service: types.StringValue("worker"), Environment: types.StringValue("")},
+			expected: false,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := bindingValuesEqual(reflect.ValueOf(tt.source), reflect.ValueOf(tt.dest)); got != tt.expected {
+				t.Errorf("bindingValuesEqual() = %v, want %v", got, tt.expected)
+			}
+		})
+	}
 }

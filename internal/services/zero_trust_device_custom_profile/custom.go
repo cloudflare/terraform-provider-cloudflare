@@ -66,6 +66,12 @@ func (r *ZeroTrustDeviceCustomProfileResource) ModifyPlan(ctx context.Context, r
 		plan.FallbackDomains = state.FallbackDomains
 	}
 
+	// gateway_unique_id is the account ID. The API sets it when it creates the
+	// profile, and no write can change it.
+	if plan.GatewayUniqueID.IsUnknown() {
+		plan.GatewayUniqueID = state.GatewayUniqueID
+	}
+
 	// Normalize unknown nested attributes in exclude/include entries.
 	// When a user specifies only `address` on an exclude entry, the `host`
 	// and `description` attributes become unknown at plan time because they

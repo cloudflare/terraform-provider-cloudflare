@@ -21,6 +21,12 @@ resource "cloudflare_zero_trust_device_custom_profile" "example_zero_trust_devic
   allow_mode_switch = true
   allow_updates = true
   allowed_to_leave = true
+  always_exclude = [{
+    foo = "bar"
+  }]
+  always_include = [{
+    foo = "bar"
+  }]
   auto_connect = 0
   browser_extension_config = {
     proxy_control = "unlocked"
@@ -35,12 +41,18 @@ resource "cloudflare_zero_trust_device_custom_profile" "example_zero_trust_devic
     description = "Example internal domains"
   }]
   enable_device_credential_authentication = false
+  enable_netbt = false
   enabled = true
   exclude = [{
     address = "192.0.2.0/24"
     description = "Exclude testing domains from the tunnel"
   }]
   exclude_office_ips = true
+  fallback_domains = [{
+    suffix = "example.com"
+    description = "Domain bypass for local development"
+    dns_server = ["1.1.1.1"]
+  }]
   global_acceleration = {
     api_endpoints = ["198.51.100.1:443"]
     enabled = true
@@ -63,6 +75,9 @@ resource "cloudflare_zero_trust_device_custom_profile" "example_zero_trust_devic
   service_mode_v2 = {
     mode = "proxy"
     port = 3000
+  }
+  speed_test_settings = {
+    foo = "bar"
   }
   support_url = "https://1.1.1.1/help"
   switch_locked = true
@@ -88,6 +103,8 @@ resource "cloudflare_zero_trust_device_custom_profile" "example_zero_trust_devic
 - `allow_mode_switch` (Boolean) Whether to allow the user to switch WARP between modes.
 - `allow_updates` (Boolean) Whether to receive update notifications when a new version of the client is available.
 - `allowed_to_leave` (Boolean) Whether to allow devices to leave the organization.
+- `always_exclude` (List of Map of String, Deprecated) Deprecated and unused. This field is ignored by the server.
+- `always_include` (List of Map of String, Deprecated) Deprecated and unused. This field is ignored by the server.
 - `auto_connect` (Number) The amount of time in seconds to reconnect after having been disabled.
 - `browser_extension_config` (Attributes) Browser extension proxy settings. Required when profile_type is browser_extension and invalid for WARP profiles. (see [below for nested schema](#nestedatt--browser_extension_config))
 - `captive_portal` (Number) Turn on the captive portal after the specified amount of time.
@@ -95,20 +112,22 @@ resource "cloudflare_zero_trust_device_custom_profile" "example_zero_trust_devic
 - `disable_auto_fallback` (Boolean) If the `dns_server` field of a fallback domain is not present, the client will fall back to a best guess of the default/system DNS resolvers unless this policy option is set to `true`.
 - `dns_search_suffixes` (Attributes List) List of DNS search suffixes to apply to clients. Suffixes are evaluated in order. Use an empty array to clear. (see [below for nested schema](#nestedatt--dns_search_suffixes))
 - `enable_device_credential_authentication` (Boolean) Determines whether the WARP client can silently reauthenticate the user with device credentials (Microsoft Entra) instead of prompting for browser-based reauthentication.
+- `enable_netbt` (Boolean) Determines whether NetBIOS over TCP/IP (NetBT) is enabled on the WARP tunnel interface. (Windows only). NetBT is disabled by default for security reasons.
 - `enabled` (Boolean) Whether the policy will be applied to matching devices.
 - `exclude` (Attributes List) List of routes excluded in the WARP client's tunnel. Both 'exclude' and 'include' cannot be set in the same request. (see [below for nested schema](#nestedatt--exclude))
 - `exclude_office_ips` (Boolean) Whether to add Microsoft IPs to Split Tunnel exclusions.
 - `global_acceleration` (Attributes) Global Acceleration settings for China. When configured, WARP clients connect to the Global Accelerator addresses instead of the default ones. Please contact your account representative to enable this feature on your account. See https://developers.cloudflare.com/china-network/concepts/global-acceleration/. (see [below for nested schema](#nestedatt--global_acceleration))
 - `include` (Attributes List) List of routes included in the WARP client's tunnel. Both 'exclude' and 'include' cannot be set in the same request. (see [below for nested schema](#nestedatt--include))
-- `lan_allow_minutes` (Number) The amount of time in minutes a user is allowed access to their LAN. A value of 0 will allow LAN access until the next WARP reconnection, such as a reboot or a laptop waking from sleep. Note that this field is omitted from the response if null or unset.
-- `lan_allow_subnet_size` (Number) The size of the subnet for the local access network. Note that this field is omitted from the response if null or unset.
+- `lan_allow_minutes` (Number) The amount of time in minutes a user is allowed access to their LAN. A value of 0 will allow LAN access until the next WARP reconnection, such as a reboot or a laptop waking from sleep. Set to null to unset.
+- `lan_allow_subnet_size` (Number) The size of the subnet for the local access network. Set to null to unset.
 - `match` (String) The wirefilter expression to match devices. Available values: "identity.email", "identity.groups.id", "identity.groups.name", "identity.groups.email", "identity.service_token_uuid", "identity.saml_attributes", "network", "os.name", "os.version", "device.tags".
 - `precedence` (Number) The precedence of the policy. Lower values indicate higher precedence. Policies will be evaluated in ascending order of this field.
-- `profile_type` (String) The client type to which the device settings profile applies. This field is set when the profile is created and cannot be changed.
+- `profile_type` (String) The client type to which the device settings profile applies. This field is set when the profile is created, cannot be changed, and is ignored on updates.
 Available values: "warp", "browser_extension".
 - `register_interface_ip_with_dns` (Boolean) Determines if the operating system will register WARP's local interface IP with your on-premises DNS server.
 - `sccm_vpn_boundary_support` (Boolean) Determines whether the WARP client indicates to SCCM that it is inside a VPN boundary. (Windows only).
 - `service_mode_v2` (Attributes) (see [below for nested schema](#nestedatt--service_mode_v2))
+- `speed_test_settings` (Map of String, Deprecated) Deprecated and unused. This field is ignored by the server.
 - `support_url` (String) The URL to launch when the Send Feedback button is clicked.
 - `switch_locked` (Boolean) Whether to allow the user to turn off the WARP switch and disconnect the client.
 - `tunnel_protocol` (String) Determines which tunnel protocol to use.

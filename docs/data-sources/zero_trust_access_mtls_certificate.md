@@ -3,7 +3,7 @@ page_title: "cloudflare_zero_trust_access_mtls_certificate Data Source - Cloudfl
 subcategory: ""
 description: |-
   Accepted Permissions
-  Access: Mutual TLS Certificates ReadAccess: Mutual TLS Certificates Write
+  Access: Mutual TLS Certificates ReadAccess: Mutual TLS Certificates WriteZero Trust ReadZero Trust Write
 ---
 
 # cloudflare_zero_trust_access_mtls_certificate (Data Source)
@@ -12,6 +12,8 @@ Accepted Permissions
 
 - `Access: Mutual TLS Certificates Read`
 - `Access: Mutual TLS Certificates Write`
+- `Zero Trust Read`
+- `Zero Trust Write`
 
 ## Example Usage
 

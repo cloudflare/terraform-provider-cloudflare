@@ -1,7 +1,6 @@
 package v500
 
 import (
-	"github.com/cloudflare/terraform-provider-cloudflare/internal/customfield"
 	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
@@ -170,7 +169,7 @@ type SourceResolveDNSInternallyModel struct {
 // This avoids duplication and ensures we match the exact structure.
 //
 // Note: We import the parent package types, which uses:
-// - customfield.NestedObject for rule_settings at root
+// - Pointers for rule_settings, schedule and expiration at root
 // - Pointers for all nested structures within rule_settings
 // ============================================================================
 
@@ -180,28 +179,28 @@ type SourceResolveDNSInternallyModel struct {
 // TargetZeroTrustGatewayPolicyModel is an alias to the actual v5 model.
 // This matches ZeroTrustGatewayPolicyModel from the parent package.
 type TargetZeroTrustGatewayPolicyModel struct {
-	ID            types.String                                      `tfsdk:"id"`
-	AccountID     types.String                                      `tfsdk:"account_id"`
-	Action        types.String                                      `tfsdk:"action"`
-	Name          types.String                                      `tfsdk:"name"`
-	Description   types.String                                      `tfsdk:"description"`
-	Filters       *[]types.String                                   `tfsdk:"filters"`
-	DevicePosture types.String                                      `tfsdk:"device_posture"`
-	Enabled       types.Bool                                        `tfsdk:"enabled"`
-	Identity      types.String                                      `tfsdk:"identity"`
-	Precedence    types.Int64                                       `tfsdk:"precedence"`
-	Traffic       types.String                                      `tfsdk:"traffic"`
-	Expiration    customfield.NestedObject[TargetExpirationModel]   `tfsdk:"expiration"`     // New in v5
-	RuleSettings  customfield.NestedObject[TargetRuleSettingsModel] `tfsdk:"rule_settings"`  // Changed from array to object
-	Schedule      customfield.NestedObject[TargetScheduleModel]     `tfsdk:"schedule"`       // New in v5
-	CreatedAt     timetypes.RFC3339                                 `tfsdk:"created_at"`     // New in v5
-	DeletedAt     timetypes.RFC3339                                 `tfsdk:"deleted_at"`     // New in v5
-	ReadOnly      types.Bool                                        `tfsdk:"read_only"`      // New in v5
-	Sharable      types.Bool                                        `tfsdk:"sharable"`       // New in v5
-	SourceAccount types.String                                      `tfsdk:"source_account"` // New in v5
-	UpdatedAt     timetypes.RFC3339                                 `tfsdk:"updated_at"`     // New in v5
-	Version       types.Int64                                       `tfsdk:"version"`        // Computed
-	WarningStatus types.String                                      `tfsdk:"warning_status"` // New in v5
+	ID            types.String             `tfsdk:"id"`
+	AccountID     types.String             `tfsdk:"account_id"`
+	Action        types.String             `tfsdk:"action"`
+	Name          types.String             `tfsdk:"name"`
+	Description   types.String             `tfsdk:"description"`
+	Filters       *[]types.String          `tfsdk:"filters"`
+	DevicePosture types.String             `tfsdk:"device_posture"`
+	Enabled       types.Bool               `tfsdk:"enabled"`
+	Identity      types.String             `tfsdk:"identity"`
+	Precedence    types.Int64              `tfsdk:"precedence"`
+	Traffic       types.String             `tfsdk:"traffic"`
+	Expiration    *TargetExpirationModel   `tfsdk:"expiration"`     // New in v5
+	RuleSettings  *TargetRuleSettingsModel `tfsdk:"rule_settings"`  // Changed from array to object
+	Schedule      *TargetScheduleModel     `tfsdk:"schedule"`       // New in v5
+	CreatedAt     timetypes.RFC3339        `tfsdk:"created_at"`     // New in v5
+	DeletedAt     timetypes.RFC3339        `tfsdk:"deleted_at"`     // New in v5
+	ReadOnly      types.Bool               `tfsdk:"read_only"`      // New in v5
+	Sharable      types.Bool               `tfsdk:"sharable"`       // New in v5
+	SourceAccount types.String             `tfsdk:"source_account"` // New in v5
+	UpdatedAt     timetypes.RFC3339        `tfsdk:"updated_at"`     // New in v5
+	Version       types.Int64              `tfsdk:"version"`        // Computed
+	WarningStatus types.String             `tfsdk:"warning_status"` // New in v5
 }
 
 // TargetExpirationModel represents expiration settings (new in v5).
@@ -234,7 +233,7 @@ type TargetRuleSettingsModel struct {
 	L4override                      *TargetL4overrideModel           `tfsdk:"l4override"`
 	NotificationSettings            *TargetNotificationSettingsModel `tfsdk:"notification_settings"`
 	OverrideHost                    types.String                     `tfsdk:"override_host"`
-	OverrideIPs                     customfield.List[types.String]   `tfsdk:"override_ips"`
+	OverrideIPs                     *[]types.String                  `tfsdk:"override_ips"`
 	PayloadLog                      *TargetPayloadLogModel           `tfsdk:"payload_log"`
 	Quarantine                      *TargetQuarantineModel           `tfsdk:"quarantine"` // New in v5
 	Redirect                        *TargetRedirectModel             `tfsdk:"redirect"`   // New in v5

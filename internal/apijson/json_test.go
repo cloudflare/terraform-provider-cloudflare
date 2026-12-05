@@ -8,6 +8,7 @@ import (
 	"math/big"
 	"reflect"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -1408,6 +1409,12 @@ func TestMarshalForPatch_AllFieldsUnknown(t *testing.T) {
 	}
 }
 
+type StructWithSkippedFields struct {
+	A        types.String `tfsdk:"a" json:"a"`
+	Skipped  types.String `tfsdk:"skipped" json:"-"`
+	Skipped2 types.Int64  `tfsdk:"skipped2" json:"-"`
+}
+
 var decode_from_value_tests = map[string]struct {
 	buf      string
 	starting any
@@ -1667,6 +1674,34 @@ var decode_from_value_tests = map[string]struct {
 		DateTimeCustom{
 			DateCustom:     time2time(time.Date(2006, time.January, 2, 0, 0, 0, 0, time.UTC)),
 			DateTimeCustom: timetypes.NewRFC3339Null(),
+		},
+	},
+
+	"tfsdk_skipped_fields_are_not_nulled_when_missing": {
+		`{"a":"new_value"}`,
+		StructWithSkippedFields{
+			A:        types.StringValue("existing_value"),
+			Skipped:  types.StringValue("keep"),
+			Skipped2: types.Int64Value(5),
+		},
+		StructWithSkippedFields{
+			A:        types.StringValue("new_value"),
+			Skipped:  types.StringValue("keep"),
+			Skipped2: types.Int64Value(5),
+		},
+	},
+
+	"tfsdk_skipped_fields_are_not_decoded_from_dash_key": {
+		`{"a":"new_value","-":"from_json"}`,
+		StructWithSkippedFields{
+			A:        types.StringValue("existing_value"),
+			Skipped:  types.StringValue("keep"),
+			Skipped2: types.Int64Value(5),
+		},
+		StructWithSkippedFields{
+			A:        types.StringValue("new_value"),
+			Skipped:  types.StringValue("keep"),
+			Skipped2: types.Int64Value(5),
 		},
 	},
 }
@@ -2985,4 +3020,133 @@ func TestCustomMarshalerForUpdate(t *testing.T) {
 			}
 		})
 	}
+}
+
+// Compiled encoders are cached for the life of the process, so these tests
+// start (and end) with an empty cache. Otherwise test order could warm or
+// poison the entries they depend on.
+func resetEncoderCache(t *testing.T) {
+	reset := func() {
+		encoders.Range(func(k, _ any) bool {
+			encoders.Delete(k)
+			return true
+		})
+	}
+	reset()
+	t.Cleanup(reset)
+}
+
+type patchCachePreviewBinding struct {
+	Name types.String `tfsdk:"name" json:"name,required"`
+}
+
+type patchCacheProductionBinding struct {
+	Name types.String `tfsdk:"name" json:"name,required"`
+}
+
+type patchCachePreview struct {
+	Buckets *map[string]patchCachePreviewBinding `tfsdk:"buckets" json:"buckets,optional"`
+}
+
+type patchCacheProduction struct {
+	Buckets *map[string]patchCacheProductionBinding `tfsdk:"buckets" json:"buckets,optional"`
+}
+
+type patchCacheConfigs struct {
+	Preview    customfield.NestedObject[patchCachePreview]    `tfsdk:"preview" json:"preview,optional"`
+	Production customfield.NestedObject[patchCacheProduction] `tfsdk:"production" json:"production,optional"`
+}
+
+// A nil map in state makes the pointer encoder encode the plan as a
+// non-patch. The encoders compiled for that must not turn back into patch
+// encoders afterwards and drop fields from the next new map entry.
+func TestMarshalForPatch_NewEntriesInTwoNilMaps(t *testing.T) {
+	resetEncoderCache(t)
+	ctx := context.Background()
+
+	state := patchCacheConfigs{
+		Preview:    customfield.NewObjectMust(ctx, &patchCachePreview{}),
+		Production: customfield.NewObjectMust(ctx, &patchCacheProduction{}),
+	}
+	plan := patchCacheConfigs{
+		Preview: customfield.NewObjectMust(ctx, &patchCachePreview{
+			Buckets: &map[string]patchCachePreviewBinding{"MY_BINDING": {Name: types.StringValue("bucket")}},
+		}),
+		Production: customfield.NewObjectMust(ctx, &patchCacheProduction{
+			Buckets: &map[string]patchCacheProductionBinding{"MY_BINDING": {Name: types.StringValue("bucket")}},
+		}),
+	}
+
+	raw, err := MarshalForPatch(plan, state)
+	if err != nil {
+		t.Fatalf("MarshalForPatch failed: %v", err)
+	}
+	expected := `{"preview":{"buckets":{"MY_BINDING":{"name":"bucket"}}},"production":{"buckets":{"MY_BINDING":{"name":"bucket"}}}}`
+	if string(raw) != expected {
+		t.Fatalf("expected\n%s\nbut got\n%s", expected, raw)
+	}
+}
+
+type patchCacheNullToValue struct {
+	Value types.String `tfsdk:"value" json:"value,optional"`
+}
+
+type patchCacheUnchanged struct {
+	Type types.String `tfsdk:"type" json:"type,required"`
+}
+
+// A MarshalForPatch that sets a string from null must not leave behind a
+// cached string encoder that omits unchanged values in a later
+// MarshalForUpdate of an unrelated type.
+func TestMarshalForUpdate_AfterPatchFromNull(t *testing.T) {
+	resetEncoderCache(t)
+
+	raw, err := MarshalForPatch(
+		patchCacheNullToValue{Value: types.StringValue("new")},
+		patchCacheNullToValue{Value: types.StringNull()},
+	)
+	if err != nil {
+		t.Fatalf("MarshalForPatch failed: %v", err)
+	}
+	if expected := `{"value":"new"}`; string(raw) != expected {
+		t.Fatalf("expected MarshalForPatch to produce\n%s\nbut got\n%s", expected, raw)
+	}
+
+	raw, err = MarshalForUpdate(
+		patchCacheUnchanged{Type: types.StringValue("self_hosted")},
+		patchCacheUnchanged{Type: types.StringValue("self_hosted")},
+	)
+	if err != nil {
+		t.Fatalf("MarshalForUpdate failed: %v", err)
+	}
+	if expected := `{"type":"self_hosted"}`; string(raw) != expected {
+		t.Fatalf("expected MarshalForUpdate to produce\n%s\nbut got\n%s", expected, raw)
+	}
+}
+
+// Terraform applies resources in parallel, so marshals share the encoder
+// cache across goroutines. Run with -race.
+func TestMarshalForPatch_Concurrent(t *testing.T) {
+	resetEncoderCache(t)
+
+	var wg sync.WaitGroup
+	for i := 0; i < 8; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for j := 0; j < 100; j++ {
+				for _, state := range []types.String{types.StringNull(), types.StringValue("old")} {
+					raw, err := MarshalForPatch(
+						patchCacheNullToValue{Value: types.StringValue("new")},
+						patchCacheNullToValue{Value: state},
+					)
+					if err != nil || string(raw) != `{"value":"new"}` {
+						t.Errorf(`expected {"value":"new"} but got %s (err %v)`, raw, err)
+						return
+					}
+				}
+			}
+		}()
+	}
+	wg.Wait()
 }

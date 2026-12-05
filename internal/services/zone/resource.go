@@ -88,6 +88,7 @@ func (r *ZoneResource) Create(ctx context.Context, req resource.CreateRequest, r
 		resp.Diagnostics.AddError("failed to deserialize http request", err.Error())
 		return
 	}
+	env.Result.Permissions = normalizePermissions(ctx, data.Permissions, env.Result.Permissions)
 	data = &env.Result
 
 	if data.ID.IsNull() || data.ID.ValueString() == "" {
@@ -162,6 +163,11 @@ func (r *ZoneResource) Update(ctx context.Context, req resource.UpdateRequest, r
 		resp.Diagnostics.AddError("failed to deserialize http request", err.Error())
 		return
 	}
+	priorPermissions := data.Permissions
+	if priorPermissions.IsUnknown() {
+		priorPermissions = state.Permissions
+	}
+	env.Result.Permissions = normalizePermissions(ctx, priorPermissions, env.Result.Permissions)
 	data = &env.Result
 
 	if data.ID.IsNull() || data.ID.ValueString() == "" {
@@ -227,6 +233,7 @@ func (r *ZoneResource) Read(ctx context.Context, req resource.ReadRequest, resp 
 		resp.Diagnostics.AddError("failed to deserialize http request", err.Error())
 		return
 	}
+	env.Result.Permissions = normalizePermissions(ctx, data.Permissions, env.Result.Permissions)
 	data = &env.Result
 
 	if data.ID.IsNull() || data.ID.ValueString() == "" {
@@ -318,6 +325,7 @@ func (r *ZoneResource) ImportState(ctx context.Context, req resource.ImportState
 		resp.Diagnostics.AddError("failed to deserialize http request", err.Error())
 		return
 	}
+	env.Result.Permissions = normalizePermissions(ctx, data.Permissions, env.Result.Permissions)
 	data = &env.Result
 
 	if data.ID.IsNull() || data.ID.ValueString() == "" {

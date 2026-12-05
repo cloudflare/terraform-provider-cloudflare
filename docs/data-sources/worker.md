@@ -44,7 +44,8 @@ data "cloudflare_worker" "example_worker" {
 
 - `created_on` (String) When the Worker was created.
 - `deployed_on` (String) When the Worker's most recent deployment was created. `null` if the Worker has never been deployed.
-- `id` (String) Identifier for the Worker, which can be ID or name.
+- `id` (String) Lookup identifier for the Worker, which can be ID or name. Use immutable_id for the immutable Worker ID returned by the API.
+- `immutable_id` (String) Immutable ID of the Worker returned by the API, independent of whether worker_id is an ID or name. Use this ID when scoping account API tokens to the Worker.
 - `logpush` (Boolean) Whether logpush is enabled for the Worker.
 - `name` (String) Name of the Worker.
 - `observability` (Attributes) Observability settings for the Worker. (see [below for nested schema](#nestedatt--observability))
@@ -71,12 +72,23 @@ Available values: "deployed_on", "updated_on", "created_on", "name".
 
 Read-Only:
 
+- `agents` (Attributes) Agents observability settings for the Worker. (see [below for nested schema](#nestedatt--observability--agents))
 - `enabled` (Boolean) Whether observability is enabled for the Worker.
 - `head_sampling_rate` (Number) The sampling rate for observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
 - `issues` (Attributes) Real-time Issues settings for the Worker. (see [below for nested schema](#nestedatt--observability--issues))
 - `logs` (Attributes) Log settings for the Worker. (see [below for nested schema](#nestedatt--observability--logs))
 - `redact_query_string` (Boolean) Whether query strings are removed from request URLs in logs and traces.
 - `traces` (Attributes) Trace settings for the Worker. (see [below for nested schema](#nestedatt--observability--traces))
+
+<a id="nestedatt--observability--agents"></a>
+### Nested Schema for `observability.agents`
+
+Read-Only:
+
+- `enabled` (Boolean) Whether Agents observability is enabled for the Worker.
+- `head_sampling_rate` (Number) The sampling rate for Agents observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
+- `persist` (Boolean) Whether Agents observability data is persisted for the Worker.
+
 
 <a id="nestedatt--observability--issues"></a>
 ### Nested Schema for `observability.issues`
@@ -159,12 +171,23 @@ Read-Only:
 
 Read-Only:
 
+- `agents` (Attributes) Agents observability settings for the Worker. (see [below for nested schema](#nestedatt--previews_base_config--observability--agents))
 - `enabled` (Boolean) Whether observability is enabled for the Worker.
 - `head_sampling_rate` (Number) The sampling rate for observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
 - `issues` (Attributes) Real-time Issues settings for the Worker. (see [below for nested schema](#nestedatt--previews_base_config--observability--issues))
 - `logs` (Attributes) Log settings for the Worker. (see [below for nested schema](#nestedatt--previews_base_config--observability--logs))
 - `redact_query_string` (Boolean) Whether query strings are removed from request URLs in logs and traces.
 - `traces` (Attributes) Trace settings for the Worker. (see [below for nested schema](#nestedatt--previews_base_config--observability--traces))
+
+<a id="nestedatt--previews_base_config--observability--agents"></a>
+### Nested Schema for `previews_base_config.observability.agents`
+
+Read-Only:
+
+- `enabled` (Boolean) Whether Agents observability is enabled for the Worker.
+- `head_sampling_rate` (Number) The sampling rate for Agents observability. From 0 to 1 (1 = 100%, 0.1 = 10%).
+- `persist` (Boolean) Whether Agents observability data is persisted for the Worker.
+
 
 <a id="nestedatt--previews_base_config--observability--issues"></a>
 ### Nested Schema for `previews_base_config.observability.issues`

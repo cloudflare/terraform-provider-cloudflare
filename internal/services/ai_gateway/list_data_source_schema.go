@@ -24,8 +24,11 @@ func ListDataSourceSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: schemata.Description{
 			Scopes: []string{
+				"AI Gateway Metadata Read",
 				"AI Gateway Read",
 				"AI Gateway Write",
+				"AI Search Index Engine",
+				"Auto Rag Write Run Engine",
 			},
 		}.String(),
 		Attributes: map[string]schema.Attribute{
@@ -68,6 +71,10 @@ func ListDataSourceSchema(ctx context.Context) schema.Schema {
 						"created_at": schema.StringAttribute{
 							Computed:   true,
 							CustomType: timetypes.RFC3339Type{},
+						},
+						"internal_id": schema.StringAttribute{
+							Description: "Identifier of the AI Gateway that never changes and is never reused, even after the gateway is deleted. Accepted in place of the gateway ID in any gateway path.",
+							Computed:    true,
 						},
 						"modified_at": schema.StringAttribute{
 							Computed:   true,
@@ -416,6 +423,10 @@ func ListDataSourceSchema(ctx context.Context) schema.Schema {
 						},
 						"logpush_public_key": schema.StringAttribute{
 							Computed: true,
+						},
+						"multiprovider_enabled": schema.BoolAttribute{
+							Description: "Lets requests to a model use every provider that serves it. When off, a model uses only the providers it launched with, so a provider added later receives none of its traffic. A request that names providers (the cf-aig-allowed-providers header or routing.allowedProviders) can still use any of them. Model aliases (custom/) are not restricted.",
+							Computed:    true,
 						},
 						"otel": schema.ListNestedAttribute{
 							Computed:   true,

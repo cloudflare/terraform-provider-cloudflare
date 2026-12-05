@@ -118,11 +118,22 @@ Read-Only:
 - `hostname` (String) The hostname of the destination. Matches a valid SNI served by an HTTPS origin.
 - `l4_protocol` (String) The L4 protocol of the destination. When omitted, both UDP and TCP traffic will match.
 Available values: "tcp", "udp".
+- `overrides` (Attributes List) Rules that override how Access handles requests to this destination. Each rule can make a matching path public, bypassing Access authentication. Overrides are supported for public destinations and Worker destinations. (see [below for nested schema](#nestedatt--destinations--overrides))
 - `port_range` (String) The port range of the destination. Can be a single port or a range of ports. When omitted, all ports will match.
 - `type` (String) Available values: "public", "private", "via_mcp_server_portal", "worker", "preview_worker", "all_workers", "all_preview_workers".
 - `uri` (String) The URI of the destination. Public destinations' URIs can include a domain and path with [wildcards](https://developers.cloudflare.com/cloudflare-one/policies/access/app-paths/).
 - `vnet_id` (String) The VNET ID to match the destination. When omitted, all VNETs will match.
 - `worker_id` (String) The ID of the Cloudflare Worker to protect with Access. Required when type is `worker` or `preview_worker`.
+
+<a id="nestedatt--destinations--overrides"></a>
+### Nested Schema for `destinations.overrides`
+
+Read-Only:
+
+- `behavior` (String) The behavior to apply to matching requests.
+Available value: "public".
+- `path_pattern` (String) The request path pattern to match. Wildcards (`*`) are supported, but each path segment may have at most one wildcard. Unlike the `uri` in public destinations, override path patterns do not implicitly cover subpaths; to do that, use a wildcard.
+
 
 
 <a id="nestedatt--footer_links"></a>

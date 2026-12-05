@@ -3,7 +3,7 @@ page_title: "cloudflare_zero_trust_access_policy Resource - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Access: Apps and Policies ReadAccess: Apps and Policies Write
+  Access: Apps and Policies ReadAccess: Apps and Policies WriteAccess: Policies ReadAccess: Policies WriteIndividual Access Policy AdminIndividual Access Policy ReadZero Trust ReadZero Trust Write
 ---
 
 # cloudflare_zero_trust_access_policy (Resource)
@@ -12,6 +12,12 @@ Accepted Permissions
 
 - `Access: Apps and Policies Read`
 - `Access: Apps and Policies Write`
+- `Access: Policies Read`
+- `Access: Policies Write`
+- `Individual Access Policy Admin`
+- `Individual Access Policy Read`
+- `Zero Trust Read`
+- `Zero Trust Write`
 
 ## Example Usage
 

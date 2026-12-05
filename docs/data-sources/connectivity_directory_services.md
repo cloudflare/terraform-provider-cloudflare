@@ -2,12 +2,17 @@
 page_title: "cloudflare_connectivity_directory_services Data Source - Cloudflare"
 subcategory: ""
 description: |-
-  
+  Accepted Permissions
+  Connectivity Directory AdminConnectivity Directory BindConnectivity Directory Read
 ---
 
 # cloudflare_connectivity_directory_services (Data Source)
 
+Accepted Permissions
 
+- `Connectivity Directory Admin`
+- `Connectivity Directory Bind`
+- `Connectivity Directory Read`
 
 ## Example Usage
 

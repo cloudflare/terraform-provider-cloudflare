@@ -24,6 +24,8 @@ func DataSourceSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: schemata.Description{
 			Scopes: []string{
+				"AI Search Index Engine",
+				"D1 Metadata Read",
 				"D1 Read",
 				"D1 Write",
 			},
@@ -114,6 +116,25 @@ func DataSourceSchema(ctx context.Context) schema.Schema {
 			"filter": schema.SingleNestedAttribute{
 				Optional: true,
 				Attributes: map[string]schema.Attribute{
+					"fields": schema.ListAttribute{
+						Description: "Comma-separated list of fields to include for each database. When omitted, every field except `recommendation_count` is returned.",
+						Optional:    true,
+						Validators: []validator.List{
+							listvalidator.ValueStringsAre(
+								stringvalidator.OneOfCaseInsensitive(
+									"uuid",
+									"name",
+									"created_at",
+									"version",
+									"jurisdiction",
+									"num_tables",
+									"file_size",
+									"recommendation_count",
+								),
+							),
+						},
+						ElementType: types.StringType,
+					},
 					"name": schema.StringAttribute{
 						Description: "a database name to search for.",
 						Optional:    true,

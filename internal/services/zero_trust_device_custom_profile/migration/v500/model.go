@@ -4,6 +4,7 @@ package v500
 
 import (
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/customfield"
+	"github.com/hashicorp/terraform-plugin-framework-jsontypes/jsontypes"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
@@ -67,6 +68,9 @@ type TargetCustomProfileModel struct {
 	DNSSearchSuffixes                    customfield.NestedObjectList[TargetCustomProfileDNSSearchSuffixesModel] `tfsdk:"dns_search_suffixes"`
 	Exclude                              customfield.NestedObjectList[TargetCustomProfileExcludeModel]           `tfsdk:"exclude"`
 	GlobalAcceleration                   customfield.NestedObject[TargetCustomProfileGlobalAccelerationModel]    `tfsdk:"global_acceleration"`
+	AlwaysExclude                        *[]*map[string]jsontypes.Normalized                                     `tfsdk:"always_exclude"`
+	AlwaysInclude                        *[]*map[string]jsontypes.Normalized                                     `tfsdk:"always_include"`
+	SpeedTestSettings                    *map[string]jsontypes.Normalized                                        `tfsdk:"speed_test_settings"`
 	Include                              customfield.NestedObjectList[TargetCustomProfileIncludeModel]           `tfsdk:"include"`
 	ServiceModeV2                        customfield.NestedObject[TargetCustomProfileServiceModeV2Model]         `tfsdk:"service_mode_v2"`
 	Default                              types.Bool                                                              `tfsdk:"default"`
@@ -77,6 +81,7 @@ type TargetCustomProfileModel struct {
 	UninstallProtection                  types.Bool                                                              `tfsdk:"uninstall_protection"`
 	BrowserExtensionConfig               *TargetCustomProfileBrowserExtensionConfigModel                         `tfsdk:"browser_extension_config"`
 	EnableDeviceCredentialAuthentication types.Bool                                                              `tfsdk:"enable_device_credential_authentication"`
+	EnableNetbt                          types.Bool                                                              `tfsdk:"enable_netbt"`
 }
 
 // TargetCustomProfileBrowserExtensionConfigModel represents the

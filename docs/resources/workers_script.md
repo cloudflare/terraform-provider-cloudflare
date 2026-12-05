@@ -114,6 +114,11 @@ resource "cloudflare_workers_script" "example_workers_script" {
     }
     observability = {
       enabled = true
+      agents = {
+        enabled = true
+        head_sampling_rate = 0.1
+        persist = true
+      }
       head_sampling_rate = 0.1
       issues = {
         enabled = true
@@ -194,7 +199,7 @@ value for a single entrypoint. (see [below for nested schema](#nestedatt--cache_
 - `migrations` (Attributes) Migrations to apply for Durable Objects associated with this Worker. (see [below for nested schema](#nestedatt--migrations))
 - `observability` (Attributes) Observability settings for the Worker. (see [below for nested schema](#nestedatt--observability))
 - `package_dependencies` (Attributes List) The list of npm packages that were installed and used when this Worker was built. (see [below for nested schema](#nestedatt--package_dependencies))
-- `placement` (Attributes) Configuration for [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement). Specify mode='smart' for Smart Placement, or one of region/hostname/host. (see [below for nested schema](#nestedatt--placement))
+- `placement` (Attributes) Configuration for [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement). Specify mode='smart' for Smart Placement, or mode='targeted' with one target for targeted placement. The top-level region, hostname and host are not supported. (see [below for nested schema](#nestedatt--placement))
 - `tail_consumers` (Attributes Set) List of Workers that will consume logs from the attached Worker. (see [below for nested schema](#nestedatt--tail_consumers))
 - `usage_model` (String) Usage model for the Worker invocations.
 Available values: "standard", "bundled", "unbound".
@@ -265,7 +270,7 @@ Required:
 
 - `name` (String) A JavaScript variable name for the binding.
 - `type` (String) The kind of resource that the binding provides.
-Available values: "ai", "ai_search", "ai_search_namespace", "messaging", "analytics_engine", "artifacts", "assets", "browser", "d1", "data_blob", "dispatch_namespace", "durable_object_namespace", "hyperdrive", "inherit", "images", "json", "kv_namespace", "media", "mtls_certificate", "plain_text", "pipelines", "k2", "queue", "ratelimit", "r2_bucket", "secret_text", "send_email", "service", "text_blob", "vectorize", "version_metadata", "secrets_store_secret", "flagship", "secret_key", "workflow", "wasm_module", "vpc_service", "vpc_network".
+Available values: "ai", "ai_search", "ai_search_namespace", "messaging", "analytics_engine", "artifacts", "assets", "browser", "d1", "data_blob", "dispatch_namespace", "durable_object_namespace", "hyperdrive", "inherit", "images", "json", "kv_namespace", "media", "mtls_certificate", "plain_text", "pipelines", "k2", "queue", "ratelimit", "r2_bucket", "secret_text", "send_email", "service", "text_blob", "vectorize", "version_metadata", "secrets_store_secret", "flagship", "secret_key", "workflow", "wasm_module", "vpc_service", "vpc_network", "worker_loader".
 
 Optional:
 
@@ -319,14 +324,23 @@ Available values: "eu", "fedramp", "fedramp-high", "us".
 
 Optional:
 
-- `params` (List of String) Pass information from the Dispatch Worker to the Outbound Worker through the parameters.
+- `params` (Attributes List) Pass information from the Dispatch Worker to the Outbound Worker through the parameters. (see [below for nested schema](#nestedatt--bindings--outbound--params))
 - `worker` (Attributes) Outbound worker. (see [below for nested schema](#nestedatt--bindings--outbound--worker))
+
+<a id="nestedatt--bindings--outbound--params"></a>
+### Nested Schema for `bindings.outbound.params`
+
+Required:
+
+- `name` (String) Name of the parameter.
+
 
 <a id="nestedatt--bindings--outbound--worker"></a>
 ### Nested Schema for `bindings.outbound.worker`
 
 Optional:
 
+- `entrypoint` (String) Entrypoint to invoke on the outbound worker.
 - `environment` (String) Environment of the outbound worker.
 - `service` (String) Name of the outbound worker.
 
@@ -500,10 +514,22 @@ Required:
 
 Optional:
 
+- `agents` (Attributes) Agents observability settings for the Worker. (see [below for nested schema](#nestedatt--observability--agents))
 - `head_sampling_rate` (Number) The sampling rate for incoming requests. From 0 to 1 (1 = 100%, 0.1 = 10%). Default is 1.
 - `issues` (Attributes) Real-time Issues settings for the Worker. (see [below for nested schema](#nestedatt--observability--issues))
 - `logs` (Attributes) Log settings for the Worker. (see [below for nested schema](#nestedatt--observability--logs))
+- `redact_query_string` (Boolean) Whether query strings are removed from request URLs in logs and traces.
 - `traces` (Attributes) Trace settings for the Worker. (see [below for nested schema](#nestedatt--observability--traces))
+
+<a id="nestedatt--observability--agents"></a>
+### Nested Schema for `observability.agents`
+
+Optional:
+
+- `enabled` (Boolean) Whether Agents observability is enabled for the Worker.
+- `head_sampling_rate` (Number) The sampling rate for Agents observability. From 0 to 1 (1 = 100%, 0.1 = 10%). Defaults to the root head_sampling_rate.
+- `persist` (Boolean) Whether Agents observability data is persisted for the Worker.
+
 
 <a id="nestedatt--observability--issues"></a>
 ### Nested Schema for `observability.issues`
@@ -557,25 +583,23 @@ Required:
 
 Optional:
 
-- `mode` (String) Enables [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement).
-
-Targeted placement mode.
+- `host` (String) Not supported: setting it fails validation. Use mode='targeted' and target = [{ host = "db.example.com:5432" }] instead.
+- `hostname` (String) Not supported: setting it fails validation. Use mode='targeted' and target = [{ hostname = "api.example.com" }] instead.
+- `mode` (String) Placement mode. "smart" enables [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement). "targeted" runs the Worker near the one entry in target, which is required.
 Available values: "smart", "targeted".
+- `region` (String) Not supported: setting it fails validation. Use mode='targeted' and target = [{ region = "aws:us-east-1" }] instead.
+- `target` (Attributes List) Array of placement targets (currently limited to single target). Requires mode='targeted'. (see [below for nested schema](#nestedatt--placement--target))
 
 Read-Only:
 
-- `host` (String) TCP host and port for targeted placement.
-- `hostname` (String) HTTP hostname for targeted placement.
 - `last_analyzed_at` (String) The last time the script was analyzed for [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement).
-- `region` (String) Cloud region for targeted placement in format 'provider:region'.
 - `status` (String) Status of [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement).
 Available values: "SUCCESS", "UNSUPPORTED_APPLICATION", "INSUFFICIENT_INVOCATIONS".
-- `target` (Attributes List) Array of placement targets (currently limited to single target). (see [below for nested schema](#nestedatt--placement--target))
 
 <a id="nestedatt--placement--target"></a>
 ### Nested Schema for `placement.target`
 
-Read-Only:
+Optional:
 
 - `host` (String) TCP host:port for targeted placement.
 - `hostname` (String) HTTP hostname for targeted placement.

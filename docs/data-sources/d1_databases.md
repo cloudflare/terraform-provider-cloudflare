@@ -3,13 +3,15 @@ page_title: "cloudflare_d1_databases Data Source - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  D1 ReadD1 Write
+  AI Search Index EngineD1 Metadata ReadD1 ReadD1 Write
 ---
 
 # cloudflare_d1_databases (Data Source)
 
 Accepted Permissions
 
+- `AI Search Index Engine`
+- `D1 Metadata Read`
 - `D1 Read`
 - `D1 Write`
 
@@ -18,6 +20,7 @@ Accepted Permissions
 ```terraform
 data "cloudflare_d1_databases" "example_d1_databases" {
   account_id = "023e105f4ecef8ad9ca31a8372d0c353"
+  fields = ["uuid"]
   name = "name"
 }
 ```
@@ -28,6 +31,7 @@ data "cloudflare_d1_databases" "example_d1_databases" {
 ### Optional
 
 - `account_id` (String) Account identifier tag.
+- `fields` (List of String) Comma-separated list of fields to include for each database. When omitted, every field except `recommendation_count` is returned.
 - `max_items` (Number) Max items to fetch, default: 1000
 - `name` (String) a database name to search for.
 
@@ -41,10 +45,18 @@ data "cloudflare_d1_databases" "example_d1_databases" {
 Read-Only:
 
 - `created_at` (String) Specifies the timestamp the resource was created as an ISO8601 string.
+- `file_size` (Number) The D1 database's size, in bytes.
 - `id` (String) D1 database identifier (UUID).
 - `jurisdiction` (String) Specify the location to restrict the D1 database to run and store data. If this option is present, the location hint is ignored.
 Available values: "eu", "fedramp", "us".
 - `name` (String) D1 database name.
+- `num_tables` (Number, Deprecated) The number of tables in the D1 database. This count is no longer accurate and should not be relied upon.
+- `recommendation_count` (Number) Number of current index recommendations for the database. To list them, use
+`GET /accounts/{account_id}/d1/insights/recommendations?database_id={database_id}`.
+
+Only returned when requested with `fields`. Left out of every database when D1 Insights
+is turned off for the account, or when the count is unavailable, so a missing value
+means unknown, not `0`.
 - `uuid` (String) D1 database identifier (UUID).
 - `version` (String)
 

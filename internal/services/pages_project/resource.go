@@ -100,7 +100,7 @@ func (r *PagesProjectResource) Create(ctx context.Context, req resource.CreateRe
 
 	// Normalize empty build_config and empty pointer slices to null before preserving env vars
 	var normDiags diag.Diagnostics
-	data, normDiags = NormalizeDeploymentConfigs(ctx, data)
+	data, normDiags = normalizeDeploymentConfigs(ctx, data, planDeploymentConfigs)
 	if normDiags.HasError() {
 		resp.Diagnostics.Append(normDiags...)
 		return
@@ -142,7 +142,13 @@ func (r *PagesProjectResource) Update(ctx context.Context, req resource.UpdateRe
 		return
 	}
 
-	dataBytes, err := data.MarshalJSONForUpdate(*state)
+	patchState, diags := StateForPatch(ctx, data, state)
+	resp.Diagnostics.Append(diags...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	dataBytes, err := data.MarshalJSONForUpdate(patchState)
 	if err != nil {
 		resp.Diagnostics.AddError("failed to serialize http request", err.Error())
 		return
@@ -174,7 +180,7 @@ func (r *PagesProjectResource) Update(ctx context.Context, req resource.UpdateRe
 
 	// Normalize empty pointer slices and structs to null before preserving env vars
 	var normDiags diag.Diagnostics
-	data, normDiags = NormalizeDeploymentConfigs(ctx, data)
+	data, normDiags = normalizeDeploymentConfigs(ctx, data, planDeploymentConfigs)
 	if normDiags.HasError() {
 		resp.Diagnostics.Append(normDiags...)
 		return
@@ -240,7 +246,7 @@ func (r *PagesProjectResource) Read(ctx context.Context, req resource.ReadReques
 
 	// Normalize empty pointer slices to null before preserving env vars
 	var normDiags diag.Diagnostics
-	data, normDiags = NormalizeDeploymentConfigs(ctx, data)
+	data, normDiags = normalizeDeploymentConfigs(ctx, data, stateDeploymentConfigs)
 	if normDiags.HasError() {
 		resp.Diagnostics.Append(normDiags...)
 		return
@@ -356,19 +362,10 @@ func (r *PagesProjectResource) ModifyPlan(ctx context.Context, req resource.Modi
 		return
 	}
 
-	// Preserve computed-only and computed_optional fields from state during refresh
-	// These fields are marked as Computed or ComputedOptional in the schema and should
-	// not change during a refresh unless the user explicitly updates the configuration
-
-	// Preserve canonical_deployment if it's unknown in the plan but present in state
-	if plan.CanonicalDeployment.IsUnknown() && !state.CanonicalDeployment.IsNull() {
-		plan.CanonicalDeployment = state.CanonicalDeployment
-	}
-
-	// Preserve latest_deployment if it's unknown in the plan but present in state
-	if plan.LatestDeployment.IsUnknown() && !state.LatestDeployment.IsNull() {
-		plan.LatestDeployment = state.LatestDeployment
-	}
+	// Keep deployment_configs and build_config from state when the plan omits
+	// them, and the computed fields below when the plan leaves them unknown.
+	// canonical_deployment and latest_deployment are not copied: they change
+	// whenever a deployment advances (#7303).
 
 	// Preserve deployment_configs if it's unknown or null in the plan but present in state.
 	// This prevents drift when user omits deployment_configs (issue #5928).
@@ -416,6 +413,16 @@ func (r *PagesProjectResource) ModifyPlan(ctx context.Context, req resource.Modi
 	}
 
 	resp.Diagnostics.Append(resp.Plan.Set(ctx, plan)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	PlanServiceEnvironmentsFromState(ctx, req, resp)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	PlanStateWhenUnchanged(ctx, req, resp)
 }
 
 // mergeBuildConfigFromState merges unknown or null fields from state into plan.
@@ -450,6 +457,10 @@ func mergeBuildConfigFromState(plan, state *PagesProjectBuildConfigModel) {
 // NormalizeDeploymentConfigs normalizes empty pointer slices to null
 // to match API behavior and prevent drift during import/refresh
 func NormalizeDeploymentConfigs(ctx context.Context, data *PagesProjectModel) (*PagesProjectModel, diag.Diagnostics) {
+	return normalizeDeploymentConfigs(ctx, data, customfield.NullObject[PagesProjectDeploymentConfigsModel](ctx))
+}
+
+func normalizeDeploymentConfigs(ctx context.Context, data *PagesProjectModel, sourceConfigs customfield.NestedObject[PagesProjectDeploymentConfigsModel]) (*PagesProjectModel, diag.Diagnostics) {
 	var diags diag.Diagnostics
 
 	if data == nil {
@@ -519,6 +530,31 @@ func NormalizeDeploymentConfigs(ctx context.Context, data *PagesProjectModel) (*
 
 		previewModified := false
 		productionModified := false
+		var sourcePreview *PagesProjectDeploymentConfigsPreviewModel
+		var sourceProduction *PagesProjectDeploymentConfigsProductionModel
+
+		if !sourceConfigs.IsNull() && !sourceConfigs.IsUnknown() {
+			source, d := sourceConfigs.Value(ctx)
+			diags.Append(d...)
+
+			if diags.HasError() {
+				return data, diags
+			}
+
+			if !source.Preview.IsNull() && !source.Preview.IsUnknown() {
+				sourcePreview, d = source.Preview.Value(ctx)
+				diags.Append(d...)
+			}
+
+			if !source.Production.IsNull() && !source.Production.IsUnknown() {
+				sourceProduction, d = source.Production.Value(ctx)
+				diags.Append(d...)
+			}
+
+			if diags.HasError() {
+				return data, diags
+			}
+		}
 
 		// Normalize Preview config
 		if !configsValue.Preview.IsNull() && !configsValue.Preview.IsUnknown() {
@@ -533,9 +569,13 @@ func NormalizeDeploymentConfigs(ctx context.Context, data *PagesProjectModel) (*
 				previewModified = true
 			}
 
-			// Normalize empty placement to null
-			if previewValue.Placement != nil && (previewValue.Placement.Mode.IsNull() || previewValue.Placement.Mode.ValueString() == "") {
+			if previewValue.Placement == nil || previewValue.Placement.Mode.IsNull() || previewValue.Placement.Mode.ValueString() == "" {
 				previewValue.Placement = nil
+
+				if sourcePreview != nil && sourcePreview.Placement != nil && !sourcePreview.Placement.Mode.IsUnknown() && (sourcePreview.Placement.Mode.IsNull() || sourcePreview.Placement.Mode.ValueString() == "") {
+					previewValue.Placement = sourcePreview.Placement
+				}
+
 				previewModified = true
 			}
 
@@ -566,9 +606,13 @@ func NormalizeDeploymentConfigs(ctx context.Context, data *PagesProjectModel) (*
 				productionModified = true
 			}
 
-			// Normalize empty placement to null
-			if productionValue.Placement != nil && (productionValue.Placement.Mode.IsNull() || productionValue.Placement.Mode.ValueString() == "") {
+			if productionValue.Placement == nil || productionValue.Placement.Mode.IsNull() || productionValue.Placement.Mode.ValueString() == "" {
 				productionValue.Placement = nil
+
+				if sourceProduction != nil && sourceProduction.Placement != nil && !sourceProduction.Placement.Mode.IsUnknown() && (sourceProduction.Placement.Mode.IsNull() || sourceProduction.Placement.Mode.ValueString() == "") {
+					productionValue.Placement = sourceProduction.Placement
+				}
+
 				productionModified = true
 			}
 

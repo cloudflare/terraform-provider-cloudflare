@@ -41,11 +41,11 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 							Required:    true,
 						},
 						"description": schema.StringAttribute{
-							Description: "A description of the fallback domain, displayed in the client UI.",
+							Description: "A description of the fallback domain, displayed in the client UI. Null is treated as an empty description.",
 							Optional:    true,
 						},
 						"dns_server": schema.ListAttribute{
-							Description: "A list of IP addresses to handle domain resolution.",
+							Description: "A list of IP addresses to handle domain resolution. Null is treated as an empty list.",
 							Optional:    true,
 							ElementType: types.StringType,
 						},

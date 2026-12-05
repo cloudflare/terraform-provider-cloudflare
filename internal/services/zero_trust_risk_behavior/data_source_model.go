@@ -17,7 +17,7 @@ type ZeroTrustRiskBehaviorResultDataSourceEnvelope struct {
 }
 
 type ZeroTrustRiskBehaviorDataSourceModel struct {
-	AccountID types.String                                                               `tfsdk:"account_id" path:"account_id,optional"`
+	AccountID types.String                                                               `tfsdk:"account_id" path:"account_id,required"`
 	Behaviors customfield.NestedObjectMap[ZeroTrustRiskBehaviorBehaviorsDataSourceModel] `tfsdk:"behaviors" json:"behaviors,computed"`
 }
 
@@ -33,5 +33,6 @@ type ZeroTrustRiskBehaviorBehaviorsDataSourceModel struct {
 	Description types.String `tfsdk:"description" json:"description,computed"`
 	Enabled     types.Bool   `tfsdk:"enabled" json:"enabled,computed"`
 	Name        types.String `tfsdk:"name" json:"name,computed"`
+	Points      types.Int64  `tfsdk:"points" json:"points,computed"`
 	RiskLevel   types.String `tfsdk:"risk_level" json:"risk_level,computed"`
 }

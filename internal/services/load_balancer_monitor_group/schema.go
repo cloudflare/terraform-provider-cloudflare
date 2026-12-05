@@ -5,6 +5,7 @@ package load_balancer_monitor_group
 import (
 	"context"
 
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/schemata"
 	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -16,6 +17,12 @@ var _ resource.ResourceWithConfigValidators = (*LoadBalancerMonitorGroupResource
 
 func ResourceSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
+		MarkdownDescription: schemata.Description{
+			Scopes: []string{
+				"Load Balancing: Monitors and Pools Read",
+				"Load Balancing: Monitors and Pools Write",
+			},
+		}.String(),
 		Version: 500,
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
@@ -54,10 +61,9 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 							Required:    true,
 						},
 						"created_at": schema.StringAttribute{
-							Description:   "The timestamp of when the monitor was added to the group",
-							Computed:      true,
-							CustomType:    timetypes.RFC3339Type{},
-							PlanModifiers: []planmodifier.String{stringplanmodifier.UseNonNullStateForUnknown()},
+							Description: "The timestamp of when the monitor was added to the group",
+							Computed:    true,
+							CustomType:  timetypes.RFC3339Type{},
 						},
 						"updated_at": schema.StringAttribute{
 							Description: "The timestamp of when the monitor group member was last updated",

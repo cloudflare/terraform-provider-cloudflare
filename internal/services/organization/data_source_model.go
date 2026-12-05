@@ -129,13 +129,13 @@ type OrganizationProfileDataSourceModel struct {
 }
 
 type OrganizationFindOneByDataSourceModel struct {
-	ID         *[]types.String                         `tfsdk:"id" query:"id,computed"`
-	Containing *OrganizationsContainingDataSourceModel `tfsdk:"containing" query:"containing,optional"`
-	Direction  types.String                            `tfsdk:"direction" query:"direction,optional"`
-	Member     *OrganizationsMemberDataSourceModel     `tfsdk:"member" query:"member,optional"`
-	Name       *OrganizationsNameDataSourceModel       `tfsdk:"name" query:"name,optional"`
-	OrderBy    types.String                            `tfsdk:"order_by" query:"order_by,optional"`
-	PageSize   types.Int64                             `tfsdk:"page_size" query:"page_size,optional"`
-	PageToken  types.String                            `tfsdk:"page_token" query:"page_token,optional"`
-	Parent     *OrganizationsParentDataSourceModel     `tfsdk:"parent" query:"parent,computed"`
+	ID         *[]types.String                          `tfsdk:"id" query:"id,optional"`
+	Containing *OrganizationsContainingDataSourceModel  `tfsdk:"containing" query:"containing,optional"`
+	Direction  types.String                             `tfsdk:"direction" query:"direction,optional"`
+	Member     *OrganizationsMemberDataSourceModel      `tfsdk:"member" query:"member,optional"`
+	Name       *OrganizationsNameDataSourceModel        `tfsdk:"name" query:"name,optional"`
+	OrderBy    types.String                             `tfsdk:"order_by" query:"order_by,optional"`
+	PageSize   types.Int64                              `tfsdk:"page_size" query:"page_size,optional"`
+	PageToken  types.String                             `tfsdk:"page_token" query:"page_token,optional"`
+	Parent     *OrganizationsQueryParentDataSourceModel `tfsdk:"parent" query:"parent,optional"`
 }

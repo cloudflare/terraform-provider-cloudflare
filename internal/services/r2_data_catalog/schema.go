@@ -25,6 +25,7 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 			Scopes: []string{
 				"Workers R2 Data Catalog Read",
 				"Workers R2 Data Catalog Write",
+				"Workers R2 SQL Read",
 			},
 		}.String(),
 		Version: 500,
@@ -58,6 +59,10 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 			},
 			"bucket": schema.StringAttribute{
 				Description: "Specifies the associated R2 bucket name.",
+				Computed:    true,
+			},
+			"catalog_uri": schema.StringAttribute{
+				Description: "Specifies the Iceberg REST catalog URI that clients use to connect to the catalog.",
 				Computed:    true,
 			},
 			"credential_status": schema.StringAttribute{

@@ -17,6 +17,7 @@ func DataSourceSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: schemata.Description{
 			Scopes: []string{
+				"Stream Metadata Read",
 				"Stream Read",
 				"Stream Write",
 			},
@@ -36,7 +37,8 @@ func DataSourceSchema(ctx context.Context) schema.Schema {
 				CustomType:  timetypes.RFC3339Type{},
 			},
 			"key_id": schema.StringAttribute{
-				Description: "The unique identifier for the signing key.",
+				Description: "The unique identifier for the signing key. Set it to select a key of the account. When it is not set, the account's only key is used. It is required when the account has several keys, since none is preferred.",
+				Optional:    true,
 				Computed:    true,
 			},
 		},

@@ -3,13 +3,17 @@ page_title: "cloudflare_managed_transforms Data Source - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Account Rulesets ReadAccount Rulesets WriteAccount WAF ReadAccount WAF WriteBot Management ReadBot Management WriteCache Settings ReadCache Settings WriteConfig Settings ReadConfig Settings WriteCustom Errors ReadCustom Errors WriteDynamic URL Redirects ReadDynamic URL Redirects WriteHTTP DDoS Managed Ruleset ReadHTTP DDoS Managed Ruleset WriteL4 DDoS Managed Ruleset ReadL4 DDoS Managed Ruleset WriteLogs ReadLogs WriteMagic Firewall ReadMagic Firewall WriteManaged headers ReadManaged headers WriteMass URL Redirects ReadMass URL Redirects WriteOrigin ReadOrigin WriteResponse Compression ReadResponse Compression WriteSanitize ReadSanitize WriteSelect Configuration ReadSelect Configuration WriteTransform Rules ReadTransform Rules WriteZone Transform Rules ReadZone Transform Rules WriteZone WAF ReadZone WAF Write
+  Account Custom Error Rules ReadAccount Custom Error Rules WriteAccount Custom Pages ReadAccount Custom Pages WriteAccount Rulesets ReadAccount Rulesets WriteAccount WAF ReadAccount WAF WriteBot Management ReadBot Management WriteCache Settings ReadCache Settings WriteConfig Settings ReadConfig Settings WriteCustom Errors ReadCustom Errors WriteCustom Pages ReadCustom Pages WriteDynamic URL Redirects ReadDynamic URL Redirects WriteHTTP DDoS Managed Ruleset ReadHTTP DDoS Managed Ruleset WriteL4 DDoS Managed Ruleset ReadL4 DDoS Managed Ruleset WriteLogs ReadLogs WriteMagic Firewall ReadMagic Firewall WriteManaged headers ReadManaged headers WriteMass URL Redirects ReadMass URL Redirects WriteOrigin ReadOrigin WriteResponse Compression ReadResponse Compression WriteSanitize ReadSanitize WriteSelect Configuration ReadSelect Configuration WriteTransform Rules ReadTransform Rules WriteZone Transform Rules ReadZone Transform Rules WriteZone WAF ReadZone WAF Write
 ---
 
 # cloudflare_managed_transforms (Data Source)
 
 Accepted Permissions
 
+- `Account Custom Error Rules Read`
+- `Account Custom Error Rules Write`
+- `Account Custom Pages Read`
+- `Account Custom Pages Write`
 - `Account Rulesets Read`
 - `Account Rulesets Write`
 - `Account WAF Read`
@@ -22,6 +26,8 @@ Accepted Permissions
 - `Config Settings Write`
 - `Custom Errors Read`
 - `Custom Errors Write`
+- `Custom Pages Read`
+- `Custom Pages Write`
 - `Dynamic URL Redirects Read`
 - `Dynamic URL Redirects Write`
 - `HTTP DDoS Managed Ruleset Read`

@@ -14,6 +14,9 @@ var _ datasource.DataSourceWithConfigValidators = (*ZeroTrustDeviceSettingsDataS
 func DataSourceSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
 		Attributes: map[string]schema.Attribute{
+			"id": schema.StringAttribute{
+				Computed: true,
+			},
 			"account_id": schema.StringAttribute{
 				Optional:    true,
 			},

@@ -8,6 +8,36 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 )
 
+func normalizeCertificate(s string) string {
+	return strings.TrimRight(strings.ReplaceAll(s, "\r\n", "\n"), "\n")
+}
+
+// UseStateForCertificateSemanticEquality returns a plan modifier that plans the
+// state value when the configured certificate differs from it only in line
+// endings or trailing newlines. Place it before RequiresReplaceIfNotCertificateSemantic.
+func UseStateForCertificateSemanticEquality() planmodifier.String {
+	return certificateSemanticEqualityModifier{}
+}
+
+type certificateSemanticEqualityModifier struct{}
+
+func (m certificateSemanticEqualityModifier) Description(_ context.Context) string {
+	return "Keeps the state value when the certificate differs only in line endings or trailing newlines."
+}
+
+func (m certificateSemanticEqualityModifier) MarkdownDescription(ctx context.Context) string {
+	return m.Description(ctx)
+}
+
+func (m certificateSemanticEqualityModifier) PlanModifyString(_ context.Context, req planmodifier.StringRequest, resp *planmodifier.StringResponse) {
+	if req.ConfigValue.IsNull() || req.ConfigValue.IsUnknown() || req.StateValue.IsNull() || req.StateValue.IsUnknown() {
+		return
+	}
+	if normalizeCertificate(req.ConfigValue.ValueString()) == normalizeCertificate(req.StateValue.ValueString()) {
+		resp.PlanValue = req.StateValue
+	}
+}
+
 // RequiresReplaceIfNotCertificateSemantic returns a plan modifier that conditionally requires
 // resource replacement if:
 //

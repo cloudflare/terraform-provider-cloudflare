@@ -92,6 +92,7 @@ type AISearchInstanceIndexMethodModel struct {
 }
 
 type AISearchInstanceIndexingOptionsModel struct {
+	FileSummary      types.Bool   `tfsdk:"file_summary" json:"file_summary,computed_optional"`
 	KeywordTokenizer types.String `tfsdk:"keyword_tokenizer" json:"keyword_tokenizer,computed_optional"`
 	UseOCR           types.Bool   `tfsdk:"use_ocr" json:"use_ocr,computed_optional"`
 }
@@ -137,11 +138,17 @@ type AISearchInstanceRetrievalOptionsBoostByModel struct {
 }
 
 type AISearchInstanceSourceParamsModel struct {
+	D1             *AISearchInstanceSourceParamsD1Model                                  `tfsdk:"d1" json:"d1,optional"`
 	ExcludeItems   *[]types.String                                                       `tfsdk:"exclude_items" json:"exclude_items,optional"`
 	IncludeItems   *[]types.String                                                       `tfsdk:"include_items" json:"include_items,optional"`
 	Prefix         types.String                                                          `tfsdk:"prefix" json:"prefix,optional"`
 	R2Jurisdiction types.String                                                          `tfsdk:"r2_jurisdiction" json:"r2_jurisdiction,computed_optional"`
 	WebCrawler     customfield.NestedObject[AISearchInstanceSourceParamsWebCrawlerModel] `tfsdk:"web_crawler" json:"web_crawler,computed_optional"`
+}
+
+type AISearchInstanceSourceParamsD1Model struct {
+	Query    types.String `tfsdk:"query" json:"query,required"`
+	Template types.String `tfsdk:"template" json:"template,computed_optional"`
 }
 
 type AISearchInstanceSourceParamsWebCrawlerModel struct {
@@ -160,11 +167,12 @@ type AISearchInstanceSourceParamsWebCrawlerDiscoverOptionsModel struct {
 }
 
 type AISearchInstanceSourceParamsWebCrawlerParseOptionsModel struct {
-	ContentSelector     *[]*AISearchInstanceSourceParamsWebCrawlerParseOptionsContentSelectorModel `tfsdk:"content_selector" json:"content_selector,optional"`
-	IncludeHeaders      *map[string]types.String                                                   `tfsdk:"include_headers" json:"include_headers,optional"`
-	IncludeImages       types.Bool                                                                 `tfsdk:"include_images" json:"include_images,computed_optional"`
-	SpecificSitemaps    *[]types.String                                                            `tfsdk:"specific_sitemaps" json:"specific_sitemaps,optional"`
-	UseBrowserRendering types.Bool                                                                 `tfsdk:"use_browser_rendering" json:"use_browser_rendering,computed_optional"`
+	BrowserRenderingWaitUntil types.String                                                               `tfsdk:"browser_rendering_wait_until" json:"browser_rendering_wait_until,optional"`
+	ContentSelector           *[]*AISearchInstanceSourceParamsWebCrawlerParseOptionsContentSelectorModel `tfsdk:"content_selector" json:"content_selector,optional"`
+	IncludeHeaders            *map[string]types.String                                                   `tfsdk:"include_headers" json:"include_headers,optional"`
+	IncludeImages             types.Bool                                                                 `tfsdk:"include_images" json:"include_images,computed_optional"`
+	SpecificSitemaps          *[]types.String                                                            `tfsdk:"specific_sitemaps" json:"specific_sitemaps,optional"`
+	UseBrowserRendering       types.Bool                                                                 `tfsdk:"use_browser_rendering" json:"use_browser_rendering,computed_optional"`
 }
 
 type AISearchInstanceSourceParamsWebCrawlerParseOptionsContentSelectorModel struct {

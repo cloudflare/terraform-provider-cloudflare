@@ -14,9 +14,12 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/listdefault"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/objectdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
+	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
 var _ resource.ResourceWithConfigValidators = (*ZeroTrustDNSLocationResource)(nil)
@@ -47,7 +50,9 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 			},
 			"dns64_enabled": schema.BoolAttribute{
 				Description: "Enable DNS64 synthesis for DNS queries matched to this location. When updating a location, omitting this field resets it to false.",
+				Computed:    true,
 				Optional:    true,
+				Default:     booldefault.StaticBool(false),
 			},
 			"endpoints": schema.SingleNestedAttribute{
 				Description: "Configure the destination endpoints for this location.",
@@ -64,9 +69,7 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 							},
 							"networks": schema.ListNestedAttribute{
 								Description: "Specify the list of allowed source IP network ranges for this endpoint. When the list is empty, the endpoint allows all source IPs. The list takes effect only if the endpoint is enabled for this location.",
-								Computed:    true,
 								Optional:    true,
-								CustomType:  customfield.NewNestedObjectListType[ZeroTrustDNSLocationEndpointsDOHNetworksModel](ctx),
 								NestedObject: schema.NestedAttributeObject{
 									Attributes: map[string]schema.Attribute{
 										"network": schema.StringAttribute{
@@ -95,9 +98,7 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 							},
 							"networks": schema.ListNestedAttribute{
 								Description: "Specify the list of allowed source IP network ranges for this endpoint. When the list is empty, the endpoint allows all source IPs. The list takes effect only if the endpoint is enabled for this location.",
-								Computed:    true,
 								Optional:    true,
-								CustomType:  customfield.NewNestedObjectListType[ZeroTrustDNSLocationEndpointsDOTNetworksModel](ctx),
 								NestedObject: schema.NestedAttributeObject{
 									Attributes: map[string]schema.Attribute{
 										"network": schema.StringAttribute{
@@ -131,9 +132,7 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 							},
 							"networks": schema.ListNestedAttribute{
 								Description: "Specify the list of allowed source IPv6 network ranges for this endpoint. When the list is empty, the endpoint allows all source IPs. The list takes effect only if the endpoint is enabled for this location.",
-								Computed:    true,
 								Optional:    true,
-								CustomType:  customfield.NewNestedObjectListType[ZeroTrustDNSLocationEndpointsIPV6NetworksModel](ctx),
 								NestedObject: schema.NestedAttributeObject{
 									Attributes: map[string]schema.Attribute{
 										"network": schema.StringAttribute{
@@ -189,12 +188,17 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 						},
 					},
 				},
+				Default: objectdefault.StaticValue(customfield.NewObjectMust(ctx, &ZeroTrustDNSLocationMaxTTLModel{
+					Mode:    types.StringValue("inherit"),
+					TTLSecs: types.Int64Null(),
+				}).ObjectValue),
 			},
 			"networks": schema.ListNestedAttribute{
 				Description: "Specify the list of network ranges from which requests at this location originate. The list takes effect only if it is non-empty and the IPv4 endpoint is enabled for this location.",
 				Computed:    true,
 				Optional:    true,
 				CustomType:  customfield.NewNestedObjectListType[ZeroTrustDNSLocationNetworksModel](ctx),
+				Default:     listdefault.StaticValue(customfield.NewObjectListMust(ctx, []ZeroTrustDNSLocationNetworksModel{}).ListValue),
 				NestedObject: schema.NestedAttributeObject{
 					Attributes: map[string]schema.Attribute{
 						"network": schema.StringAttribute{

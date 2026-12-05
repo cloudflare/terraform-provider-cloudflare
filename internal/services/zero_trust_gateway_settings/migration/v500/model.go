@@ -159,8 +159,14 @@ type TargetV5SettingsModel struct {
 	Inspection            *TargetV5InspectionModel            `tfsdk:"inspection"`
 	MaxTTLSecs            types.Int64                         `tfsdk:"max_ttl_secs"`
 	ProtocolDetection     *TargetV5ProtocolDetectionModel     `tfsdk:"protocol_detection"`
+	Regions               *map[string]TargetV5RegionsModel    `tfsdk:"regions"`
 	Sandbox               *TargetV5SandboxModel               `tfsdk:"sandbox"`
 	TLSDecrypt            *TargetV5TLSDecryptModel            `tfsdk:"tls_decrypt"`
+}
+
+type TargetV5RegionsModel struct {
+	TLSDecrypt  *TargetV5TLSDecryptModel  `tfsdk:"tls_decrypt"`
+	Certificate *TargetV5CertificateModel `tfsdk:"certificate"`
 }
 
 type TargetV5ActivityLogModel struct {

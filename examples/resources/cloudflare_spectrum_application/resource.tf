@@ -7,6 +7,7 @@ resource "cloudflare_spectrum_application" "example_spectrum_application" {
   protocol = "tcp/22"
   traffic_type = "direct"
   argo_smart_routing = true
+  edge_alpn_protocols = ["h2"]
   edge_ips = {
     connectivity = "all"
     type = "dynamic"

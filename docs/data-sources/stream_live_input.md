@@ -3,13 +3,14 @@ page_title: "cloudflare_stream_live_input Data Source - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Stream ReadStream Write
+  Stream Metadata ReadStream ReadStream Write
 ---
 
 # cloudflare_stream_live_input (Data Source)
 
 Accepted Permissions
 
+- `Stream Metadata Read`
 - `Stream Read`
 - `Stream Write`
 

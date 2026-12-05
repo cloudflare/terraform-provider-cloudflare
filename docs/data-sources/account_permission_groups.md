@@ -3,17 +3,24 @@ page_title: "cloudflare_account_permission_groups Data Source - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Account Firewall Access Rules ReadAccount Firewall Access Rules WriteAccount Settings ReadAccount Settings WriteBilling ReadBilling WriteDDoS Botnet Feed ReadDDoS Botnet Feed WriteDDoS Protection ReadDDoS Protection WriteDNS Firewall ReadDNS Firewall WriteDNS View ReadDNS View WriteLoad Balancers Account ReadLoad Balancers Account WriteLoad Balancing: Monitors and Pools ReadLoad Balancing: Monitors and Pools WriteSCIM ProvisioningTrust and Safety ReadTrust and Safety WriteWorkers KV Storage ReadWorkers KV Storage WriteWorkers R2 Storage ReadWorkers R2 Storage WriteWorkers Scripts ReadWorkers Scripts WriteWorkers Tail ReadZero Trust: PII Read
+  AI Search Index EngineAccount Abuse Protection PII ReadAccount Firewall Access Rules ReadAccount Firewall Access Rules WriteAccount Security Center Insights ReadAccount Security Center Insights WriteAccount Security Insights Partner Integrations ReadAccount Security Insights Partner Integrations WriteAccount Settings ReadAccount Settings WriteAuto Rag Write Run EngineBilling ReadBilling WriteDDoS Botnet Feed ReadDDoS Botnet Feed WriteDDoS Protection ReadDDoS Protection WriteDNS Firewall ReadDNS Firewall WriteDNS View ReadDNS View WriteLoad Balancers Account ReadLoad Balancers Account WriteLoad Balancing: Monitors and Pools ReadLoad Balancing: Monitors and Pools WriteObservability ReadObservability WriteSCIM ProvisioningTrust and Safety ReadTrust and Safety WriteWorkers AdminWorkers Content Read-OnlyWorkers EditorWorkers KV Storage ReadWorkers KV Storage WriteWorkers Metadata Read-OnlyWorkers R2 Storage Metadata ReadWorkers R2 Storage ReadWorkers R2 Storage WriteWorkers Scripts ReadWorkers Scripts WriteWorkers Tail ReadZero Trust: PII Read
 ---
 
 # cloudflare_account_permission_groups (Data Source)
 
 Accepted Permissions
 
+- `AI Search Index Engine`
+- `Account Abuse Protection PII Read`
 - `Account Firewall Access Rules Read`
 - `Account Firewall Access Rules Write`
+- `Account Security Center Insights Read`
+- `Account Security Center Insights Write`
+- `Account Security Insights Partner Integrations Read`
+- `Account Security Insights Partner Integrations Write`
 - `Account Settings Read`
 - `Account Settings Write`
+- `Auto Rag Write Run Engine`
 - `Billing Read`
 - `Billing Write`
 - `DDoS Botnet Feed Read`
@@ -28,11 +35,18 @@ Accepted Permissions
 - `Load Balancers Account Write`
 - `Load Balancing: Monitors and Pools Read`
 - `Load Balancing: Monitors and Pools Write`
+- `Observability Read`
+- `Observability Write`
 - `SCIM Provisioning`
 - `Trust and Safety Read`
 - `Trust and Safety Write`
+- `Workers Admin`
+- `Workers Content Read-Only`
+- `Workers Editor`
 - `Workers KV Storage Read`
 - `Workers KV Storage Write`
+- `Workers Metadata Read-Only`
+- `Workers R2 Storage Metadata Read`
 - `Workers R2 Storage Read`
 - `Workers R2 Storage Write`
 - `Workers Scripts Read`

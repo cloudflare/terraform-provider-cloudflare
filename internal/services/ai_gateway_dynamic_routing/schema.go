@@ -24,8 +24,11 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: schemata.Description{
 			Scopes: []string{
+				"AI Gateway Metadata Read",
 				"AI Gateway Read",
 				"AI Gateway Write",
+				"AI Search Index Engine",
+				"Auto Rag Write Run Engine",
 			},
 		}.String(),
 		Version: 500,

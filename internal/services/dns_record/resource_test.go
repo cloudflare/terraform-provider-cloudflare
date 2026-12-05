@@ -1043,6 +1043,32 @@ func TestAccCloudflareRecord_CNAMECase(t *testing.T) {
 	})
 }
 
+// The API splits one quoted TXT string longer than 255 bytes into several
+// quoted strings. https://github.com/cloudflare/terraform-provider-cloudflare/issues/6238
+func TestAccCloudflareRecord_LongQuotedTXTContent(t *testing.T) {
+	zoneID := os.Getenv("CLOUDFLARE_ZONE_ID")
+	domain := os.Getenv("CLOUDFLARE_DOMAIN")
+	rnd := utils.GenerateRandomResourceName()
+	resourceName := fmt.Sprintf("cloudflare_dns_record.%s", rnd)
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.TestAccPreCheck(t) },
+		ProtoV6ProviderFactories: acctest.TestAccProtoV6ProviderFactories,
+		CheckDestroy:             testAccCheckCloudflareRecordDestroy,
+		Steps: []resource.TestStep{
+			{
+				Config: acctest.LoadTestCase("dns_record_long_txt.tf", rnd, zoneID, domain),
+				Check:  resource.TestCheckResourceAttr(resourceName, "type", "TXT"),
+			},
+			{
+				Config:             acctest.LoadTestCase("dns_record_long_txt.tf", rnd, zoneID, domain),
+				PlanOnly:           true,
+				ExpectNonEmptyPlan: false,
+			},
+		},
+	})
+}
+
 func TestAccCloudflareRecord_CommentModifiedOn(t *testing.T) {
 	zoneID := os.Getenv("CLOUDFLARE_ZONE_ID")
 	domain := os.Getenv("CLOUDFLARE_DOMAIN")

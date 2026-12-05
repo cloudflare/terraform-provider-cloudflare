@@ -43,7 +43,7 @@ data "cloudflare_workers_script" "example_workers_script" {
 ### Read-Only
 
 - `id` (String) Name of the script.
-- `script` (String)
+- `script` (String) The script of a Worker in service worker syntax.
 
 <a id="nestedatt--filter"></a>
 ### Nested Schema for `filter`

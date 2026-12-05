@@ -121,6 +121,8 @@ func TestAccCloudflareQueueConsumer_Worker_UpdateDeadLetterQueue(t *testing.T) {
 					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("dead_letter_queue"), knownvalue.StringExact(dlq2)),
 				},
 			},
+			testAccQueueConsumerImportStep(resourceName),
+			testAccQueueConsumerImportBlockStep(resourceName),
 		},
 	})
 }
@@ -278,6 +280,8 @@ func TestAccCloudflareQueueConsumer_Worker(t *testing.T) {
 					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("created_on"), knownvalue.NotNull()),
 				},
 			},
+			testAccQueueConsumerImportStep(resourceName),
+			testAccQueueConsumerImportBlockStep(resourceName),
 		},
 	})
 }
@@ -307,6 +311,14 @@ func TestAccCloudflareQueueConsumer_HttpPull(t *testing.T) {
 					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("created_on"), knownvalue.NotNull()),
 				},
 			},
+			testAccQueueConsumerImportStepIgnore(resourceName,
+				// The create response for an http_pull consumer omits
+				// max_wait_time_ms, so state has null until the next refresh,
+				// while GET (used by import) returns the API default of 5000.
+				// It is computed, so this is not a plan diff.
+				"settings.max_wait_time_ms",
+			),
+			testAccQueueConsumerImportBlockStep(resourceName),
 		},
 	})
 }
@@ -473,6 +485,49 @@ func testAccCheckCloudflareQueueConsumerDestroy(s *terraform.State) error {
 	}
 
 	return nil
+}
+
+// testAccQueueConsumerImportID builds "<account_id>/<queue_id>/<consumer_id>".
+func testAccQueueConsumerImportID(resourceName string) resource.ImportStateIdFunc {
+	return func(s *terraform.State) (string, error) {
+		rs, ok := s.RootModule().Resources[resourceName]
+		if !ok {
+			return "", fmt.Errorf("resource %s not found in state", resourceName)
+		}
+		attrs := rs.Primary.Attributes
+		return fmt.Sprintf("%s/%s/%s", attrs["account_id"], attrs["queue_id"], attrs["consumer_id"]), nil
+	}
+}
+
+// testAccQueueConsumerImportStep imports with terraform import and checks the
+// imported state matches the created one.
+func testAccQueueConsumerImportStep(resourceName string) resource.TestStep {
+	return resource.TestStep{
+		ResourceName:                         resourceName,
+		ImportState:                          true,
+		ImportStateIdFunc:                    testAccQueueConsumerImportID(resourceName),
+		ImportStateVerify:                    true,
+		ImportStateVerifyIdentifierAttribute: "consumer_id",
+	}
+}
+
+// testAccQueueConsumerImportStepIgnore is testAccQueueConsumerImportStep with
+// attributes that may differ between the created state and the imported one.
+func testAccQueueConsumerImportStepIgnore(resourceName string, ignore ...string) resource.TestStep {
+	step := testAccQueueConsumerImportStep(resourceName)
+	step.ImportStateVerifyIgnore = ignore
+	return step
+}
+
+// testAccQueueConsumerImportBlockStep imports with an import block, which
+// fails unless the plan for the existing config is a no-op.
+func testAccQueueConsumerImportBlockStep(resourceName string) resource.TestStep {
+	return resource.TestStep{
+		ResourceName:      resourceName,
+		ImportState:       true,
+		ImportStateKind:   resource.ImportBlockWithID,
+		ImportStateIdFunc: testAccQueueConsumerImportID(resourceName),
+	}
 }
 
 func testAccCheckCloudflareQueueConsumerWorker(rnd, accountID, queueName string) string {

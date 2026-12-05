@@ -64,6 +64,7 @@ func (d *QueueConsumersDataSource) Read(ctx context.Context, req datasource.Read
 	env := QueueConsumersResultListDataSourceEnvelope{}
 	maxItems := int(data.MaxItems.ValueInt64())
 	acc := []attr.Value{}
+	scripts := []string{}
 	if maxItems <= 0 {
 		maxItems = 1000
 	}
@@ -85,6 +86,7 @@ func (d *QueueConsumersDataSource) Read(ctx context.Context, req datasource.Read
 			return
 		}
 		acc = append(acc, env.Result.Elements()...)
+		scripts = append(scripts, scriptsFromListPage(bytes)...)
 		if len(acc) >= maxItems {
 			break
 		}
@@ -96,7 +98,10 @@ func (d *QueueConsumersDataSource) Read(ctx context.Context, req datasource.Read
 	}
 
 	acc = acc[:min(len(acc), maxItems)]
+	scripts = scripts[:min(len(scripts), maxItems)]
 	result, diags := customfield.NewObjectListFromAttributes[QueueConsumersResultDataSourceModel](ctx, acc)
+	resp.Diagnostics.Append(diags...)
+	result, diags = fillListScriptNames(ctx, result, scripts)
 	resp.Diagnostics.Append(diags...)
 	data.Result = result
 

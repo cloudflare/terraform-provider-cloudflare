@@ -292,6 +292,32 @@ func TestAccCloudflareZoneSetting_Ciphers(t *testing.T) {
 	})
 }
 
+// Regression test for https://github.com/cloudflare/terraform-provider-cloudflare/issues/7457
+// where the data source returned a null value for ciphers.
+func TestAccCloudflareZoneSettingDataSource_Ciphers(t *testing.T) {
+	zoneID := os.Getenv("CLOUDFLARE_ZONE_ID")
+	rnd := utils.GenerateRandomResourceName()
+	dataSourceName := fmt.Sprintf("data.cloudflare_zone_setting.%s", rnd)
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.TestAccPreCheck(t) },
+		ProtoV6ProviderFactories: acctest.TestAccProtoV6ProviderFactories,
+		CheckDestroy:             testAccCheckCloudflareZoneSettingDestroy,
+		Steps: []resource.TestStep{
+			{
+				Config: acctest.LoadTestCase("data_source_ciphers.tf", rnd, zoneID),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(dataSourceName, tfjsonpath.New("setting_id"), knownvalue.StringExact("ciphers")),
+					statecheck.ExpectKnownValue(dataSourceName, tfjsonpath.New("value"), knownvalue.ListExact([]knownvalue.Check{
+						knownvalue.StringExact("ECDHE-ECDSA-AES128-GCM-SHA256"),
+						knownvalue.StringExact("ECDHE-ECDSA-CHACHA20-POLY1305"),
+					})),
+				},
+			},
+		},
+	})
+}
+
 // Regression test for https://github.com/cloudflare/terraform-provider-cloudflare/issues/5795
 // where certain zone settings have inconsistent "editable" values between plan and apply
 func TestAccCloudflareZoneSetting_EditableInconsistency(t *testing.T) {

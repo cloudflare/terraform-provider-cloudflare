@@ -12,7 +12,6 @@ import (
 	"github.com/cloudflare/cloudflare-go/v7/option"
 	"github.com/cloudflare/cloudflare-go/v7/stream"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/apijson"
-	"github.com/cloudflare/terraform-provider-cloudflare/internal/importpath"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/logging"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -103,7 +102,6 @@ func (r *StreamKeyResource) Read(ctx context.Context, req resource.ReadRequest, 
 	}
 
 	res := new(http.Response)
-	env := StreamKeyResultEnvelope{*data}
 	_, err := r.client.Stream.Keys.Get(
 		ctx,
 		stream.KeyGetParams{
@@ -122,12 +120,34 @@ func (r *StreamKeyResource) Read(ctx context.Context, req resource.ReadRequest, 
 		return
 	}
 	bytes, _ := io.ReadAll(res.Body)
-	err = apijson.Unmarshal(bytes, &env)
-	if err != nil {
-		resp.Diagnostics.AddError("failed to deserialize http request", err.Error())
-		return
+
+	// This endpoint lists every signing key of the account, so the element
+	// belonging to this resource has to be selected rather than the response
+	// being decoded as a single key. See custom.go.
+	keyID := resolveStreamKeyID(data)
+	if keyID != "" {
+		found, err := refreshStreamKeyFromList(data, keyID, bytes)
+		if err != nil {
+			resp.Diagnostics.AddError("failed to deserialize http request", err.Error())
+			return
+		}
+		if !found {
+			resp.Diagnostics.AddWarning("Resource not found", "The signing key "+keyID+" was not found on the server and will be removed from state.")
+			resp.State.RemoveResource(ctx)
+			return
+		}
+	} else {
+		// Imports with earlier versions left no id in state. See custom_select.go.
+		keep, diags := recoverStreamKeyFromList(data, bytes)
+		resp.Diagnostics.Append(diags...)
+		if resp.Diagnostics.HasError() {
+			return
+		}
+		if !keep {
+			resp.State.RemoveResource(ctx)
+			return
+		}
 	}
-	data = &env.Result
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }
@@ -141,9 +161,16 @@ func (r *StreamKeyResource) Delete(ctx context.Context, req resource.DeleteReque
 		return
 	}
 
+	// See custom_select.go.
+	keyID, diags := streamKeyIDForDelete(data)
+	resp.Diagnostics.Append(diags...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
 	_, err := r.client.Stream.Keys.Delete(
 		ctx,
-		data.ID.ValueString(),
+		keyID,
 		stream.KeyDeleteParams{
 			AccountID: cloudflare.F(data.AccountID.ValueString()),
 		},
@@ -160,12 +187,9 @@ func (r *StreamKeyResource) Delete(ctx context.Context, req resource.DeleteReque
 func (r *StreamKeyResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
 	var data = new(StreamKeyModel)
 
-	path := ""
-	diags := importpath.ParseImportID(
-		req.ID,
-		"<account_id>",
-		&path,
-	)
+	// The endpoint lists every signing key of the account, so the import ID
+	// names the key as well. See custom_select.go.
+	path, keyID, diags := parseStreamKeyImportID(req.ID)
 	resp.Diagnostics.Append(diags...)
 	if resp.Diagnostics.HasError() {
 		return
@@ -174,7 +198,6 @@ func (r *StreamKeyResource) ImportState(ctx context.Context, req resource.Import
 	data.AccountID = types.StringValue(path)
 
 	res := new(http.Response)
-	env := StreamKeyResultEnvelope{*data}
 	_, err := r.client.Stream.Keys.Get(
 		ctx,
 		stream.KeyGetParams{
@@ -184,16 +207,14 @@ func (r *StreamKeyResource) ImportState(ctx context.Context, req resource.Import
 		option.WithMiddleware(logging.Middleware(ctx)),
 	)
 	if err != nil {
-		resp.Diagnostics.AddError("failed to make http request", err.Error())
+		resp.Diagnostics.Append(streamKeyImportRequestError(path, keyID, err)...)
 		return
 	}
 	bytes, _ := io.ReadAll(res.Body)
-	err = apijson.Unmarshal(bytes, &env)
-	if err != nil {
-		resp.Diagnostics.AddError("failed to deserialize http request", err.Error())
+	resp.Diagnostics.Append(importStreamKeyFromList(data, keyID, bytes)...)
+	if resp.Diagnostics.HasError() {
 		return
 	}
-	data = &env.Result
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }

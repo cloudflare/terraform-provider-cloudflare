@@ -20,6 +20,8 @@ type HostnameTLSSettingsResultListDataSourceEnvelope struct {
 type HostnameTLSSettingsDataSourceModel struct {
 	SettingID types.String                                                           `tfsdk:"setting_id" path:"setting_id,required"`
 	ZoneID    types.String                                                           `tfsdk:"zone_id" path:"zone_id,required"`
+	Limit     types.Int64                                                            `tfsdk:"limit" query:"limit,optional"`
+	Offset    types.Int64                                                            `tfsdk:"offset" query:"offset,optional"`
 	MaxItems  types.Int64                                                            `tfsdk:"max_items"`
 	Result    customfield.NestedObjectList[HostnameTLSSettingsResultDataSourceModel] `tfsdk:"result"`
 }
@@ -27,6 +29,13 @@ type HostnameTLSSettingsDataSourceModel struct {
 func (m *HostnameTLSSettingsDataSourceModel) toListParams(_ context.Context) (params hostnames.SettingTLSListParams, diags diag.Diagnostics) {
 	params = hostnames.SettingTLSListParams{
 		ZoneID: cloudflare.F(m.ZoneID.ValueString()),
+	}
+
+	if !m.Limit.IsNull() {
+		params.Limit = cloudflare.F(m.Limit.ValueInt64())
+	}
+	if !m.Offset.IsNull() {
+		params.Offset = cloudflare.F(m.Offset.ValueInt64())
 	}
 
 	return

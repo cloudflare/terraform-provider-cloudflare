@@ -14,11 +14,12 @@ type QueueConsumerResultEnvelope struct {
 }
 
 type QueueConsumerModel struct {
+	ID              types.String                                         `tfsdk:"id" json:"-,computed"`
+	ConsumerID      types.String                                         `tfsdk:"consumer_id" json:"consumer_id,computed"`
 	AccountID       types.String                                         `tfsdk:"account_id" path:"account_id,required"`
 	QueueID         types.String                                         `tfsdk:"queue_id" path:"queue_id,required"`
-	ConsumerID      types.String                                         `tfsdk:"consumer_id" json:"consumer_id,computed"`
 	Type            types.String                                         `tfsdk:"type" json:"type,required"`
-	DeadLetterQueue types.String                                         `tfsdk:"dead_letter_queue" json:"dead_letter_queue,optional,no_refresh"`
+	DeadLetterQueue types.String                                         `tfsdk:"dead_letter_queue" json:"dead_letter_queue,optional"`
 	ScriptName      types.String                                         `tfsdk:"script_name" json:"script_name,computed_optional"`
 	Script          types.String                                         `tfsdk:"-" json:"script,computed"` // API returns "script" but we expose "script_name"
 	Settings        customfield.NestedObject[QueueConsumerSettingsModel] `tfsdk:"settings" json:"settings,computed_optional"`

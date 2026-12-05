@@ -58,10 +58,6 @@ func (m *ZeroTrustCasbFindingTypesDataSourceModel) toListParams(_ context.Contex
 			mVendors = append(mVendors, zero_trust.CasbPostureFindingTypeListParamsVendor(item.ValueString()))
 		}
 	}
-	mMaxUpdatedAt, errs := m.MaxUpdatedAt.ValueRFC3339Time()
-	diags.Append(errs...)
-	mMinUpdatedAt, errs := m.MinUpdatedAt.ValueRFC3339Time()
-	diags.Append(errs...)
 
 	params = zero_trust.CasbPostureFindingTypeListParams{
 		AccountID:  cloudflare.F(m.AccountID.ValueString()),
@@ -75,9 +71,13 @@ func (m *ZeroTrustCasbFindingTypesDataSourceModel) toListParams(_ context.Contex
 		params.Direction = cloudflare.F(zero_trust.CasbPostureFindingTypeListParamsDirection(m.Direction.ValueString()))
 	}
 	if !m.MaxUpdatedAt.IsNull() {
+		mMaxUpdatedAt, errs := m.MaxUpdatedAt.ValueRFC3339Time()
+		diags.Append(errs...)
 		params.MaxUpdatedAt = cloudflare.F(mMaxUpdatedAt)
 	}
 	if !m.MinUpdatedAt.IsNull() {
+		mMinUpdatedAt, errs := m.MinUpdatedAt.ValueRFC3339Time()
+		diags.Append(errs...)
 		params.MinUpdatedAt = cloudflare.F(mMinUpdatedAt)
 	}
 	if !m.Order.IsNull() {

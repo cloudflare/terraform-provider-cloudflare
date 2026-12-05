@@ -31,7 +31,7 @@ func callsTURNImportIDFunc(resourceName string) resource.ImportStateIdFunc {
 
 // TestAccCallsTURNApp_Lifecycle exercises the full CRUD + Import lifecycle.
 //
-// The critical regression being guarded here is ESCALATION-10887 / GH-7079:
+// The critical regression being guarded here is GH-7079:
 // after a successful create, the API returns the resource identifier as `uid`
 // in the JSON body but the provider uses `key_id` as the URL path parameter
 // for Get/Update/Delete. Without the fix, `key_id` is never stored in state,
@@ -66,6 +66,8 @@ func TestAccCallsTURNApp_Lifecycle(t *testing.T) {
 					resource.TestCheckResourceAttrPair(resourceName, "key_id", resourceName, "uid"),
 					resource.TestCheckResourceAttr(resourceName, "name", rnd),
 					resource.TestCheckResourceAttrSet(resourceName, "created"),
+					// The API returns the credential as secret on create only (GH-7412).
+					resource.TestCheckResourceAttrSet(resourceName, "key"),
 				),
 			},
 			{
@@ -82,6 +84,7 @@ func TestAccCallsTURNApp_Lifecycle(t *testing.T) {
 				Check: resource.ComposeTestCheckFunc(
 					resource.TestCheckResourceAttr(resourceName, "name", updatedName),
 					resource.TestCheckResourceAttrSet(resourceName, "key_id"),
+					resource.TestCheckResourceAttrSet(resourceName, "key"),
 				),
 			},
 			{

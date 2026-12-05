@@ -140,7 +140,6 @@ func TestAccCloudflareAccount_2FAEnforced(t *testing.T) {
 		Steps: []resource.TestStep{
 			// The POST endpoint ignores the settings on the create so we
 			// need to first create and then update for 2FA enforcement.
-			// Tracking with the service team via PT-792.
 			{
 				Config: testAccCheckCloudflareAccountName(rnd, rnd),
 				ConfigStateChecks: []statecheck.StateCheck{

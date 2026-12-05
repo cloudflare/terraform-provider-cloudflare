@@ -82,12 +82,14 @@ func (d *RulesetDataSource) Read(ctx context.Context, req datasource.ReadRequest
 	}
 	bytes, _ := io.ReadAll(res.Body)
 	bytes = transformQueryStringJSON(bytes)
+	bytes = data.dropRulesUnlessIncluded(ctx, bytes)
 	err = apijsoncustom.UnmarshalComputed(bytes, &env)
 	if err != nil {
 		resp.Diagnostics.AddError("failed to deserialize http request", err.Error())
 		return
 	}
 	data = &env.Result
+	data.nullRulesUnlessIncluded(ctx)
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }

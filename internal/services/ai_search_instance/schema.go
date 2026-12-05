@@ -6,6 +6,7 @@ import (
 	"context"
 
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/customfield"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/schemata"
 	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
 	"github.com/hashicorp/terraform-plugin-framework-validators/float64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
@@ -31,6 +32,15 @@ var _ resource.ResourceWithConfigValidators = (*AISearchInstanceResource)(nil)
 
 func ResourceSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
+		MarkdownDescription: schemata.Description{
+			Scopes: []string{
+				"AI Search Metadata Read",
+				"AI Search Read",
+				"AI Search Write",
+				"Auto Rag Read",
+				"Auto Rag Write",
+			},
+		}.String(),
 		Version: 500,
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
@@ -56,25 +66,34 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 				PlanModifiers:      []planmodifier.Bool{boolplanmodifier.UseNonNullStateForUnknown(), boolplanmodifier.RequiresReplaceIfConfigured()},
 			},
 			"type": schema.StringAttribute{
-				Description: "Source type. When omitted or null with a non-blank source, HTTP(S) URLs infer web-crawler and existing R2 bucket names infer r2. A missing or blank source without a type uses managed upload-only storage.\nAvailable values: \"r2\", \"web-crawler\".",
+				Description: "Source type. When omitted or null with a non-blank source, HTTP(S) URLs infer web-crawler and existing R2 bucket names infer r2. A missing or blank source without a type uses managed upload-only storage. d1 is never inferred; it indexes the rows returned by source_params.d1.query.\nAvailable values: \"r2\", \"web-crawler\", \"d1\".",
 				Computed:    true,
 				Optional:    true,
 				Validators: []validator.String{
-					stringvalidator.OneOfCaseInsensitive("r2", "web-crawler"),
+					stringvalidator.OneOfCaseInsensitive(
+						"r2",
+						"web-crawler",
+						"d1",
+					),
 				},
 				PlanModifiers: []planmodifier.String{stringplanmodifier.UseNonNullStateForUnknown(), stringplanmodifier.RequiresReplaceIfConfigured()},
 			},
 			"source": schema.StringAttribute{
-				Optional: true,
+				Description: "The R2 bucket name for r2, the website URL for web-crawler, or the D1 database ID (UUID) for d1. A d1 instance also requires token_id, and the token needs D1 Read permission. The d1 database cannot be changed after creation.",
+				Optional:    true,
 			},
 			"summarization_model": schema.StringAttribute{
-				Optional: true,
+				Description:        "Deprecated and ignored during indexing and search; changing it still re-indexes existing files on the next sync. Use indexing_options.file_summary instead.",
+				Optional:           true,
+				DeprecationMessage: "This attribute is deprecated.",
 			},
 			"system_prompt_aisearch": schema.StringAttribute{
 				Optional: true,
 			},
 			"system_prompt_index_summarization": schema.StringAttribute{
-				Optional: true,
+				Description:        "Deprecated and has no effect. Use indexing_options.file_summary instead.",
+				Optional:           true,
+				DeprecationMessage: "This attribute is deprecated.",
 			},
 			"system_prompt_rewrite_query": schema.StringAttribute{
 				Optional: true,
@@ -256,9 +275,11 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 				PlanModifiers: []planmodifier.Float64{float64planmodifier.UseNonNullStateForUnknown()},
 			},
 			"summarization": schema.BoolAttribute{
-				Computed: true,
-				Optional: true,
-				Default:  booldefault.StaticBool(false),
+				Description:        "Deprecated and ignored during indexing and search; changing it still re-indexes existing files on the next sync. Use indexing_options.file_summary instead.",
+				Computed:           true,
+				Optional:           true,
+				DeprecationMessage: "This attribute is deprecated.",
+				Default:            booldefault.StaticBool(false),
 			},
 			"sync_interval": schema.Float64Attribute{
 				Description: "Interval between automatic syncs, in seconds. Allowed values: 900 (15min), 1800 (30min), 3600 (1h), 7200 (2h), 14400 (4h), 21600 (6h), 43200 (12h), 86400 (24h). Defaults to 86400 (24h).\nAvailable values: 900, 1800, 3600, 7200, 14400, 21600, 43200, 86400.",
@@ -309,8 +330,14 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 				Optional:   true,
 				CustomType: customfield.NewNestedObjectType[AISearchInstanceIndexingOptionsModel](ctx),
 				Attributes: map[string]schema.Attribute{
+					"file_summary": schema.BoolAttribute{
+						Description: "Generates a per-file summary, topics, and keywords during indexing for text files and media transcripts of at least three chunks. The summary and keywords are stored as the item's context metadata (a context you set is kept), and the topics are added to chunk context headers where they fit. Best effort: a file whose summary fails is indexed without one. The model calls are billed to your account through the instance's AI Gateway. Changing this triggers a full re-index. Defaults to false.",
+						Computed:    true,
+						Optional:    true,
+						Default:     booldefault.StaticBool(false),
+					},
 					"keyword_tokenizer": schema.StringAttribute{
-						Description: "Tokenizer used for keyword search indexing. porter provides word-level tokenization with Porter stemming (good for natural language queries). trigram enables character-level substring matching (good for partial matches, code, identifiers). Changing this triggers a full re-index. Defaults to porter.\nAvailable values: \"porter\", \"trigram\".",
+						Description: "Tokenizer used for keyword search indexing. porter provides word-level tokenization with Porter stemming (good for natural language queries). trigram enables character-level substring matching (good for partial matches, code, identifiers). Changing this rebuilds the keyword index and triggers a full re-index. Defaults to porter on create; on update, omitting it keeps the current tokenizer.\nAvailable values: \"porter\", \"trigram\".",
 						Computed:    true,
 						Optional:    true,
 						Validators: []validator.String{
@@ -474,6 +501,30 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 				Optional:   true,
 				CustomType: customfield.NewNestedObjectType[AISearchInstanceSourceParamsModel](ctx),
 				Attributes: map[string]schema.Attribute{
+					"d1": schema.SingleNestedAttribute{
+						Description: "D1 source configuration. Required when creating a d1 instance and ignored for other types. For d1, include_items and exclude_items match each row's item key, `<id>.md`; a submitted source_params replaces both lists (an omitted list is cleared), so omit source_params to keep them.",
+						Optional:    true,
+						Attributes: map[string]schema.Attribute{
+							"query": schema.StringAttribute{
+								Description: "Read-only SELECT query run against the D1 database. It must return an `id` column that uniquely identifies each row. Columns named `title` and `content` set the document title and body, and up to 5 `meta_*` columns become filterable custom metadata; any other column is indexed as a labelled field. Every sync reads the full result, up to 100,000 rows, with the instance's token, and those reads count against your D1 usage. Leading and trailing whitespace is trimmed before the query is stored.",
+								Required:    true,
+							},
+							"template": schema.StringAttribute{
+								Description: "How each row is rendered into the indexed document: labelled renders the title, the labelled fields, then the content; content_only renders the title and content (labelled fields only when there is no content); key_value renders every column as name: value; json renders every column as a JSON object.\nAvailable values: \"labelled\", \"content_only\", \"key_value\", \"json\".",
+								Computed:    true,
+								Optional:    true,
+								Validators: []validator.String{
+									stringvalidator.OneOfCaseInsensitive(
+										"labelled",
+										"content_only",
+										"key_value",
+										"json",
+									),
+								},
+								Default: stringdefault.StaticString("labelled"),
+							},
+						},
+					},
 					"exclude_items": schema.ListAttribute{
 						Description: "List of path patterns to exclude. Uses micromatch glob syntax: * matches within a path segment, ** matches across path segments (e.g., /admin/** matches /admin/users and /admin/settings/advanced). Most accounts have a limit of 10 rules; contact support to raise it.",
 						Optional:    true,
@@ -558,6 +609,18 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 							"parse_options": schema.SingleNestedAttribute{
 								Optional: true,
 								Attributes: map[string]schema.Attribute{
+									"browser_rendering_wait_until": schema.StringAttribute{
+										Description: "Page load event Browser Rendering waits for before capturing content. Defaults to `networkidle2` when omitted. Use `load` or `domcontentloaded` for pages that keep network connections open and never reach network idle. Ignored when `use_browser_rendering` is false.\nAvailable values: \"load\", \"domcontentloaded\", \"networkidle0\", \"networkidle2\".",
+										Optional:    true,
+										Validators: []validator.String{
+											stringvalidator.OneOfCaseInsensitive(
+												"load",
+												"domcontentloaded",
+												"networkidle0",
+												"networkidle2",
+											),
+										},
+									},
 									"content_selector": schema.ListNestedAttribute{
 										Description: "List of path-to-selector mappings for extracting specific content from crawled pages. Each entry pairs a URL glob pattern with a CSS selector. The first matching path wins. The crawler stores and indexes only the matched HTML fragment. Omit the field to disable content selection; the API rejects empty arrays.",
 										Optional:    true,

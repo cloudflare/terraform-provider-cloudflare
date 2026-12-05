@@ -648,8 +648,7 @@ const queryStringWildcard = "*"
 // Sending ["*"] verbatim is not equivalent: the API stores it as the array
 // branch, i.e. one parameter literally named "*", which matches nothing. That
 // silently drops every parameter from the cache key. The v4 provider rejected
-// "*" in these lists outright and sent the string form instead. See
-// ESCALATION-10577.
+// "*" in these lists outright and sent the string form instead.
 
 // isQueryStringWildcard reports whether values is exactly the wildcard list.
 func isQueryStringWildcard(values []basetypes.StringValue) bool {

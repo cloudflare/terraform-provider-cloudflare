@@ -22,6 +22,9 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 			Scopes: []string{
 				"Calls Read",
 				"Calls Write",
+				"Realtime",
+				"Realtime Admin",
+				"Realtime Read",
 			},
 		}.String(),
 		Version: 500,

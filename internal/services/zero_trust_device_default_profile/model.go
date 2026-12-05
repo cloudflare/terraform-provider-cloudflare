@@ -5,6 +5,7 @@ package zero_trust_device_default_profile
 import (
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/apijson"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/customfield"
+	"github.com/hashicorp/terraform-plugin-framework-jsontypes/jsontypes"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
@@ -15,8 +16,12 @@ type ZeroTrustDeviceDefaultProfileResultEnvelope struct {
 type ZeroTrustDeviceDefaultProfileModel struct {
 	ID                                   types.String                                                                      `tfsdk:"id" json:"-,computed"`
 	AccountID                            types.String                                                                      `tfsdk:"account_id" path:"account_id,required"`
+	Description                          types.String                                                                      `tfsdk:"description" json:"description,optional"`
 	LANAllowMinutes                      types.Float64                                                                     `tfsdk:"lan_allow_minutes" json:"lan_allow_minutes,optional,no_refresh"`
 	LANAllowSubnetSize                   types.Float64                                                                     `tfsdk:"lan_allow_subnet_size" json:"lan_allow_subnet_size,optional,no_refresh"`
+	AlwaysExclude                        *[]*map[string]jsontypes.Normalized                                               `tfsdk:"always_exclude" json:"always_exclude,optional,no_refresh"`
+	AlwaysInclude                        *[]*map[string]jsontypes.Normalized                                               `tfsdk:"always_include" json:"always_include,optional,no_refresh"`
+	SpeedTestSettings                    *map[string]jsontypes.Normalized                                                  `tfsdk:"speed_test_settings" json:"speed_test_settings,optional,no_refresh"`
 	GlobalAcceleration                   *ZeroTrustDeviceDefaultProfileGlobalAccelerationModel                             `tfsdk:"global_acceleration" json:"global_acceleration,optional"`
 	VirtualNetworks                      *ZeroTrustDeviceDefaultProfileVirtualNetworksModel                                `tfsdk:"virtual_networks" json:"virtual_networks,optional"`
 	AllowModeSwitch                      types.Bool                                                                        `tfsdk:"allow_mode_switch" json:"allow_mode_switch,computed_optional"`
@@ -26,6 +31,7 @@ type ZeroTrustDeviceDefaultProfileModel struct {
 	CaptivePortal                        types.Float64                                                                     `tfsdk:"captive_portal" json:"captive_portal,computed_optional"`
 	DisableAutoFallback                  types.Bool                                                                        `tfsdk:"disable_auto_fallback" json:"disable_auto_fallback,computed_optional"`
 	EnableDeviceCredentialAuthentication types.Bool                                                                        `tfsdk:"enable_device_credential_authentication" json:"enable_device_credential_authentication,computed_optional"`
+	EnableNetbt                          types.Bool                                                                        `tfsdk:"enable_netbt" json:"enable_netbt,computed_optional"`
 	ExcludeOfficeIPs                     types.Bool                                                                        `tfsdk:"exclude_office_ips" json:"exclude_office_ips,computed_optional"`
 	RegisterInterfaceIPWithDNS           types.Bool                                                                        `tfsdk:"register_interface_ip_with_dns" json:"register_interface_ip_with_dns,computed_optional"`
 	SccmVpnBoundarySupport               types.Bool                                                                        `tfsdk:"sccm_vpn_boundary_support" json:"sccm_vpn_boundary_support,computed_optional"`
@@ -54,8 +60,8 @@ func (m ZeroTrustDeviceDefaultProfileModel) MarshalJSONForUpdate(state ZeroTrust
 }
 
 type ZeroTrustDeviceDefaultProfileVirtualNetworksModel struct {
-	Allowed *[]types.String `tfsdk:"allowed" json:"allowed,required"`
-	Default types.String    `tfsdk:"default" json:"default,required"`
+	Allowed *[]types.String `tfsdk:"allowed" json:"allowed,optional"`
+	Default types.String    `tfsdk:"default" json:"default,optional"`
 }
 
 type ZeroTrustDeviceDefaultProfileDNSSearchSuffixesModel struct {

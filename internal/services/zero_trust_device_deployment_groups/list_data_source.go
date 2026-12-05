@@ -5,10 +5,14 @@ package zero_trust_device_deployment_groups
 import (
 	"context"
 	"fmt"
+	"io"
+	"net/http"
 
 	"github.com/cloudflare/cloudflare-go/v7"
+	"github.com/cloudflare/cloudflare-go/v7/option"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/apijson"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/customfield"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/logging"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 )
@@ -67,29 +71,30 @@ func (d *ZeroTrustDeviceDeploymentGroupsListDataSource) Read(ctx context.Context
 	if maxItems <= 0 {
 		maxItems = 1000
 	}
-	page, err := d.client.ZeroTrust.Devices.DeploymentGroups.List(ctx, params)
+	// The WARP device API ignores page and per_page and returns every group
+	// on page 1 (an account holds at most 30), so read that page once.
+	// Fetching the next page would return the same groups again.
+	//
+	// Decode the raw body rather than the SDK return value, whose type
+	// changes between SDK versions (a page type or a plain slice).
+	res := new(http.Response)
+	_, err := d.client.ZeroTrust.Devices.DeploymentGroups.List(
+		ctx,
+		params,
+		option.WithResponseBodyInto(&res),
+		option.WithMiddleware(logging.Middleware(ctx)),
+	)
 	if err != nil {
 		resp.Diagnostics.AddError("failed to make http request", err.Error())
 		return
 	}
-
-	for page != nil && len(page.Result) > 0 {
-		bytes := []byte(page.JSON.RawJSON())
-		err = apijson.UnmarshalComputed(bytes, &env)
-		if err != nil {
-			resp.Diagnostics.AddError("failed to unmarshal http request", err.Error())
-			return
-		}
-		acc = append(acc, env.Result.Elements()...)
-		if len(acc) >= maxItems {
-			break
-		}
-		page, err = page.GetNextPage()
-		if err != nil {
-			resp.Diagnostics.AddError("failed to fetch next page", err.Error())
-			return
-		}
+	bytes, _ := io.ReadAll(res.Body)
+	err = apijson.UnmarshalComputed(bytes, &env)
+	if err != nil {
+		resp.Diagnostics.AddError("failed to unmarshal http request", err.Error())
+		return
 	}
+	acc = append(acc, env.Result.Elements()...)
 
 	acc = acc[:min(len(acc), maxItems)]
 	result, diags := customfield.NewObjectListFromAttributes[ZeroTrustDeviceDeploymentGroupsListResultDataSourceModel](ctx, acc)

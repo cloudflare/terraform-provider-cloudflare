@@ -14,8 +14,8 @@ type ZeroTrustConnectivitySettingsResultEnvelope struct {
 type ZeroTrustConnectivitySettingsModel struct {
 	ID                 types.String `tfsdk:"id" json:"-,computed"`
 	AccountID          types.String `tfsdk:"account_id" path:"account_id,required"`
-	IcmpProxyEnabled   types.Bool   `tfsdk:"icmp_proxy_enabled" json:"icmp_proxy_enabled,optional"`
-	OfframpWARPEnabled types.Bool   `tfsdk:"offramp_warp_enabled" json:"offramp_warp_enabled,optional"`
+	IcmpProxyEnabled   types.Bool   `tfsdk:"icmp_proxy_enabled" json:"icmp_proxy_enabled,computed_optional"`
+	OfframpWARPEnabled types.Bool   `tfsdk:"offramp_warp_enabled" json:"offramp_warp_enabled,computed_optional"`
 }
 
 func (m ZeroTrustConnectivitySettingsModel) MarshalJSON() (data []byte, err error) {

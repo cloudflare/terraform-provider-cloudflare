@@ -20,6 +20,7 @@ func DataSourceSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: schemata.Description{
 			Scopes: []string{
+				"Workers KV Storage Metadata Read",
 				"Workers KV Storage Read",
 				"Workers KV Storage Write",
 			},

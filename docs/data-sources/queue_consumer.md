@@ -3,15 +3,20 @@ page_title: "cloudflare_queue_consumer Data Source - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Queues ReadQueues WriteWorkers Scripts ReadWorkers Scripts Write
+  Queues Metadata ReadQueues ReadQueues WriteWorkers AdminWorkers Content Read-OnlyWorkers EditorWorkers Metadata Read-OnlyWorkers Scripts ReadWorkers Scripts Write
 ---
 
 # cloudflare_queue_consumer (Data Source)
 
 Accepted Permissions
 
+- `Queues Metadata Read`
 - `Queues Read`
 - `Queues Write`
+- `Workers Admin`
+- `Workers Content Read-Only`
+- `Workers Editor`
+- `Workers Metadata Read-Only`
 - `Workers Scripts Read`
 - `Workers Scripts Write`
 
@@ -31,13 +36,14 @@ data "cloudflare_queue_consumer" "example_queue_consumer" {
 ### Required
 
 - `account_id` (String) A Resource identifier.
+- `consumer_id` (String) A Resource identifier.
 - `queue_id` (String) A Resource identifier.
 
 ### Read-Only
 
-- `consumer_id` (String) A Resource identifier.
 - `created_on` (String)
 - `dead_letter_queue` (String) Name of the dead letter queue, or empty string if not configured
+- `id` (String) A Resource identifier.
 - `queue_name` (String)
 - `script_name` (String) For `type: worker`: Name of a Worker
 - `settings` (Attributes) (see [below for nested schema](#nestedatt--settings))

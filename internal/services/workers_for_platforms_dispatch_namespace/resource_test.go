@@ -97,6 +97,35 @@ func testAccCheckCloudflareWorkersForPlatformsNamespaceManagement(rnd, accountID
 	return acctest.LoadTestCase("workersforplatformsnamespacemanagement.tf", rnd, accountID)
 }
 
+func TestAccCloudflareWorkersForPlatforms_NamespaceTrustedWorkers(t *testing.T) {
+	rnd := utils.GenerateRandomResourceName()
+	accountID := os.Getenv("CLOUDFLARE_ACCOUNT_ID")
+	resourceName := "cloudflare_workers_for_platforms_dispatch_namespace." + rnd
+
+	resource.ParallelTest(t, resource.TestCase{
+		PreCheck:                 func() { acctest.TestAccPreCheck(t) },
+		ProtoV6ProviderFactories: acctest.TestAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: acctest.LoadTestCase("workersforplatformsnamespacetrustedworkers.tf", rnd, accountID, true),
+				Check:  resource.TestCheckResourceAttr(resourceName, "trusted_workers", "true"),
+			},
+			{
+				Config: acctest.LoadTestCase("workersforplatformsnamespacetrustedworkers.tf", rnd, accountID, false),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+					PostApplyPostRefresh: []plancheck.PlanCheck{
+						plancheck.ExpectEmptyPlan(),
+					},
+				},
+				Check: resource.TestCheckResourceAttr(resourceName, "trusted_workers", "false"),
+			},
+		},
+	})
+}
+
 func TestAccUpgradeWorkersForPlatformsDispatchNamespace_FromPublishedV5(t *testing.T) {
 	rnd := utils.GenerateRandomResourceName()
 	accountID := os.Getenv("CLOUDFLARE_ACCOUNT_ID")

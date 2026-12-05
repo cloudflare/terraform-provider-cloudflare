@@ -48,12 +48,20 @@ func DataSourceSchema(ctx context.Context) schema.Schema {
 				Description: "Whether the policy will be applied to matching devices.",
 				Computed:    true,
 			},
+			"description": schema.StringAttribute{
+				Description: "A description of the profile.",
+				Computed:    true,
+			},
 			"disable_auto_fallback": schema.BoolAttribute{
 				Description: "If the `dns_server` field of a fallback domain is not present, the client will fall back to a best guess of the default/system DNS resolvers unless this policy option is set to `true`.",
 				Computed:    true,
 			},
 			"enable_device_credential_authentication": schema.BoolAttribute{
 				Description: "Determines whether the WARP client can silently reauthenticate the user with device credentials (Microsoft Entra) instead of prompting for browser-based reauthentication.",
+				Computed:    true,
+			},
+			"enable_netbt": schema.BoolAttribute{
+				Description: "Determines whether NetBIOS over TCP/IP (NetBT) is enabled on the WARP tunnel interface. (Windows only). NetBT is disabled by default for security reasons.",
 				Computed:    true,
 			},
 			"enabled": schema.BoolAttribute{
@@ -67,11 +75,19 @@ func DataSourceSchema(ctx context.Context) schema.Schema {
 			"gateway_unique_id": schema.StringAttribute{
 				Computed: true,
 			},
+			"lan_allow_minutes": schema.Float64Attribute{
+				Description: "The amount of time in minutes a user is allowed access to their LAN. A value of 0 will allow LAN access until the next WARP reconnection, such as a reboot or a laptop waking from sleep. Note that this field is omitted from the response if null or unset.",
+				Computed:    true,
+			},
+			"lan_allow_subnet_size": schema.Float64Attribute{
+				Description: "The size of the subnet for the local access network. Note that this field is omitted from the response if null or unset.",
+				Computed:    true,
+			},
 			"policy_id": schema.StringAttribute{
 				Computed: true,
 			},
 			"profile_type": schema.StringAttribute{
-				Description: "The client type to which the device settings profile applies. This field is set when the profile is created and cannot be changed.\nAvailable values: \"warp\", \"browser_extension\".",
+				Description: "The client type to which the device settings profile applies. This field is set when the profile is created, cannot be changed, and is ignored on updates.\nAvailable values: \"warp\", \"browser_extension\".",
 				Computed:    true,
 				Validators: []validator.String{
 					stringvalidator.OneOfCaseInsensitive("warp", "browser_extension"),
