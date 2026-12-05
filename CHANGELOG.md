@@ -13,6 +13,7 @@ Full Changelog: [v5.29.0...v5.30.0](https://github.com/cloudflare/terraform-prov
 - **zone_hold (data source):** `include_subdomains` is now a bool instead of a string, matching the API. It was always null before. Update any comparisons against `"true"` or `"false"` to use booleans.
 - **queue_consumer (data source):** `consumer_id` is now required, and the data source looks up that consumer. Every read of the data source failed in v5.29.0. Set `consumer_id` in the data source configuration.
 - **zero_trust_risk_behavior (data source):** `account_id` is now required. Set it in the data source configuration.
+- **stream_key:** import now requires `<account_id>/<key_id>`. A bare `<account_id>` import ID, accepted by v5.29.0, now fails with an error that lists the account's signing key IDs.
 
 ### Notes
 
@@ -25,7 +26,7 @@ Full Changelog: [v5.29.0...v5.30.0](https://github.com/cloudflare/terraform-prov
 - **ai_search_instance:** `summarization`, `summarization_model` and `system_prompt_index_summarization` are deprecated and ignored during indexing and search. Use `indexing_options.file_summary` instead. Changing `summarization` or `summarization_model` still re-indexes existing files on the next sync.
 - **zero_trust_device_custom_profile, zero_trust_device_default_profile:** the new `always_exclude`, `always_include` and `speed_test_settings` attributes are deprecated and ignored by the API; do not set them.
 - **secrets_store_secret:** `scopes` values are now validated at plan time against the accepted services (`access`, `agents`, `ai_gateway`, `containers`, `dex`, `websearch`, `workers`).
-- **notification_policy_webhooks:** changing `url` or `secret` now replaces the webhook, which gets a new ID. The API's update endpoint applies only `name`, so in v5.29.0 such a change was silently not applied. Notification policies that reference the webhook update in place. After an import, or an upgrade from state that holds the redacted URL, expect one in-place update that stores the configured `url`.
+- **notification_policy_webhooks:** changing `url`, or adding, changing or removing `secret`, now replaces the webhook, which gets a new ID. The API's update endpoint applies only `name`, so in v5.29.0 such a change was silently not applied. Notification policies that reference the webhook update in place. After an import, or an upgrade from state that holds the redacted URL, expect one in-place update that stores the configured `url`. Because the API never returns `secret`, an imported webhook whose configuration sets `secret` is replaced once.
 - **zero_trust_access_application:** import now stores `auto_redirect_to_identity`, `enable_binding_cookie` and `options_preflight_bypass` as null when the API returns `false`, so configurations that omit them import without a diff. A configuration that sets one of them to `false` explicitly sees one in-place update after import.
 - **zero_trust_tunnel_cloudflared_config:** destroying the resource, or removing it from configuration, now resets the tunnel's remote configuration through the API, removing its ingress rules and origin request settings. In v5.29.0 destroy only removed the resource from state. To stop managing a configuration without changing the live tunnel, run `terraform state rm` (or use a `removed` block with `destroy = false`) instead.
 
@@ -117,7 +118,7 @@ Full Changelog: [v5.29.0...v5.30.0](https://github.com/cloudflare/terraform-prov
 - **ruleset:** do not panic when the API returns duplicate rulesets.
 - **snippet, snippet_rules:** read back snippet code and rules, so changes made outside Terraform show in plans and imports do not re-upload code.
 - **spectrum_application:** refresh every attribute on read, so changes made outside Terraform show in plans.
-- **stream_key:** select the resource's signing key on read, import and in the data source; require the key ID on import when an account has several keys; refuse to delete a key the state does not identify.
+- **stream_key:** select the resource's signing key on read, import and in the data source; require `<account_id>/<key_id>` on import; refuse to delete a key the state does not identify.
 - **turnstile_widget:** keep `secret` known across in-place updates; changing `region` now replaces the widget instead of failing.
 - **user_group, user_group_members, zone_lockdown:** keep the configured order and repeated values on refresh.
 - **worker:** let `deployed_on` change when a deploy lands before apply.
