@@ -196,6 +196,10 @@ Full Changelog: [v5.28.1...v5.29.0](https://github.com/cloudflare/terraform-prov
 - Singular and list data sources for each new resource above (`cloudflare_ai_security`, `cloudflare_ai_security_custom_topics`, `cloudflare_zero_trust_casb_finding_type`, the `cloudflare_zero_trust_cws_*` set, `cloudflare_zero_trust_dlp_proximity_validator`, `cloudflare_zero_trust_organization_trust_settings`); `cloudflare_log_explorer_dataset` ships a list data source.
 - **cloudflare_zero_trust_gateway_dns_destination_ips:** new list data source returning an account's Gateway DNS destination IP pairs (`primary_ip`, `backup_ip`, `pair_type`).
 
+#### New Actions
+
+- **cloudflare_zero_trust_access_service_token_refresh:** new action (Terraform 1.14+) that refreshes an Access service token, moving its expiry forward by the token's `duration`. The client ID and secret do not change, so the `cloudflare_zero_trust_access_service_token` resource state stays valid. Run it with `terraform apply -invoke=action.<name>` or from a lifecycle `action_trigger`. To rotate the secret instead, increment `client_secret_version` on the resource.
+
 #### New Attributes
 
 - **ruleset:** `webmcp_enabled` and `webmcp_packs` on configuration rules.
