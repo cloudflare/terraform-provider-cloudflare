@@ -1,0 +1,15 @@
+```release-note:dependency
+provider: bump google.golang.org/grpc from 1.69.4 to 1.85.1
+```
+
+```release-note:dependency
+provider: bump golang.org/x/net from 0.34.0 to 0.64.0
+```
+
+```release-note:dependency
+provider: bump golang.org/x/crypto from 0.32.0 to 0.60.0
+```
+
+```release-note:dependency
+provider: bump golang.org/x/text from 0.21.0 to 0.44.0
+```
