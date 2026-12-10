@@ -97,7 +97,7 @@ func testAccCheckCloudflareZoneSettings(n string) resource.TestCheckFunc {
 		}
 
 		client := testAccProvider.Meta().(*cloudflare.API)
-		foundZone, err := client.ZoneSettings(context.Background(), rs.Primary.ID)
+		foundZone, err := getZoneSettings(context.Background(), client, rs.Primary.ID, []string{"brotli", "challenge_ttl", "security_level"})
 		if err != nil {
 			return err
 		}
@@ -128,17 +128,13 @@ func testAccGetInitialZoneSettings(t *testing.T, zoneID string, settings map[str
 	return func(s *terraform.State) error {
 		client := testAccProvider.Meta().(*cloudflare.API)
 
-		foundZone, err := client.ZoneSettings(context.Background(), zoneID)
+		foundZone, err := getZoneSettings(context.Background(), client, zoneID, sortedZoneSettingKeys())
 		if err != nil {
 			t.Fatal(err)
 		}
 
 		if foundZone.Result == nil || len(foundZone.Result) == 0 {
 			t.Fatalf("Zone settings not found")
-		}
-
-		if err = updateZoneSettingsResponseWithSingleZoneSettings(context.Background(), foundZone, zoneID, client); err != nil {
-			return err
 		}
 
 		if err = updateZoneSettingsResponseWithUniversalSSLSettings(context.Background(), foundZone, zoneID, client); err != nil {
@@ -156,17 +152,13 @@ func testAccCheckInitialZoneSettings(zoneID string, initialSettings map[string]i
 	return func(s *terraform.State) error {
 		client := testAccProvider.Meta().(*cloudflare.API)
 
-		foundZone, err := client.ZoneSettings(context.Background(), zoneID)
+		foundZone, err := getZoneSettings(context.Background(), client, zoneID, sortedZoneSettingKeys())
 		if err != nil {
 			return err
 		}
 
 		if foundZone.Result == nil || len(foundZone.Result) == 0 {
 			return fmt.Errorf("Zone settings not found")
-		}
-
-		if err = updateZoneSettingsResponseWithSingleZoneSettings(context.Background(), foundZone, zoneID, client); err != nil {
-			return err
 		}
 
 		if err = updateZoneSettingsResponseWithUniversalSSLSettings(context.Background(), foundZone, zoneID, client); err != nil {

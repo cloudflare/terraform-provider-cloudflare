@@ -4,10 +4,9 @@ import (
 	"context"
 	"fmt"
 	"log"
-
-	"time"
-
 	"reflect"
+	"sort"
+	"time"
 
 	cloudflare "github.com/cloudflare/cloudflare-go"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/consts"
@@ -41,18 +40,49 @@ func resourceCloudflareZoneSettingsOverride() *schema.Resource {
 	}
 }
 
-var fetchAsSingleSetting = []string{
-	"binary_ast",
-	"h2_prioritization",
-	"image_resizing",
-	"early_hints",
-	"origin_max_http_version",
-	"fonts",
-	"nel",
-	"replace_insecure_js",
-	"speed_brain",
-	"ssl_automatic_mode",
-	"aegis",
+// sortedZoneSettingKeys returns the schema's setting keys in a fixed order. Per-setting PATCHes run
+// one at a time, so a stable order keeps dependent settings (polish before webp) predictable.
+func sortedZoneSettingKeys() []string {
+	keys := make([]string, 0, len(resourceCloudflareZoneSettingsSchema))
+	for k := range resourceCloudflareZoneSettingsSchema {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	return keys
+}
+
+// configuredZoneSettingKeys returns the setting keys present in config or state, the same test
+// flattenZoneSettings uses to decide what goes into state.
+func configuredZoneSettingKeys(d *schema.ResourceData) []string {
+	keys := make([]string, 0)
+	for _, k := range sortedZoneSettingKeys() {
+		if _, ok := d.GetOkExists(fmt.Sprintf("settings.0.%s", k)); ok {
+			keys = append(keys, k)
+		}
+	}
+	return keys
+}
+
+// getZoneSettings reads each setting from GET /zones/{zone_id}/settings/{setting_id}. The Zone
+// Settings Batch endpoint (GET /zones/{zone_id}/settings) reaches end of life on 2027-03-31.
+// universal_ssl is skipped because it has its own endpoint (updateZoneSettingsResponseWithUniversalSSLSettings).
+func getZoneSettings(ctx context.Context, client *cloudflare.API, zoneID string, keys []string) (*cloudflare.ZoneSettingResponse, error) {
+	zoneSettings := &cloudflare.ZoneSettingResponse{Result: make([]cloudflare.ZoneSetting, 0, len(keys))}
+	for _, k := range keys {
+		if k == "universal_ssl" {
+			continue
+		}
+		name := k
+		if name == "zero_rtt" {
+			name = "0rtt"
+		}
+		setting, err := client.GetZoneSetting(ctx, cloudflare.ZoneIdentifier(zoneID), cloudflare.GetZoneSettingParams{Name: name})
+		if err != nil {
+			return nil, errors.Wrap(err, fmt.Sprintf("Error reading setting %q for zone %q", name, zoneID))
+		}
+		zoneSettings.Result = append(zoneSettings.Result, setting)
+	}
+	return zoneSettings, nil
 }
 
 func resourceCloudflareZoneSettingsOverrideCreate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
@@ -64,13 +94,9 @@ func resourceCloudflareZoneSettingsOverrideCreate(ctx context.Context, d *schema
 	tflog.Info(ctx, fmt.Sprintf("Creating zone settings resource for zone ID: %s", d.Id()))
 
 	// do extra initial read to get initial_settings before updating
-	zoneSettings, err := client.ZoneSettings(ctx, d.Id())
+	zoneSettings, err := getZoneSettings(ctx, client, d.Id(), sortedZoneSettingKeys())
 	if err != nil {
 		return diag.FromErr(errors.Wrap(err, fmt.Sprintf("Error reading initial settings for zone %q", d.Id())))
-	}
-
-	if err = updateZoneSettingsResponseWithSingleZoneSettings(ctx, zoneSettings, d.Id(), client); err != nil {
-		return diag.FromErr(err)
 	}
 
 	if _, ok := d.GetOk("settings.0.universal_ssl"); ok {
@@ -96,19 +122,6 @@ func resourceCloudflareZoneSettingsOverrideCreate(ctx context.Context, d *schema
 	tflog.Debug(ctx, fmt.Sprintf("Saved CloudflareZone initial settings: %#v", d.Get("initial_settings")))
 
 	return resourceCloudflareZoneSettingsOverrideUpdate(ctx, d, meta)
-}
-
-func updateZoneSettingsResponseWithSingleZoneSettings(ctx context.Context, zoneSettings *cloudflare.ZoneSettingResponse, zoneId string, client *cloudflare.API) error {
-	for _, settingName := range fetchAsSingleSetting {
-		singleSetting, err := client.GetZoneSetting(ctx, cloudflare.ZoneIdentifier(zoneId), cloudflare.GetZoneSettingParams{
-			Name: settingName,
-		})
-		if err != nil {
-			return errors.Wrap(err, fmt.Sprintf("Error reading setting %q for zone %q", settingName, zoneId))
-		}
-		zoneSettings.Result = append(zoneSettings.Result, singleSetting)
-	}
-	return nil
 }
 
 func updateZoneSettingsResponseWithUniversalSSLSettings(ctx context.Context, zoneSettings *cloudflare.ZoneSettingResponse, zoneId string, client *cloudflare.API) error {
@@ -145,15 +158,11 @@ func resourceCloudflareZoneSettingsOverrideRead(ctx context.Context, d *schema.R
 
 	d.Set(consts.ZoneIDSchemaKey, d.Id())
 
-	// not all settings are visible to all users, so this might be a subset
-	// assume (for now) that user can see/do everything
-	zoneSettings, err := client.ZoneSettings(ctx, d.Id())
+	// Only configured settings end up in state, so only those are read.
+	configuredKeys := configuredZoneSettingKeys(d)
+	zoneSettings, err := getZoneSettings(ctx, client, d.Id(), configuredKeys)
 	if err != nil {
 		return diag.FromErr(errors.Wrap(err, fmt.Sprintf("Error reading settings for zone %q", d.Id())))
-	}
-
-	if err = updateZoneSettingsResponseWithSingleZoneSettings(ctx, zoneSettings, d.Id(), client); err != nil {
-		return diag.FromErr(err)
 	}
 
 	if _, ok := d.GetOk("settings.0.universal_ssl"); ok {
@@ -177,7 +186,8 @@ func resourceCloudflareZoneSettingsOverrideRead(ctx context.Context, d *schema.R
 		log.Printf("[WARN] Error setting settings for zone %q: %s", d.Id(), err)
 	}
 
-	if err := d.Set("readonly_settings", flattenReadOnlyZoneSettings(ctx, zoneSettings.Result)); err != nil {
+	readOnly := mergeReadOnlyZoneSettings(expandInterfaceToStringList(d.Get("readonly_settings")), configuredKeys, flattenReadOnlyZoneSettings(ctx, zoneSettings.Result))
+	if err := d.Set("readonly_settings", readOnly); err != nil {
 		log.Printf("[WARN] Error setting readonly_settings for zone %q: %s", d.Id(), err)
 	}
 
@@ -245,28 +255,35 @@ func flattenReadOnlyZoneSettings(ctx context.Context, settings []cloudflare.Zone
 	return ids
 }
 
-func updateSingleZoneSettings(ctx context.Context, zoneSettings []cloudflare.ZoneSetting, client *cloudflare.API, zoneID string) ([]cloudflare.ZoneSetting, error) {
-	var indexesToCut []int
-	for i, setting := range zoneSettings {
-		if contains(fetchAsSingleSetting, setting.ID) {
-			_, err := client.UpdateZoneSetting(ctx, cloudflare.ZoneIdentifier(zoneID), cloudflare.UpdateZoneSettingParams{
-				Name:  setting.ID,
-				Value: setting.Value,
-			})
-			if err != nil {
-				return zoneSettings, err
-			}
-			indexesToCut = append(indexesToCut, i)
+// mergeReadOnlyZoneSettings keeps earlier read-only entries for settings that weren't fetched, so the
+// full list Create stores doesn't shrink on every Read, and takes the rest from what was just read.
+func mergeReadOnlyZoneSettings(previous, fetchedKeys, fetchedReadOnly []string) []string {
+	merged := make([]string, 0, len(previous)+len(fetchedReadOnly))
+	for _, id := range previous {
+		key := id
+		if key == "0rtt" {
+			key = "zero_rtt"
+		}
+		if !contains(fetchedKeys, key) {
+			merged = append(merged, id)
 		}
 	}
+	return append(merged, fetchedReadOnly...)
+}
 
-	offset := 0
-	for _, indexToCut := range indexesToCut {
-		adjustedIndexToCut := indexToCut - offset
-		zoneSettings = append(zoneSettings[:adjustedIndexToCut], zoneSettings[adjustedIndexToCut+1:]...)
-		offset += 1
+// updateSingleZoneSettings writes each setting with PATCH /zones/{zone_id}/settings/{setting_id}, in
+// the order given. universal_ssl must already be removed (updateUniversalSSLSetting).
+func updateSingleZoneSettings(ctx context.Context, zoneSettings []cloudflare.ZoneSetting, client *cloudflare.API, zoneID string) error {
+	for _, setting := range zoneSettings {
+		_, err := client.UpdateZoneSetting(ctx, cloudflare.ZoneIdentifier(zoneID), cloudflare.UpdateZoneSettingParams{
+			Name:  setting.ID,
+			Value: setting.Value,
+		})
+		if err != nil {
+			return errors.Wrap(err, fmt.Sprintf("Error updating setting %q for zone %q", setting.ID, zoneID))
+		}
 	}
-	return zoneSettings, nil
+	return nil
 }
 
 func updateUniversalSSLSetting(ctx context.Context, zoneSettings []cloudflare.ZoneSetting, client *cloudflare.API, zoneID string) ([]cloudflare.ZoneSetting, error) {
@@ -303,21 +320,12 @@ func resourceCloudflareZoneSettingsOverrideUpdate(ctx context.Context, d *schema
 
 		tflog.Debug(ctx, fmt.Sprintf("Cloudflare Zone Settings update configuration: %#v", zoneSettings))
 
-		if zoneSettings, err = updateSingleZoneSettings(ctx, zoneSettings, client, d.Id()); err != nil {
-			return diag.FromErr(err)
-		}
-
 		if zoneSettings, err = updateUniversalSSLSetting(ctx, zoneSettings, client, d.Id()); err != nil {
 			return diag.FromErr(err)
 		}
 
-		if len(zoneSettings) > 0 {
-			_, err = client.UpdateZoneSettings(ctx, d.Id(), zoneSettings)
-			if err != nil {
-				return diag.FromErr(err)
-			}
-		} else {
-			tflog.Debug(ctx, fmt.Sprintf("Skipped update call because no settings were set"))
+		if err = updateSingleZoneSettings(ctx, zoneSettings, client, d.Id()); err != nil {
+			return diag.FromErr(err)
 		}
 	}
 
@@ -329,7 +337,7 @@ func expandOverriddenZoneSettings(d *schema.ResourceData, settingsKey string, re
 
 	keyFormat := fmt.Sprintf("%s.0.%%s", settingsKey)
 
-	for k := range resourceCloudflareZoneSettingsSchema {
+	for _, k := range sortedZoneSettingKeys() {
 		// we only update if the user set the value non-empty before, and its different from the read value
 		// note that if user removes an attribute, we don't do anything
 		if settingValue, ok := d.GetOkExists(fmt.Sprintf(keyFormat, k)); ok && d.HasChange(fmt.Sprintf(keyFormat, k)) {
@@ -410,21 +418,12 @@ func resourceCloudflareZoneSettingsOverrideDelete(ctx context.Context, d *schema
 
 		tflog.Debug(ctx, fmt.Sprintf("Reverting Cloudflare Zone Settings to initial settings with update configuration: %#v", zoneSettings))
 
-		if zoneSettings, err = updateSingleZoneSettings(ctx, zoneSettings, client, d.Id()); err != nil {
-			return diag.FromErr(err)
-		}
-
 		if zoneSettings, err = updateUniversalSSLSetting(ctx, zoneSettings, client, d.Id()); err != nil {
 			return diag.FromErr(err)
 		}
 
-		if len(zoneSettings) > 0 {
-			_, err = client.UpdateZoneSettings(ctx, d.Id(), zoneSettings)
-			if err != nil {
-				return diag.FromErr(err)
-			}
-		} else {
-			tflog.Debug(ctx, fmt.Sprintf("Skipped call to revert settings because no settings were changed"))
+		if err = updateSingleZoneSettings(ctx, zoneSettings, client, d.Id()); err != nil {
+			return diag.FromErr(err)
 		}
 	}
 	return nil
@@ -435,7 +434,7 @@ func expandRevertibleZoneSettings(d *schema.ResourceData, readOnlySettings []str
 
 	keyFormat := fmt.Sprintf("%s.0.%%s", "initial_settings")
 
-	for k := range resourceCloudflareZoneSettingsSchema {
+	for _, k := range sortedZoneSettingKeys() {
 		initialKey := fmt.Sprintf("initial_settings.0.%s", k)
 		initialVal := d.Get(initialKey)
 		currentKey := fmt.Sprintf("settings.0.%s", k)
