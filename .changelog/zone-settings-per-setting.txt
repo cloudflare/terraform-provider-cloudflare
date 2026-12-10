@@ -1,0 +1,3 @@
+```release-note:bug
+resource/cloudflare_zone_settings_override: read and write each setting through `/zones/{zone_id}/settings/{setting_id}` instead of the Zone Settings Batch endpoint, which reaches end of life on 2027-03-31
+```
