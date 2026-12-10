@@ -131,19 +131,23 @@ func TestUpdateSingleZoneSettingsPatchesEachInOrder(t *testing.T) {
 	}
 }
 
-func TestSortedZoneSettingKeysOrdersPolishBeforeWebp(t *testing.T) {
-	keys := sortedZoneSettingKeys()
-	polish, webp := -1, -1
-	for i, k := range keys {
-		switch k {
-		case "polish":
-			polish = i
-		case "webp":
-			webp = i
-		}
+// Per-setting writes run in sorted key order, so settings that depend on another must sort after it.
+func TestSortedZoneSettingKeysOrdersDependentSettings(t *testing.T) {
+	index := map[string]int{}
+	for i, k := range sortedZoneSettingKeys() {
+		index[k] = i
 	}
-	if polish < 0 || webp < 0 || polish > webp {
-		t.Errorf("polish at %d, webp at %d; webp depends on polish, so polish must come first", polish, webp)
+	pairs := []struct{ first, then, why string }{
+		{"polish", "webp", "webp is only sent when polish is on"},
+		// Writing tls_1_3 also resets the 0-RTT flag, so 0rtt has to land after it.
+		{"tls_1_3", "zero_rtt", "tls_1_3 overwrites 0-RTT"},
+	}
+	for _, p := range pairs {
+		a, okA := index[p.first]
+		b, okB := index[p.then]
+		if !okA || !okB || a > b {
+			t.Errorf("%s at %d, %s at %d: %s, so %s must come first", p.first, a, p.then, b, p.why, p.first)
+		}
 	}
 }
 
