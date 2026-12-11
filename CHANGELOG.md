@@ -1,3 +1,13 @@
+## 4.52.12 (December 10th, 2026)
+
+DEPENDENCIES:
+
+* provider: build with Go 1.27.5, which fixes CVE-2026-97054 in `net/http` ([#7511](https://github.com/cloudflare/terraform-provider-cloudflare/pull/7511))
+* provider: bump `google.golang.org/grpc` from 1.69.4 to 1.85.1 ([#7511](https://github.com/cloudflare/terraform-provider-cloudflare/pull/7511))
+* provider: bump `golang.org/x/net` from 0.34.0 to 0.64.0 ([#7511](https://github.com/cloudflare/terraform-provider-cloudflare/pull/7511))
+* provider: bump `golang.org/x/crypto` from 0.32.0 to 0.60.0 ([#7511](https://github.com/cloudflare/terraform-provider-cloudflare/pull/7511))
+* provider: bump `golang.org/x/text` from 0.21.0 to 0.44.0 ([#7511](https://github.com/cloudflare/terraform-provider-cloudflare/pull/7511))
+
 ## 4.52.11 (November 30th, 2026)
 
 BUG FIXES:
