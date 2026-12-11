@@ -22,6 +22,8 @@ import (
 
 var _ resource.ResourceWithConfigValidators = (*ZeroTrustAccessServiceTokenResource)(nil)
 
+const defaultClientSecretVersion = 1
+
 func ResourceSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: schemata.Description{
@@ -79,7 +81,7 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 				Description: "A version number identifying the current `client_secret` associated with the service token. Incrementing it triggers a rotation; the previous secret will still be accepted until the time indicated by `previous_client_secret_expires_at`. If the service token was reported as leaked, `previous_client_secret_expires_at` is not required, may not be in the future, and the previous secret is discarded immediately.",
 				Computed:    true,
 				Optional:    true,
-				Default:     float64default.StaticFloat64(1),
+				Default:     float64default.StaticFloat64(defaultClientSecretVersion),
 				Validators: []validator.Float64{
 					float64validator.AlsoRequires(path.Expressions{
 						path.MatchRoot("previous_client_secret_expires_at"),
