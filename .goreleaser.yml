@@ -44,6 +44,8 @@ signs:
       - "--detach-sign"
       - "${artifact}"
 release:
+  # v4 is a maintenance branch: keep the newest v5 release marked as latest on GitHub.
+  make_latest: false
   extra_files:
     - glob: "terraform-registry-manifest.json"
       name_template: "{{ .ProjectName }}_{{ .Version }}_manifest.json"
