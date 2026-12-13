@@ -139,48 +139,57 @@ type TargetNotificationPolicyMechanismsWebhooksModel struct {
 // In v5, this is SingleNestedAttribute (object) instead of MaxItems:1 list.
 // All fields are List (slices) in v5 instead of Set.
 type TargetNotificationPolicyFiltersModel struct {
-	Actions                      *[]types.String `tfsdk:"actions"`
-	AffectedASNs                 *[]types.String `tfsdk:"affected_asns"` // New in v5
-	AffectedComponents           *[]types.String `tfsdk:"affected_components"`
-	AffectedLocations            *[]types.String `tfsdk:"affected_locations"` // New in v5
-	AirportCode                  *[]types.String `tfsdk:"airport_code"`
-	AlertTriggerPreferences      *[]types.String `tfsdk:"alert_trigger_preferences"`
-	AlertTriggerPreferencesValue *[]types.String `tfsdk:"alert_trigger_preferences_value"` // New in v5
-	Enabled                      *[]types.String `tfsdk:"enabled"`
-	Environment                  *[]types.String `tfsdk:"environment"`
-	Event                        *[]types.String `tfsdk:"event"`
-	EventSource                  *[]types.String `tfsdk:"event_source"`
-	EventType                    *[]types.String `tfsdk:"event_type"`
-	GroupBy                      *[]types.String `tfsdk:"group_by"`
-	HealthCheckID                *[]types.String `tfsdk:"health_check_id"`
-	IncidentImpact               *[]types.String `tfsdk:"incident_impact"`
-	InputID                      *[]types.String `tfsdk:"input_id"`
-	InsightClass                 *[]types.String `tfsdk:"insight_class"` // New in v5
-	Limit                        *[]types.String `tfsdk:"limit"`
-	LogoTag                      *[]types.String `tfsdk:"logo_tag"` // New in v5
-	MegabitsPerSecond            *[]types.String `tfsdk:"megabits_per_second"`
-	NewHealth                    *[]types.String `tfsdk:"new_health"`
-	NewStatus                    *[]types.String `tfsdk:"new_status"`
-	PacketsPerSecond             *[]types.String `tfsdk:"packets_per_second"`
-	PoolID                       *[]types.String `tfsdk:"pool_id"`
-	POPNames                     *[]types.String `tfsdk:"pop_names"` // New in v5
-	Product                      *[]types.String `tfsdk:"product"`
-	ProjectID                    *[]types.String `tfsdk:"project_id"`
-	Protocol                     *[]types.String `tfsdk:"protocol"`
-	QueryTag                     *[]types.String `tfsdk:"query_tag"` // New in v5
-	RequestsPerSecond            *[]types.String `tfsdk:"requests_per_second"`
-	Selectors                    *[]types.String `tfsdk:"selectors"`
-	Services                     *[]types.String `tfsdk:"services"`
-	Slo                          *[]types.String `tfsdk:"slo"`
-	Status                       *[]types.String `tfsdk:"status"`
-	TargetHostname               *[]types.String `tfsdk:"target_hostname"`
-	TargetIP                     *[]types.String `tfsdk:"target_ip"`
-	TargetZoneName               *[]types.String `tfsdk:"target_zone_name"`
-	TokenID                      *[]types.String `tfsdk:"token_id"`           // New in v5
-	TrafficExclusions            *[]types.String `tfsdk:"traffic_exclusions"` // New in v5
-	TunnelID                     *[]types.String `tfsdk:"tunnel_id"`
-	TunnelName                   *[]types.String `tfsdk:"tunnel_name"`
-	Type                         *[]types.String `tfsdk:"type"` // New in v5
-	Where                        *[]types.String `tfsdk:"where"`
-	Zones                        *[]types.String `tfsdk:"zones"`
+	Actions                                 *[]types.String                `tfsdk:"actions"`
+	AffectedASNs                            *[]types.String                `tfsdk:"affected_asns"` // New in v5
+	AffectedComponents                      *[]types.String                `tfsdk:"affected_components"`
+	AffectedLocations                       *[]types.String                `tfsdk:"affected_locations"` // New in v5
+	AirportCode                             *[]types.String                `tfsdk:"airport_code"`
+	AlertTriggerPreferences                 *[]types.String                `tfsdk:"alert_trigger_preferences"`
+	AlertTriggerPreferencesLongWindow       *[]types.String                `tfsdk:"alert_trigger_preferences_long_window"`       // New in v5
+	AlertTriggerPreferencesMinimumThreshold *[]types.String                `tfsdk:"alert_trigger_preferences_minimum_threshold"` // New in v5
+	AlertTriggerPreferencesOperator         *[]types.String                `tfsdk:"alert_trigger_preferences_operator"`          // New in v5
+	AlertTriggerPreferencesShortWindow      *[]types.String                `tfsdk:"alert_trigger_preferences_short_window"`      // New in v5
+	AlertTriggerPreferencesValue            *[]types.String                `tfsdk:"alert_trigger_preferences_value"`             // New in v5
+	Enabled                                 *[]types.String                `tfsdk:"enabled"`
+	Environment                             *[]types.String                `tfsdk:"environment"`
+	Event                                   *[]types.String                `tfsdk:"event"`
+	EventSource                             *[]types.String                `tfsdk:"event_source"`
+	EventType                               *[]types.String                `tfsdk:"event_type"`
+	ExecutionInterval                       customfield.List[types.String] `tfsdk:"execution_interval"` // New in v5
+	GroupBy                                 *[]types.String                `tfsdk:"group_by"`
+	HealthCheckID                           *[]types.String                `tfsdk:"health_check_id"`
+	CheckID                                 *[]types.String                `tfsdk:"check_id"`
+	QueryID                                 *[]types.String                `tfsdk:"query_id"`
+	IncidentImpact                          *[]types.String                `tfsdk:"incident_impact"`
+	InputID                                 *[]types.String                `tfsdk:"input_id"`
+	InsightClass                            *[]types.String                `tfsdk:"insight_class"` // New in v5
+	Limit                                   *[]types.String                `tfsdk:"limit"`
+	LogoTag                                 *[]types.String                `tfsdk:"logo_tag"` // New in v5
+	MegabitsPerSecond                       *[]types.String                `tfsdk:"megabits_per_second"`
+	NewHealth                               *[]types.String                `tfsdk:"new_health"`
+	NewStatus                               *[]types.String                `tfsdk:"new_status"`
+	PacketsPerSecond                        *[]types.String                `tfsdk:"packets_per_second"`
+	PoolID                                  *[]types.String                `tfsdk:"pool_id"`
+	POPNames                                *[]types.String                `tfsdk:"pop_names"` // New in v5
+	Product                                 *[]types.String                `tfsdk:"product"`
+	ProjectID                               *[]types.String                `tfsdk:"project_id"`
+	Protocol                                *[]types.String                `tfsdk:"protocol"`
+	QueryTag                                *[]types.String                `tfsdk:"query_tag"` // New in v5
+	RequestsPerSecond                       *[]types.String                `tfsdk:"requests_per_second"`
+	Selectors                               *[]types.String                `tfsdk:"selectors"`
+	Services                                *[]types.String                `tfsdk:"services"`
+	Slo                                     *[]types.String                `tfsdk:"slo"`
+	Source                                  *[]types.String                `tfsdk:"source"` // New in v5
+	Status                                  *[]types.String                `tfsdk:"status"`
+	TargetHostname                          *[]types.String                `tfsdk:"target_hostname"`
+	TargetIP                                *[]types.String                `tfsdk:"target_ip"`
+	TargetZoneName                          *[]types.String                `tfsdk:"target_zone_name"`
+	TokenID                                 *[]types.String                `tfsdk:"token_id"`            // New in v5
+	TotalSpendDollars                       *[]types.String                `tfsdk:"total_spend_dollars"` // New in v5
+	TrafficExclusions                       *[]types.String                `tfsdk:"traffic_exclusions"`  // New in v5
+	TunnelID                                *[]types.String                `tfsdk:"tunnel_id"`
+	TunnelName                              *[]types.String                `tfsdk:"tunnel_name"`
+	Type                                    *[]types.String                `tfsdk:"type"` // New in v5
+	Where                                   *[]types.String                `tfsdk:"where"`
+	Zones                                   *[]types.String                `tfsdk:"zones"`
 }

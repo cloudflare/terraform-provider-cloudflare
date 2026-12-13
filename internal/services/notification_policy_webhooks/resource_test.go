@@ -122,7 +122,9 @@ func TestAccCloudflareNotificationPolicyWebhooks_Basic(t *testing.T) {
 				Config: testCloudflareNotificationPolicyWebhooksBasicWithSecret(rnd, accountID, webhookName+" updated", webhookURL, webhookSecret),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
-						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+						// The update endpoint only changes name (PUT body is name only since the
+						// 2026-11-25 aaa spec), so a secret change replaces the webhook.
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionReplace),
 						plancheck.ExpectKnownValue(resourceName, tfjsonpath.New("secret"), knownvalue.StringExact(webhookSecret)),
 					},
 				},
@@ -137,7 +139,7 @@ func TestAccCloudflareNotificationPolicyWebhooks_Basic(t *testing.T) {
 				Config: testCloudflareNotificationPolicyWebhooksBasicWithSecret(rnd, accountID, webhookName+" updated", webhookURL, webhookSecret+" updated"),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
-						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionReplace),
 						plancheck.ExpectKnownValue(resourceName, tfjsonpath.New("secret"), knownvalue.StringExact(webhookSecret+" updated")),
 					},
 				},
@@ -153,7 +155,7 @@ func TestAccCloudflareNotificationPolicyWebhooks_Basic(t *testing.T) {
 				ImportState:             true,
 				ImportStateVerify:       true,
 				ImportStateIdPrefix:     fmt.Sprintf("%s/", accountID),
-				ImportStateVerifyIgnore: []string{"secret", "created_at", "type"},
+				ImportStateVerifyIgnore: []string{"secret", "created_at", "type", "url"}, // the API returns url as scheme://host/..., so import cannot recover it
 			},
 		},
 	})
@@ -192,7 +194,7 @@ func TestAccCloudflareNotificationPolicyWebhooks_MinimalRequired(t *testing.T) {
 				ImportState:             true,
 				ImportStateVerify:       true,
 				ImportStateIdPrefix:     fmt.Sprintf("%s/", accountID),
-				ImportStateVerifyIgnore: []string{"secret", "created_at", "type"},
+				ImportStateVerifyIgnore: []string{"secret", "created_at", "type", "url"}, // the API returns url as scheme://host/..., so import cannot recover it
 			},
 		},
 	})
@@ -230,7 +232,8 @@ func TestAccCloudflareNotificationPolicyWebhooks_SecretRemoval(t *testing.T) {
 				Config: testCloudflareNotificationPolicyWebhooksMinimal(rnd, accountID, webhookName, webhookURL),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
-						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+						// Removing the secret replaces the webhook: the update endpoint ignores secret.
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionReplace),
 					},
 				},
 				ConfigStateChecks: []statecheck.StateCheck{
@@ -245,7 +248,7 @@ func TestAccCloudflareNotificationPolicyWebhooks_SecretRemoval(t *testing.T) {
 				ImportState:             true,
 				ImportStateVerify:       true,
 				ImportStateIdPrefix:     fmt.Sprintf("%s/", accountID),
-				ImportStateVerifyIgnore: []string{"secret", "created_at", "type"},
+				ImportStateVerifyIgnore: []string{"secret", "created_at", "type", "url"}, // the API returns url as scheme://host/..., so import cannot recover it
 			},
 		},
 	})
@@ -261,7 +264,9 @@ func TestAccCloudflareNotificationPolicyWebhooks_URLUpdate(t *testing.T) {
 	accountID := os.Getenv("CLOUDFLARE_ACCOUNT_ID")
 	webhookName := "url update test"
 	webhookURL1 := "https://postman-echo.com/post"
-	webhookURL2 := "https://postman-echo.com/put"
+	// Creating a webhook sends a test POST to the URL, and a url change now
+	// replaces the webhook, so this URL must accept POST.
+	webhookURL2 := "https://postman-echo.com/post?v=2"
 
 	resource.Test(t, resource.TestCase{
 		PreCheck: func() {
@@ -282,7 +287,8 @@ func TestAccCloudflareNotificationPolicyWebhooks_URLUpdate(t *testing.T) {
 				Config: testCloudflareNotificationPolicyWebhooksMinimal(rnd, accountID, webhookName, webhookURL2),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{
-						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+						// The update endpoint ignores url, so a url change replaces the webhook.
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionReplace),
 						plancheck.ExpectKnownValue(resourceName, tfjsonpath.New("url"), knownvalue.StringExact(webhookURL2)),
 					},
 				},
@@ -291,7 +297,6 @@ func TestAccCloudflareNotificationPolicyWebhooks_URLUpdate(t *testing.T) {
 					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("url"), knownvalue.StringExact(webhookURL2)),
 					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("account_id"), knownvalue.StringExact(accountID)),
 				},
-				ExpectNonEmptyPlan: true,
 			},
 		},
 	})
@@ -354,6 +359,9 @@ func TestAccUpgradeNotificationPolicyWebhooks_FromPublishedV5(t *testing.T) {
 					},
 				},
 				Config: config,
+				// Published providers store the url display form the API
+				// returns, so their refresh plan wants to set the configured url.
+				ExpectNonEmptyPlan: true,
 			},
 			{
 				ProtoV6ProviderFactories: acctest.TestAccProtoV6ProviderFactories,

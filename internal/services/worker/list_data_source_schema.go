@@ -96,6 +96,25 @@ func ListDataSourceSchema(ctx context.Context) schema.Schema {
 							Computed:    true,
 							CustomType:  customfield.NewNestedObjectType[WorkersObservabilityDataSourceModel](ctx),
 							Attributes: map[string]schema.Attribute{
+								"agents": schema.SingleNestedAttribute{
+									Description: "Agents observability settings for the Worker.",
+									Computed:    true,
+									CustomType:  customfield.NewNestedObjectType[WorkersObservabilityAgentsDataSourceModel](ctx),
+									Attributes: map[string]schema.Attribute{
+										"enabled": schema.BoolAttribute{
+											Description: "Whether Agents observability is enabled for the Worker.",
+											Computed:    true,
+										},
+										"head_sampling_rate": schema.Float64Attribute{
+											Description: "The sampling rate for Agents observability. From 0 to 1 (1 = 100%, 0.1 = 10%).",
+											Computed:    true,
+										},
+										"persist": schema.BoolAttribute{
+											Description: "Whether Agents observability data is persisted for the Worker.",
+											Computed:    true,
+										},
+									},
+								},
 								"enabled": schema.BoolAttribute{
 									Description: "Whether observability is enabled for the Worker.",
 									Computed:    true,
@@ -415,6 +434,25 @@ func ListDataSourceSchema(ctx context.Context) schema.Schema {
 									Computed:    true,
 									CustomType:  customfield.NewNestedObjectType[WorkersPreviewsBaseConfigObservabilityDataSourceModel](ctx),
 									Attributes: map[string]schema.Attribute{
+										"agents": schema.SingleNestedAttribute{
+											Description: "Agents observability settings for the Worker.",
+											Computed:    true,
+											CustomType:  customfield.NewNestedObjectType[WorkersPreviewsBaseConfigObservabilityAgentsDataSourceModel](ctx),
+											Attributes: map[string]schema.Attribute{
+												"enabled": schema.BoolAttribute{
+													Description: "Whether Agents observability is enabled for the Worker.",
+													Computed:    true,
+												},
+												"head_sampling_rate": schema.Float64Attribute{
+													Description: "The sampling rate for Agents observability. From 0 to 1 (1 = 100%, 0.1 = 10%).",
+													Computed:    true,
+												},
+												"persist": schema.BoolAttribute{
+													Description: "Whether Agents observability data is persisted for the Worker.",
+													Computed:    true,
+												},
+											},
+										},
 										"enabled": schema.BoolAttribute{
 											Description: "Whether observability is enabled for the Worker.",
 											Computed:    true,

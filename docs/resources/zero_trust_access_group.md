@@ -3,15 +3,19 @@ page_title: "cloudflare_zero_trust_access_group Resource - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Access: Organizations, Identity Providers, and Groups ReadAccess: Organizations, Identity Providers, and Groups Write
+  Access: Groups ReadAccess: Groups WriteAccess: Organizations, Identity Providers, and Groups ReadAccess: Organizations, Identity Providers, and Groups WriteZero Trust ReadZero Trust Write
 ---
 
 # cloudflare_zero_trust_access_group (Resource)
 
 Accepted Permissions
 
+- `Access: Groups Read`
+- `Access: Groups Write`
 - `Access: Organizations, Identity Providers, and Groups Read`
 - `Access: Organizations, Identity Providers, and Groups Write`
+- `Zero Trust Read`
+- `Zero Trust Write`
 
 ## Example Usage
 

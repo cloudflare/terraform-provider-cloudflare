@@ -78,6 +78,7 @@ Available values: "", "edge".
 
 ### Read-Only
 
+- `destination_name` (String) Sanitized destination descriptor with credentials removed.
 - `error_message` (String) If not null, the job is currently failing. Failures are usually. repetitive (example: no permissions to write to destination bucket). Only the last failure is recorded. On successful execution of a job the error_message and last_error are set to null.
 - `id` (Number) Unique id of the job.
 - `last_complete` (String) Records the last time for which logs have been successfully pushed. If the last successful push was for logs range 2018-07-23T10:00:00Z to 2018-07-23T10:01:00Z then the value of this field will be 2018-07-23T10:01:00Z. If the job has never run or has just been enabled and hasn't run yet then the field will be empty.

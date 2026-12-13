@@ -9,7 +9,10 @@ const jsonStructTag = "json"
 const formatStructTag = "format"
 
 type parsedStructTag struct {
-	name              string
+	name string
+	// tfsdk is the field's `tfsdk` struct tag (the Terraform attribute name),
+	// "" if absent. Only set by the decoder; used to scope WithDedupeSets.
+	tfsdk             string
 	extras            bool
 	metadata          bool
 	inline            bool

@@ -45,7 +45,8 @@ func DataSourceSchema(ctx context.Context) schema.Schema {
 				Optional:    true,
 			},
 			"script": schema.StringAttribute{
-				Computed: true,
+				Description: "The script of a Worker in service worker syntax.",
+				Computed:    true,
 			},
 			"filter": schema.SingleNestedAttribute{
 				Optional: true,

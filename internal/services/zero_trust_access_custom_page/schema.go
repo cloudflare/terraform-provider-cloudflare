@@ -23,6 +23,8 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 			Scopes: []string{
 				"Access: Custom Pages Read",
 				"Access: Custom Pages Write",
+				"Zero Trust Read",
+				"Zero Trust Write",
 			},
 		}.String(),
 		Version: 500,

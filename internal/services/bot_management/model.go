@@ -23,6 +23,8 @@ type BotManagementAPIModel struct {
 	AIUser                       *string                                      `json:"ai_user,omitempty"`
 	AutoUpdateModel              *bool                                        `json:"auto_update_model,omitempty"`
 	BmCookieEnabled              *bool                                        `json:"bm_cookie_enabled,omitempty"`
+	BotPreferenceSyncEnabled     *bool                                        `json:"bot_preference_sync_enabled,omitempty"`
+	CfRobotsVariant              *string                                      `json:"cf_robots_variant,omitempty"`
 	ContentBotsProtection        *string                                      `json:"content_bots_protection,omitempty"`
 	CrawlerProtection            *string                                      `json:"crawler_protection,omitempty"`
 	EnableJS                     *bool                                        `json:"enable_js,omitempty"`
@@ -69,7 +71,7 @@ type BotManagementModel struct {
 	AISearch                     types.String                                                       `tfsdk:"aisearch" json:"ai_search,computed_optional"`
 	AutoUpdateModel              types.Bool                                                         `tfsdk:"auto_update_model" json:"auto_update_model,computed_optional"`
 	BmCookieEnabled              types.Bool                                                         `tfsdk:"bm_cookie_enabled" json:"bm_cookie_enabled,computed_optional"`
-	BotPreferenceSyncEnabled     types.Bool                                                         `tfsdk:"bot_preference_sync_enabled" json:"bot_preference_sync_enabled,optional"`
+	BotPreferenceSyncEnabled     types.Bool                                                         `tfsdk:"bot_preference_sync_enabled" json:"bot_preference_sync_enabled,computed_optional"`
 	CfRobotsVariant              types.String                                                       `tfsdk:"cf_robots_variant" json:"cf_robots_variant,computed_optional"`
 	ContentBotsProtection        types.String                                                       `tfsdk:"content_bots_protection" json:"content_bots_protection,computed_optional"`
 	CrawlerProtection            types.String                                                       `tfsdk:"crawler_protection" json:"crawler_protection,computed_optional"`
@@ -111,6 +113,7 @@ func (m BotManagementModel) ToAPIModel() BotManagementAPIModel {
 	setBoolField(m.AIBotsMigrationOptOut, &api.AIBotsMigrationOptOut)
 	setBoolField(m.AutoUpdateModel, &api.AutoUpdateModel)
 	setBoolField(m.BmCookieEnabled, &api.BmCookieEnabled)
+	setBoolField(m.BotPreferenceSyncEnabled, &api.BotPreferenceSyncEnabled)
 	setBoolField(m.EnableJS, &api.EnableJS)
 	setBoolField(m.FightMode, &api.FightMode)
 	setBoolField(m.IsRobotsTXTManaged, &api.IsRobotsTXTManaged)
@@ -125,6 +128,8 @@ func (m BotManagementModel) ToAPIModel() BotManagementAPIModel {
 	setStringField(m.AITraining, &api.AITraining)
 	setStringField(m.AIUser, &api.AIUser)
 	setStringField(m.AISearch, &api.AISearch)
+	setStringField(m.CfRobotsVariant, &api.CfRobotsVariant)
+	setStringField(m.ContentBotsProtection, &api.ContentBotsProtection)
 	setStringField(m.CrawlerProtection, &api.CrawlerProtection)
 	setStringField(m.SBFMDefinitelyAutomated, &api.SBFMDefinitelyAutomated)
 	setStringField(m.SBFMLikelyAutomated, &api.SBFMLikelyAutomated)
@@ -211,6 +216,7 @@ func (m *BotManagementModel) UpdateFromAPIModel(api BotManagementAPIModel) {
 	updateBoolField(&m.AIBotsMigrationOptOut, api.AIBotsMigrationOptOut)
 	updateBoolField(&m.AutoUpdateModel, api.AutoUpdateModel)
 	updateBoolField(&m.BmCookieEnabled, api.BmCookieEnabled)
+	updateBoolField(&m.BotPreferenceSyncEnabled, api.BotPreferenceSyncEnabled)
 	updateBoolField(&m.EnableJS, api.EnableJS)
 	updateBoolField(&m.FightMode, api.FightMode)
 	updateBoolField(&m.IsRobotsTXTManaged, api.IsRobotsTXTManaged)
@@ -225,21 +231,12 @@ func (m *BotManagementModel) UpdateFromAPIModel(api BotManagementAPIModel) {
 	updateStringField(&m.AITraining, api.AITraining)
 	updateStringField(&m.AIUser, api.AIUser)
 	updateStringField(&m.AISearch, api.AISearch)
+	updateStringField(&m.CfRobotsVariant, api.CfRobotsVariant)
 	updateStringField(&m.ContentBotsProtection, api.ContentBotsProtection)
 	updateStringField(&m.CrawlerProtection, api.CrawlerProtection)
 	updateStringField(&m.SBFMDefinitelyAutomated, api.SBFMDefinitelyAutomated)
 	updateStringField(&m.SBFMLikelyAutomated, api.SBFMLikelyAutomated)
 	updateStringField(&m.SBFMVerifiedBots, api.SBFMVerifiedBots)
-
-	// cf_robots_variant is not returned by API, set to null if unknown
-	if m.CfRobotsVariant.IsUnknown() {
-		m.CfRobotsVariant = types.StringNull()
-	}
-
-	// content_bots_protection may not be returned by API for all zone types
-	if m.ContentBotsProtection.IsUnknown() {
-		m.ContentBotsProtection = types.StringNull()
-	}
 
 	// Handle nested stale zone configuration
 	if api.StaleZoneConfiguration != nil {

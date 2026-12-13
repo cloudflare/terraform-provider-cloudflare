@@ -3,7 +3,7 @@ page_title: "cloudflare_notification_policy_webhooks Data Source - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Account Settings ReadAccount Settings WriteNotifications ReadNotifications WriteZero Trust: PII Read
+  Account Settings ReadAccount Settings WriteNotifications ReadNotifications WriteObservability ReadObservability WriteZero Trust: PII Read
 ---
 
 # cloudflare_notification_policy_webhooks (Data Source)
@@ -14,6 +14,8 @@ Accepted Permissions
 - `Account Settings Write`
 - `Notifications Read`
 - `Notifications Write`
+- `Observability Read`
+- `Observability Write`
 - `Zero Trust: PII Read`
 
 ## Example Usage

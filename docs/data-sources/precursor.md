@@ -2,12 +2,16 @@
 page_title: "cloudflare_precursor Data Source - Cloudflare"
 subcategory: ""
 description: |-
-  
+  Accepted Permissions
+  Precursor ReadPrecursor Write
 ---
 
 # cloudflare_precursor (Data Source)
 
+Accepted Permissions
 
+- `Precursor Read`
+- `Precursor Write`
 
 ## Example Usage
 

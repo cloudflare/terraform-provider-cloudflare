@@ -3,16 +3,21 @@ page_title: "cloudflare_zero_trust_organization Resource - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Access: Organizations, Identity Providers, and Groups ReadAccess: Organizations, Identity Providers, and Groups RevokeAccess: Organizations, Identity Providers, and Groups Write
+  Access: Organizations ReadAccess: Organizations RevokeAccess: Organizations WriteAccess: Organizations, Identity Providers, and Groups ReadAccess: Organizations, Identity Providers, and Groups RevokeAccess: Organizations, Identity Providers, and Groups WriteZero Trust ReadZero Trust Write
 ---
 
 # cloudflare_zero_trust_organization (Resource)
 
 Accepted Permissions
 
+- `Access: Organizations Read`
+- `Access: Organizations Revoke`
+- `Access: Organizations Write`
 - `Access: Organizations, Identity Providers, and Groups Read`
 - `Access: Organizations, Identity Providers, and Groups Revoke`
 - `Access: Organizations, Identity Providers, and Groups Write`
+- `Zero Trust Read`
+- `Zero Trust Write`
 
 ## Example Usage
 

@@ -3,18 +3,24 @@ page_title: "cloudflare_page_rule Data Source - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Access: Apps and Policies ReadAccess: Apps and Policies RevokeAccess: Apps and Policies WriteAccess: Mutual TLS Certificates WriteAccess: Organizations, Identity Providers, and Groups WriteAnalytics ReadApps WriteCache PurgeDNS ReadDNS WriteFirewall Services ReadFirewall Services WriteLoad Balancers ReadLoad Balancers WriteLogs ReadLogs WritePage Rules ReadPage Rules WriteSSL and Certificates ReadSSL and Certificates WriteStream ReadStream WriteTrust and Safety ReadTrust and Safety WriteWorkers Routes ReadWorkers Routes WriteWorkers Scripts ReadWorkers Scripts WriteZaraz AdminZaraz EditZaraz ReadZero Trust: PII ReadZone ReadZone Settings ReadZone Settings WriteZone Write
+  Access: Apps ReadAccess: Apps RevokeAccess: Apps WriteAccess: Apps and Policies ReadAccess: Apps and Policies RevokeAccess: Apps and Policies WriteAccess: Mutual TLS Certificates WriteAccess: Organizations, Identity Providers, and Groups WriteAccess: Policies ReadAccess: Policies WriteAccount Abuse Protection PII ReadAnalytics ReadApps WriteCache PurgeDNS ReadDNS WriteFirewall Services ReadFirewall Services WriteLoad Balancers ReadLoad Balancers WriteLogs ReadLogs WriteObservability ReadObservability WritePage Rules ReadPage Rules WritePrecursor ReadPrecursor WriteRegistrar Domains AdminRegistrar Domains ReadRegistrar Sandbox Domains AdminRegistrar Sandbox Domains ReadSSL and Certificates ReadSSL and Certificates WriteStream ReadStream WriteTrust and Safety ReadTrust and Safety WriteWorkers AdminWorkers Content Read-OnlyWorkers EditorWorkers Metadata Read-OnlyWorkers Routes ReadWorkers Routes WriteWorkers Scripts ReadWorkers Scripts WriteZaraz AdminZaraz EditZaraz ReadZero Trust: PII ReadZone ReadZone Security Center Insights ReadZone Security Center Insights WriteZone Security Insights Partner Assets ReadZone Settings ReadZone Settings WriteZone Write
 ---
 
 # cloudflare_page_rule (Data Source)
 
 Accepted Permissions
 
+- `Access: Apps Read`
+- `Access: Apps Revoke`
+- `Access: Apps Write`
 - `Access: Apps and Policies Read`
 - `Access: Apps and Policies Revoke`
 - `Access: Apps and Policies Write`
 - `Access: Mutual TLS Certificates Write`
 - `Access: Organizations, Identity Providers, and Groups Write`
+- `Access: Policies Read`
+- `Access: Policies Write`
+- `Account Abuse Protection PII Read`
 - `Analytics Read`
 - `Apps Write`
 - `Cache Purge`
@@ -26,14 +32,26 @@ Accepted Permissions
 - `Load Balancers Write`
 - `Logs Read`
 - `Logs Write`
+- `Observability Read`
+- `Observability Write`
 - `Page Rules Read`
 - `Page Rules Write`
+- `Precursor Read`
+- `Precursor Write`
+- `Registrar Domains Admin`
+- `Registrar Domains Read`
+- `Registrar Sandbox Domains Admin`
+- `Registrar Sandbox Domains Read`
 - `SSL and Certificates Read`
 - `SSL and Certificates Write`
 - `Stream Read`
 - `Stream Write`
 - `Trust and Safety Read`
 - `Trust and Safety Write`
+- `Workers Admin`
+- `Workers Content Read-Only`
+- `Workers Editor`
+- `Workers Metadata Read-Only`
 - `Workers Routes Read`
 - `Workers Routes Write`
 - `Workers Scripts Read`
@@ -43,6 +61,9 @@ Accepted Permissions
 - `Zaraz Read`
 - `Zero Trust: PII Read`
 - `Zone Read`
+- `Zone Security Center Insights Read`
+- `Zone Security Center Insights Write`
+- `Zone Security Insights Partner Assets Read`
 - `Zone Settings Read`
 - `Zone Settings Write`
 - `Zone Write`

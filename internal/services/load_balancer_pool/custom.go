@@ -3,9 +3,14 @@
 package load_balancer_pool
 
 import (
+	"context"
+	"fmt"
 	"sort"
 
+	"github.com/hashicorp/terraform-plugin-framework/types"
+
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/apijson"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/customfield"
 )
 
 // The Load Balancing API canonically returns a pool's origins sorted by name
@@ -35,7 +40,7 @@ func UnmarshalCustom(data []byte, env *LoadBalancerPoolResultEnvelope) error {
 		return err
 	}
 	reorderOriginsFromSnapshot(env.Result.Origins, snap)
-	return nil
+	return fillOmittedZeroValues(&env.Result)
 }
 
 // UnmarshalComputedCustom is like UnmarshalCustom but uses apijson.UnmarshalComputed,
@@ -46,6 +51,46 @@ func UnmarshalComputedCustom(data []byte, env *LoadBalancerPoolResultEnvelope) e
 		return err
 	}
 	reorderOriginsFromSnapshot(env.Result.Origins, snap)
+	return fillOmittedZeroValues(&env.Result)
+}
+
+// The Load Balancing API serializes origins[].port and
+// load_shedding.{default,session}_percent with omitempty, so a value of 0 is
+// missing from every response. 0 is the schema default for all three (port 0
+// means the protocol's default port), so a missing value is restored as 0.
+// Otherwise refresh stores null and the next plan shows `+ port = 0` (GitHub
+// #7401, #7329).
+func fillOmittedZeroValues(m *LoadBalancerPoolModel) error {
+	if m.Origins != nil {
+		for _, o := range *m.Origins {
+			if o != nil && o.Port.IsNull() {
+				o.Port = types.Int64Value(0)
+			}
+		}
+	}
+
+	if m.LoadShedding.IsNull() || m.LoadShedding.IsUnknown() {
+		return nil
+	}
+	ctx := context.Background()
+	ls, diags := m.LoadShedding.Value(ctx)
+	if diags.HasError() {
+		return fmt.Errorf("load_shedding: %v", diags)
+	}
+	if !ls.DefaultPercent.IsNull() && !ls.SessionPercent.IsNull() {
+		return nil
+	}
+	if ls.DefaultPercent.IsNull() {
+		ls.DefaultPercent = types.Float64Value(0)
+	}
+	if ls.SessionPercent.IsNull() {
+		ls.SessionPercent = types.Float64Value(0)
+	}
+	obj, diags := customfield.NewObject(ctx, ls)
+	if diags.HasError() {
+		return fmt.Errorf("load_shedding: %v", diags)
+	}
+	m.LoadShedding = obj
 	return nil
 }
 

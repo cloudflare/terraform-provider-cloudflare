@@ -51,6 +51,15 @@ func testAccCloudflareAccountsSize(n string) resource.TestCheckFunc {
 			return fmt.Errorf("accounts count seems suspicious: %d", accountsSize)
 		}
 
+		seen := map[string]bool{}
+		for i := range accountsSize {
+			id := a[fmt.Sprintf("result.%d.id", i)]
+			if seen[id] {
+				return fmt.Errorf("account %q listed twice", id)
+			}
+			seen[id] = true
+		}
+
 		return nil
 	}
 }

@@ -5,7 +5,6 @@ package zero_trust_tunnel_cloudflared_config
 import (
 	"context"
 
-	"github.com/cloudflare/terraform-provider-cloudflare/internal/customfield"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/schemata"
 	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
@@ -29,6 +28,9 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 				"Cloudflare One Connectors Write",
 				"Cloudflare Tunnel Read",
 				"Cloudflare Tunnel Write",
+				"Connectivity Directory Admin",
+				"Connectivity Directory Bind",
+				"Connectivity Directory Read",
 			},
 		}.String(),
 		Version: 500,
@@ -50,9 +52,7 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 			},
 			"config": schema.SingleNestedAttribute{
 				Description: "The tunnel configuration and ingress rules.",
-				Computed:    true,
 				Optional:    true,
-				CustomType:  customfield.NewNestedObjectType[ZeroTrustTunnelCloudflaredConfigConfigModel](ctx),
 				Attributes: map[string]schema.Attribute{
 					"ingress": schema.ListNestedAttribute{
 						Description: "List of public hostname definitions. At least one ingress rule needs to be defined for the tunnel.",

@@ -16,12 +16,14 @@ var (
 	selfHostedAppTypes                    = []string{"self_hosted", "ssh", "vnc", "rdp", "mcp_portal"}
 	destinationCompatibleAppTypes         = []string{"self_hosted", "ssh", "vnc", "rdp", "mcp_portal", "mcp"}
 	saasAppTypes                          = []string{"saas", "dash_sso"}
-	appLauncherVisibleAppTypes            = []string{"self_hosted", "ssh", "vnc", "rdp", "saas", "bookmark"}
+	appLauncherVisibleAppTypes            = []string{"self_hosted", "ssh", "vnc", "rdp", "saas", "dash_sso", "bookmark"}
 	targetCompatibleAppTypes              = []string{"rdp", "infrastructure"}
 	sessionDurationCompatibleAppTypes     = []string{"saas", "dash_sso", "self_hosted", "ssh", "vnc", "rdp", "infrastructure", "app_launcher", "warp", "mcp_portal", "mcp", "proxy_endpoint"}
 	authenticateViaWarpCompatibleAppTypes = []string{"self_hosted", "ssh", "vnc", "rdp", "saas", "dash_sso"}
 	mfaConfigCompatibleAppTypes           = []string{"self_hosted", "ssh", "vnc", "rdp", "infrastructure"}
 	durationRegex                         = regexp.MustCompile(`^(?:0|[-+]?(\d+(?:\.\d*)?|\.\d+)(?:ns|us|µs|ms|s|m|h)(?:(\d+(?:\.\d*)?|\.\d+)(?:ns|us|µs|ms|s|m|h))*)$`)
+	// mcp apps take the self-hosted cookie and CORS settings, but not its domains.
+	selfHostedSettingsAppTypes = []string{"self_hosted", "ssh", "vnc", "rdp", "mcp_portal", "mcp"}
 )
 
 // Sets a specific default value for a computed attribute specific to a set of app types, in case the attribute is unknown.
@@ -125,11 +127,12 @@ func modifyPlan(ctx context.Context, req resource.ModifyPlanRequest, res *resour
 	}
 
 	modifyPlanForDomains(ctx, planApp, stateApp)
+	modifyPlanForEmptyLandingPageDesign(ctx, planApp, stateApp, configApp)
 
 	appType := planApp.Type.ValueString()
 
 	// Add default values for some app type specific attributes
-	setDefaultAccordingToAppTypes(append(selfHostedAppTypes, "mcp"), appType, &planApp.HTTPOnlyCookieAttribute, types.BoolValue(true), types.BoolNull())
+	setDefaultAccordingToAppTypes(selfHostedSettingsAppTypes, appType, &planApp.HTTPOnlyCookieAttribute, types.BoolValue(true), types.BoolNull())
 	setDefaultAccordingToAppTypes(appLauncherVisibleAppTypes, appType, &planApp.AppLauncherVisible, types.BoolValue(true), types.BoolNull())
 	setDefaultAccordingToAppType("app_launcher", appType, &planApp.SkipAppLauncherLoginPage, types.BoolValue(false), types.BoolNull())
 	setDefaultAccordingToAppTypes(sessionDurationCompatibleAppTypes, appType, &planApp.SessionDuration, types.StringValue("24h"), types.StringNull())

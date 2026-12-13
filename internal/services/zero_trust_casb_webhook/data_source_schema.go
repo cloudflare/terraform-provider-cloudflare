@@ -20,6 +20,8 @@ func DataSourceSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: schemata.Description{
 			Scopes: []string{
+				"CASB Read",
+				"CASB Write",
 				"Zero Trust Read",
 				"Zero Trust Write",
 			},

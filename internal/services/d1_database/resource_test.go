@@ -105,12 +105,7 @@ func testAccCheckCloudflareD1DatabaseDestroy(s *terraform.State) error {
 
 // TestAccCloudflareD1Database_Basic verifies basic create and read of a D1
 // database with only the required attributes (account_id, name).
-//
-// Skip: read_replication is Optional-only in the current schema, but the API
-// always returns it in responses, causing refresh drift. Blocked on BUGS-2016
-// codegen fix (PR #7183).
 func TestAccCloudflareD1Database_Basic(t *testing.T) {
-	t.Skip("BUGS-2016: read_replication drift -- waiting for codegen fix on next (PR #7183)")
 	rnd := utils.GenerateRandomResourceName()
 	accountID := os.Getenv("CLOUDFLARE_ACCOUNT_ID")
 	resourceName := "cloudflare_d1_database." + rnd
@@ -217,12 +212,7 @@ func TestAccCloudflareD1Database_ReadReplication(t *testing.T) {
 
 // TestAccCloudflareD1Database_NoDrift verifies that re-applying the same
 // config produces an empty plan (no perpetual drift).
-//
-// Skip: read_replication is Optional-only in the current schema, but the API
-// always returns it in responses, causing refresh drift. Blocked on BUGS-2016
-// codegen fix (PR #7183).
 func TestAccCloudflareD1Database_NoDrift(t *testing.T) {
-	t.Skip("BUGS-2016: read_replication drift -- waiting for codegen fix on next (PR #7183)")
 	rnd := utils.GenerateRandomResourceName()
 	accountID := os.Getenv("CLOUDFLARE_ACCOUNT_ID")
 	resourceName := "cloudflare_d1_database." + rnd
@@ -249,15 +239,8 @@ func TestAccCloudflareD1Database_NoDrift(t *testing.T) {
 }
 
 // TestAccCloudflareD1Database_ReadReplicationNoDrift verifies that a database
-// created with read_replication does not show perpetual drift. This is the
-// regression test for BUGS-2016.
-//
-// Skip: The codegen fix (x-stainless-terraform-configurability: computed_optional
-// on read-replication-details-for-request) is on origin/generated but has not
-// synced to next yet. Remove this skip once codegen sync PR #7183 merges and
-// read_replication is marked Computed+Optional in schema.go.
+// created with read_replication does not show perpetual drift.
 func TestAccCloudflareD1Database_ReadReplicationNoDrift(t *testing.T) {
-	t.Skip("BUGS-2016: waiting for codegen fix to land on next (PR #7183)")
 	rnd := utils.GenerateRandomResourceName()
 	accountID := os.Getenv("CLOUDFLARE_ACCOUNT_ID")
 	resourceName := "cloudflare_d1_database." + rnd

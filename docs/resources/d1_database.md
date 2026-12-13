@@ -3,13 +3,15 @@ page_title: "cloudflare_d1_database Resource - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  D1 ReadD1 Write
+  AI Search Index EngineD1 Metadata ReadD1 ReadD1 Write
 ---
 
 # cloudflare_d1_database (Resource)
 
 Accepted Permissions
 
+- `AI Search Index Engine`
+- `D1 Metadata Read`
 - `D1 Read`
 - `D1 Write`
 

@@ -48,6 +48,7 @@ type ZeroTrustDeviceCustomProfilesResultDataSourceModel struct {
 	DisableAutoFallback                  types.Bool                                                                                   `tfsdk:"disable_auto_fallback" json:"disable_auto_fallback,computed"`
 	DNSSearchSuffixes                    customfield.NestedObjectList[ZeroTrustDeviceCustomProfilesDNSSearchSuffixesDataSourceModel]  `tfsdk:"dns_search_suffixes" json:"dns_search_suffixes,computed"`
 	EnableDeviceCredentialAuthentication types.Bool                                                                                   `tfsdk:"enable_device_credential_authentication" json:"enable_device_credential_authentication,computed"`
+	EnableNetbt                          types.Bool                                                                                   `tfsdk:"enable_netbt" json:"enable_netbt,computed"`
 	Enabled                              types.Bool                                                                                   `tfsdk:"enabled" json:"enabled,computed"`
 	Exclude                              customfield.NestedObjectList[ZeroTrustDeviceCustomProfilesExcludeDataSourceModel]            `tfsdk:"exclude" json:"exclude,computed"`
 	ExcludeOfficeIPs                     types.Bool                                                                                   `tfsdk:"exclude_office_ips" json:"exclude_office_ips,computed"`

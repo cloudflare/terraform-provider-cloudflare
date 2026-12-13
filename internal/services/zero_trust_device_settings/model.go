@@ -12,6 +12,7 @@ type ZeroTrustDeviceSettingsResultEnvelope struct {
 }
 
 type ZeroTrustDeviceSettingsModel struct {
+	ID                                 types.String  `tfsdk:"id" json:"-,computed"`
 	AccountID                          types.String  `tfsdk:"account_id" path:"account_id,required"`
 	DisableForTime                     types.Float64 `tfsdk:"disable_for_time" json:"disable_for_time,computed_optional"`
 	ExternalEmergencySignalEnabled     types.Bool    `tfsdk:"external_emergency_signal_enabled" json:"external_emergency_signal_enabled,computed_optional"`

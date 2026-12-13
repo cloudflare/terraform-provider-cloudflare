@@ -73,7 +73,11 @@ func (d *AccountsDataSource) Read(ctx context.Context, req datasource.ReadReques
 		return
 	}
 
+	pager := accountsPager{}
 	for page != nil && len(page.Result) > 0 {
+		if pager.repeated(page) {
+			break
+		}
 		bytes := []byte(page.JSON.RawJSON())
 		err = apijson.UnmarshalComputed(bytes, &env)
 		if err != nil {
@@ -81,7 +85,7 @@ func (d *AccountsDataSource) Read(ctx context.Context, req datasource.ReadReques
 			return
 		}
 		acc = append(acc, env.Result.Elements()...)
-		if len(acc) >= maxItems {
+		if len(acc) >= maxItems || isLastAccountsPage(page) {
 			break
 		}
 		page, err = page.GetNextPage()

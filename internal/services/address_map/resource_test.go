@@ -12,6 +12,8 @@ import (
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/utils"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/plancheck"
+	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
 
 func TestMain(m *testing.M) {
@@ -185,7 +187,110 @@ func TestAccUpgradeAddressMap_FromPublishedV5(t *testing.T) {
 			{
 				ProtoV6ProviderFactories: acctest.TestAccProtoV6ProviderFactories,
 				Config:                   config,
-				ExpectNonEmptyPlan:       true,
+				// Unset ips and memberships now stay null when the API returns
+				// empty lists, so the upgraded state has no drift.
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+		},
+	})
+}
+
+func addressMapListsConfig(rnd, accountID string, ips []string, zoneIDs []string) string {
+	ipList := "["
+	for _, ip := range ips {
+		ipList += fmt.Sprintf("%q, ", ip)
+	}
+	memberships := "["
+	for _, zoneID := range zoneIDs {
+		memberships += fmt.Sprintf("{ identifier = %q, kind = \"zone\" }, ", zoneID)
+	}
+	return acctest.LoadTestCase("inplace.tf", rnd, accountID, ipList+"]", memberships+"]")
+}
+
+func TestAccCloudflareAddressMap_InPlaceListUpdates(t *testing.T) {
+	acctest.TestAccSkipForDefaultAccount(t, "Pending permission fixes for IP delegation.")
+
+	rnd := utils.GenerateRandomResourceName()
+	name := fmt.Sprintf("cloudflare_address_map.%s", rnd)
+	zoneID := os.Getenv("CLOUDFLARE_ZONE_ID")
+	altZoneID := os.Getenv("CLOUDFLARE_ALT_ZONE_ID")
+	accountID := os.Getenv("CLOUDFLARE_ACCOUNT_ID")
+	resource.Test(t, resource.TestCase{
+		PreCheck: func() {
+			acctest.TestAccPreCheck_AccountID(t)
+		},
+		ProtoV6ProviderFactories: acctest.TestAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: addressMapListsConfig(rnd, accountID, []string{"199.212.90.4"}, []string{zoneID}),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(name, "ips.#", "1"),
+					resource.TestCheckResourceAttr(name, "memberships.#", "1"),
+				),
+			},
+			{
+				Config: addressMapListsConfig(rnd, accountID, []string{"199.212.90.4", "199.212.90.5"}, []string{altZoneID, zoneID}),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{plancheck.ExpectResourceAction(name, plancheck.ResourceActionUpdate)},
+				},
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(name, "ips.#", "2"),
+					resource.TestCheckResourceAttr(name, "ips.1", "199.212.90.5"),
+					resource.TestCheckResourceAttr(name, "memberships.#", "2"),
+					resource.TestCheckResourceAttr(name, "memberships.0.identifier", altZoneID),
+				),
+			},
+			{
+				Config: addressMapListsConfig(rnd, accountID, []string{"199.212.90.5"}, []string{altZoneID}),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{plancheck.ExpectResourceAction(name, plancheck.ResourceActionUpdate)},
+				},
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(name, "ips.#", "1"),
+					resource.TestCheckResourceAttr(name, "ips.0", "199.212.90.5"),
+					resource.TestCheckResourceAttr(name, "memberships.#", "1"),
+				),
+			},
+			{
+				ResourceName: name,
+				ImportState:  true,
+				ImportStateIdFunc: func(s *terraform.State) (string, error) {
+					return accountID + "/" + s.RootModule().Resources[name].Primary.ID, nil
+				},
+				ImportStateVerify: true,
+			},
+		},
+	})
+}
+
+func TestAccUpgradeAddressMap_FromV4(t *testing.T) {
+	acctest.TestAccSkipForDefaultAccount(t, "Pending permission fixes for IP delegation.")
+
+	rnd := utils.GenerateRandomResourceName()
+	zoneID := os.Getenv("CLOUDFLARE_ZONE_ID")
+	accountID := os.Getenv("CLOUDFLARE_ACCOUNT_ID")
+	resource.Test(t, resource.TestCase{
+		PreCheck: func() {
+			acctest.TestAccPreCheck_AccountID(t)
+		},
+		Steps: []resource.TestStep{
+			{
+				ExternalProviders: map[string]resource.ExternalProvider{
+					"cloudflare": {
+						Source:            "cloudflare/cloudflare",
+						VersionConstraint: acctest.GetLastV4Version(),
+					},
+				},
+				Config: acctest.LoadTestCase("v4.tf", rnd, accountID, "199.212.90.4", zoneID),
+			},
+			{
+				ProtoV6ProviderFactories: acctest.TestAccProtoV6ProviderFactories,
+				Config:                   acctest.LoadTestCase("v5.tf", rnd, accountID, "199.212.90.4", zoneID),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
 			},
 		},
 	})

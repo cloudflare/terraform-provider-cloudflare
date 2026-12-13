@@ -25,11 +25,15 @@ type ZeroTrustDeviceDefaultProfileDataSourceModel struct {
 	AutoConnect                          types.Float64                                                                               `tfsdk:"auto_connect" json:"auto_connect,computed"`
 	CaptivePortal                        types.Float64                                                                               `tfsdk:"captive_portal" json:"captive_portal,computed"`
 	Default                              types.Bool                                                                                  `tfsdk:"default" json:"default,computed"`
+	Description                          types.String                                                                                `tfsdk:"description" json:"description,computed"`
 	DisableAutoFallback                  types.Bool                                                                                  `tfsdk:"disable_auto_fallback" json:"disable_auto_fallback,computed"`
 	EnableDeviceCredentialAuthentication types.Bool                                                                                  `tfsdk:"enable_device_credential_authentication" json:"enable_device_credential_authentication,computed"`
+	EnableNetbt                          types.Bool                                                                                  `tfsdk:"enable_netbt" json:"enable_netbt,computed"`
 	Enabled                              types.Bool                                                                                  `tfsdk:"enabled" json:"enabled,computed"`
 	ExcludeOfficeIPs                     types.Bool                                                                                  `tfsdk:"exclude_office_ips" json:"exclude_office_ips,computed"`
 	GatewayUniqueID                      types.String                                                                                `tfsdk:"gateway_unique_id" json:"gateway_unique_id,computed"`
+	LANAllowMinutes                      types.Float64                                                                               `tfsdk:"lan_allow_minutes" json:"lan_allow_minutes,computed"`
+	LANAllowSubnetSize                   types.Float64                                                                               `tfsdk:"lan_allow_subnet_size" json:"lan_allow_subnet_size,computed"`
 	PolicyID                             types.String                                                                                `tfsdk:"policy_id" json:"policy_id,computed"`
 	ProfileType                          types.String                                                                                `tfsdk:"profile_type" json:"profile_type,computed"`
 	RegisterInterfaceIPWithDNS           types.Bool                                                                                  `tfsdk:"register_interface_ip_with_dns" json:"register_interface_ip_with_dns,computed"`

@@ -24,6 +24,8 @@ import (
 var _ codingerror = (*mismatch)(nil)
 var _ codingerror = (*missing)(nil)
 var _ codingerror = (*bug)(nil)
+var _ codingerror = (*unmodelled)(nil)
+var _ codingerror = (*unknownable)(nil)
 var _ error = (*codingerrors)(nil)
 var _ attrlike = (*att)(nil)
 var _ attrlike = (*attri)(nil)
@@ -60,6 +62,26 @@ type mismatch struct {
 	actual   reflect.Type
 }
 
+// unmodelled: a model struct field carries a `tfsdk` tag that has no schema
+// attribute at the same path. The framework fails every state/plan conversion
+// for such a model with "Value Conversion Error" (#7383).
+type unmodelled struct {
+	path   path
+	field  string
+	actual reflect.Type
+}
+
+// unknownable: the schema attribute is Computed (or Optional+Computed) with a
+// customfield.* CustomType, but the model field is a plain Go type that cannot
+// hold an unknown value, so req.Plan.Get fails whenever the attribute is
+// unknown in the plan (#7400).
+type unknownable struct {
+	path     path
+	tag      string
+	expected reflect.Type
+	actual   reflect.Type
+}
+
 func (path path) pathName() string {
 	return "." + strings.Join(path, ".")
 }
@@ -83,6 +105,19 @@ func (e *mismatch) Error() string {
 	return fmt.Sprintf("mismatch at %q: expected %q, received %q", e.id(), e.expected, found)
 }
 
+func (e *unmodelled) Error() string {
+	return fmt.Sprintf("mismatch at %q: model field %s (%s) has no schema attribute", e.id(), e.field, e.actual)
+}
+func (e *unknownable) Error() string {
+	return fmt.Sprintf("mismatch at %q: schema attribute is %s with CustomType value %s, but model field type %s cannot hold unknown", e.id(), e.tag, e.expected, e.actual)
+}
+
+func (e *unmodelled) id() string {
+	return e.path.pathName()
+}
+func (e *unknownable) id() string {
+	return e.path.pathName()
+}
 func (e *bug) id() string {
 	return e.path.pathName()
 }
@@ -236,22 +271,35 @@ func (a *attri) custom(path path) any {
 	}
 }
 
+// walker carries per-entrypoint options through the recursive walk.
+//
+// strict enables the checks that only apply to resources, whose plan can carry
+// unknown values for computed attributes:
+//   - reverse walk: every `tfsdk`-tagged model field must have a schema attribute
+//   - a Computed attribute with a customfield.* CustomType must be modelled with
+//     that custom value type, not a plain Go type that cannot hold unknown
+type walker struct {
+	strict bool
+}
+
 func ValidateDataSourceModelSchemaIntegrity(model any, schema ds.Schema) codingerrors {
+	w := walker{}
 	path := []string{}
 	attributes := map[string]attrlike{}
 	for name, attr := range schema.Attributes {
 		attributes[name] = &attri{attr}
 	}
-	return walkAttributes(path, reflect.TypeOf(model), attributes)
+	return w.walkAttributes(path, reflect.TypeOf(model), attributes)
 }
 
 func ValidateResourceModelSchemaIntegrity(model any, schema rs.Schema) codingerrors {
+	w := walker{strict: true}
 	path := []string{}
 	attributes := map[string]attrlike{}
 	for name, attr := range schema.Attributes {
 		attributes[name] = &attri{attr}
 	}
-	return walkAttributes(path, reflect.TypeOf(model), attributes)
+	return w.walkAttributes(path, reflect.TypeOf(model), attributes)
 }
 
 func deref(t reflect.Type) reflect.Type {
@@ -284,7 +332,7 @@ func checkTag(path []string, attr attrlike, field reflect.StructField) (errs cod
 	return codingerrors{&mismatch{path: path, expected: tag, tagging: true, tags: strings.Join(tags, ",")}}
 }
 
-func checkCustom(path []string, attribute attrlike, model reflect.Type) (errs codingerrors) {
+func (w walker) checkCustom(path []string, attribute attrlike, model reflect.Type) (errs codingerrors) {
 	custom := attribute.custom(path)
 	if custom == nil {
 		return
@@ -295,6 +343,21 @@ func checkCustom(path []string, attribute attrlike, model reflect.Type) (errs co
 	}
 
 	t := deref(reflect.TypeOf(custom))
+
+	// plain Go model type (slice, map, struct, ...): only the framework's own
+	// value types and customfield values can represent unknown. The plain type
+	// is tolerated unless the attribute can be unknown in a resource plan and
+	// the schema already opted into a customfield type for exactly that reason.
+	if !model.Implements(attrValueType) {
+		if !w.strict || t.PkgPath() != customfieldPkgPath {
+			return
+		}
+		if tag := attribute.tag(); strings.HasPrefix(tag, "computed") {
+			return codingerrors{&unknownable{path: slices.Clone(path), tag: tag, expected: t, actual: model}}
+		}
+		return
+	}
+
 	if model.ConvertibleTo(t) {
 		return
 	}
@@ -302,7 +365,10 @@ func checkCustom(path []string, attribute attrlike, model reflect.Type) (errs co
 	return codingerrors{&mismatch{path: path, expected: t.Name(), actual: model}}
 }
 
-func walkAttributes(path []string, model reflect.Type, attributes map[string]attrlike) (errs codingerrors) {
+var attrValueType = reflect.TypeOf((*attr.Value)(nil)).Elem()
+var customfieldPkgPath = reflect.TypeOf(customfield.NormalizedDynamicType{}).PkgPath()
+
+func (w walker) walkAttributes(path []string, model reflect.Type, attributes map[string]attrlike) (errs codingerrors) {
 	model = deref(model)
 	if model.Kind() != reflect.Struct {
 		return append(errs, &mismatch{path: path, expected: "Struct", actual: model})
@@ -317,12 +383,29 @@ func walkAttributes(path []string, model reflect.Type, attributes map[string]att
 		}
 	}
 	for name, attr := range attributes {
-		index := append(path, name)
+		index := append(slices.Clone(path), name)
 		if field, ok := fields[name]; ok {
-			errs = append(append(errs, checkTag(index, attr, field)...), walk(index, attr, field.Type)...)
+			errs = append(append(errs, checkTag(index, attr, field)...), w.walk(index, attr, field.Type)...)
 		} else {
 			errs = append(errs, &mismatch{path: index, expected: fmt.Sprintf("%T", attr.val()), actual: nil})
 		}
+	}
+	if !w.strict {
+		return
+	}
+	// reverse walk: model -> schema. Nested structs are reached through the
+	// forward walk above, so this runs at every level the forward walk visits.
+	names := make([]string, 0, len(fields))
+	for name := range fields {
+		names = append(names, name)
+	}
+	slices.Sort(names)
+	for _, name := range names {
+		if _, ok := attributes[name]; ok || name == "-" {
+			continue
+		}
+		field := fields[name]
+		errs = append(errs, &unmodelled{path: append(slices.Clone(path), name), field: field.Name, actual: field.Type})
 	}
 	return
 }
@@ -351,7 +434,7 @@ func checkMapKeys(path []string, model reflect.Type) (errs codingerrors) {
 	return
 }
 
-func walkCollection(path path, collection attr.TypeWithElementType, kind reflect.Kind, model reflect.Type) (errs codingerrors) {
+func (w walker) walkCollection(path path, collection attr.TypeWithElementType, kind reflect.Kind, model reflect.Type) (errs codingerrors) {
 	model = deref(model)
 	idx, exp, eltype := "[]", "List[T]", collection.ElementType()
 	bstype, reflectype := reflect.TypeOf((*basetypes.ListValuable)(nil)), reflect.Slice
@@ -380,10 +463,10 @@ func walkCollection(path path, collection attr.TypeWithElementType, kind reflect
 	} else {
 		return append(errs, &mismatch{path: path, expected: exp, actual: model})
 	}
-	return append(errs, walk(append(path, idx), &att{eltype}, model)...)
+	return append(errs, w.walk(append(path, idx), &att{eltype}, model)...)
 }
 
-func walkAttriCollection(path path, attribute ds.Attribute, kind reflect.Kind, model reflect.Type) (errs codingerrors) {
+func (w walker) walkAttriCollection(path path, attribute ds.Attribute, kind reflect.Kind, model reflect.Type) (errs codingerrors) {
 	model = deref(model)
 	idx, exp, eltype := "[]", "List[T]", (attr.Type)(nil)
 	bstype, reflectype := reflect.TypeOf((*basetypes.ListValuable)(nil)), reflect.Slice
@@ -416,6 +499,7 @@ func walkAttriCollection(path path, attribute ds.Attribute, kind reflect.Kind, m
 
 	if kind == reflectype {
 		errs = append(errs, checkMapKeys(path, model)...)
+		errs = append(errs, w.checkCustom(path, &attri{attribute}, model)...)
 		model = deref(model.Elem())
 	} else if model.Implements(bstype.Elem()) {
 		for ty, t := range map[string]reflect.Type{
@@ -431,10 +515,10 @@ func walkAttriCollection(path path, attribute ds.Attribute, kind reflect.Kind, m
 	} else {
 		return append(errs, &mismatch{path: path, expected: exp, actual: model})
 	}
-	return append(errs, walk(append(path, idx), &att{eltype}, model)...)
+	return append(errs, w.walk(append(path, idx), &att{eltype}, model)...)
 }
 
-func walkNested(path path, attribute ds.NestedAttribute, kind reflect.Kind, model reflect.Type) (errs codingerrors) {
+func (w walker) walkNested(path path, attribute ds.NestedAttribute, kind reflect.Kind, model reflect.Type) (errs codingerrors) {
 	model = deref(model)
 	idx, exp := []string{}, "{...}"
 	basetype, reflectype := reflect.TypeOf((*basetypes.ObjectValuable)(nil)), reflect.Struct
@@ -457,10 +541,13 @@ func walkNested(path path, attribute ds.NestedAttribute, kind reflect.Kind, mode
 
 	if kind == reflectype && reflectype != reflect.Struct {
 		errs = append(errs, checkMapKeys(path, model)...)
+		errs = append(errs, w.checkCustom(path, &attri{attribute}, model)...)
 		model = deref(model.Elem())
 	} else if model.Implements(basetype.Elem()) {
-		errs = append(errs, checkCustom(append(path, idx...), &attri{attribute}, model)...)
+		errs = append(errs, w.checkCustom(append(path, idx...), &attri{attribute}, model)...)
 		model = genericParam(model, 0)
+	} else if kind == reflect.Struct {
+		errs = append(errs, w.checkCustom(path, &attri{attribute}, model)...)
 	}
 
 	if model.Kind() != reflect.Struct {
@@ -471,10 +558,10 @@ func walkNested(path path, attribute ds.NestedAttribute, kind reflect.Kind, mode
 	for name, nested := range attribute.GetNestedObject().GetAttributes() {
 		attributes[name] = &attri{nested}
 	}
-	return append(errs, walkAttributes(append(path, idx...), model, attributes)...)
+	return append(errs, w.walkAttributes(append(path, idx...), model, attributes)...)
 }
 
-func walk(path path, attribute attrlike, model reflect.Type) (errs codingerrors) {
+func (w walker) walk(path path, attribute attrlike, model reflect.Type) (errs codingerrors) {
 	model = deref(model)
 	kind := model.Kind()
 
@@ -493,25 +580,25 @@ func walk(path path, attribute attrlike, model reflect.Type) (errs codingerrors)
 		}
 	case ds.BoolAttribute, rs.BoolAttribute, basetypes.BoolType:
 		if model.Implements(reflect.TypeOf((*basetypes.BoolValuable)(nil)).Elem()) {
-			return append(errs, checkCustom(path, attribute, model)...)
+			return append(errs, w.checkCustom(path, attribute, model)...)
 		} else if kind != reflect.Bool {
 			return append(errs, &mismatch{path: path, expected: "Bool", actual: model})
 		}
 	case ds.Int64Attribute, rs.Int64Attribute, basetypes.Int64Type:
 		if model.Implements(reflect.TypeOf((*basetypes.Int64Valuable)(nil)).Elem()) {
-			return append(errs, checkCustom(path, attribute, model)...)
+			return append(errs, w.checkCustom(path, attribute, model)...)
 		} else if kind != reflect.Int && kind != reflect.Int64 {
 			return append(errs, &mismatch{path: path, expected: "Int", actual: model})
 		}
 	case ds.Float64Attribute, rs.Float64Attribute, basetypes.Float64Type:
 		if model.Implements(reflect.TypeOf((*basetypes.Float64Valuable)(nil)).Elem()) {
-			return append(errs, checkCustom(path, attribute, model)...)
+			return append(errs, w.checkCustom(path, attribute, model)...)
 		} else if kind != reflect.Float64 {
 			return append(errs, &mismatch{path: path, expected: "Float", actual: model})
 		}
 	case ds.NumberAttribute, rs.NumberAttribute, basetypes.NumberType:
 		if model.Implements(reflect.TypeOf((*basetypes.NumberValuable)(nil)).Elem()) {
-			return append(errs, checkCustom(path, attribute, model)...)
+			return append(errs, w.checkCustom(path, attribute, model)...)
 		} else if model.ConvertibleTo(reflect.TypeOf(big.Int{})) || model.ConvertibleTo(reflect.TypeOf(big.Float{})) {
 			return append(errs, &mismatch{path: path, expected: "Number", actual: model})
 		}
@@ -525,20 +612,22 @@ func walk(path path, attribute attrlike, model reflect.Type) (errs codingerrors)
 		}
 	case ds.StringAttribute, rs.StringAttribute, basetypes.StringType:
 		if model.Implements(reflect.TypeOf((*basetypes.StringValuable)(nil)).Elem()) {
-			return append(errs, checkCustom(path, attribute, model)...)
+			return append(errs, w.checkCustom(path, attribute, model)...)
 		} else if kind != reflect.String {
 			return append(errs, &mismatch{path: path, expected: "String", actual: model})
 		}
 	case basetypes.ListType, basetypes.SetType, basetypes.MapType:
-		return append(errs, walkCollection(path, a.(attr.TypeWithElementType), kind, model)...)
+		return append(errs, w.walkCollection(path, a.(attr.TypeWithElementType), kind, model)...)
 	case ds.ListAttribute, ds.SetAttribute, ds.MapAttribute, rs.ListAttribute, rs.SetAttribute, rs.MapAttribute:
-		return append(errs, walkAttriCollection(path, a.(ds.Attribute), kind, model)...)
+		return append(errs, w.walkAttriCollection(path, a.(ds.Attribute), kind, model)...)
 	case ds.ObjectAttribute, rs.ObjectAttribute, basetypes.ObjectType:
 		if model.Implements(reflect.TypeOf((*basetypes.ObjectValuable)(nil)).Elem()) {
-			errs = append(errs, checkCustom(path, attribute, model)...)
+			errs = append(errs, w.checkCustom(path, attribute, model)...)
 			model = genericParam(model, 0)
 		} else if kind != reflect.Struct {
 			return append(errs, &mismatch{path: path, expected: "Object", actual: model})
+		} else {
+			errs = append(errs, w.checkCustom(path, attribute, model)...)
 		}
 		attributes := map[string]attrlike{}
 		switch objt := a.(type) {
@@ -555,9 +644,9 @@ func walk(path path, attribute attrlike, model reflect.Type) (errs codingerrors)
 				attributes[name] = &att{nested}
 			}
 		}
-		return append(errs, walkAttributes(path, model, attributes)...)
+		return append(errs, w.walkAttributes(path, model, attributes)...)
 	case ds.SingleNestedAttribute, ds.ListNestedAttribute, ds.MapNestedAttribute, ds.SetNestedAttribute, rs.SingleNestedAttribute, rs.SetNestedAttribute, rs.ListNestedAttribute, rs.MapNestedAttribute:
-		return append(errs, walkNested(path, a.(ds.NestedAttribute), kind, model)...)
+		return append(errs, w.walkNested(path, a.(ds.NestedAttribute), kind, model)...)
 	default:
 		log.Printf("walk: Unexpected attribute type at %q: %T", path.pathName(), a)
 	}

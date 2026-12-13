@@ -101,6 +101,7 @@ type AISearchInstanceIndexMethodDataSourceModel struct {
 }
 
 type AISearchInstanceIndexingOptionsDataSourceModel struct {
+	FileSummary      types.Bool   `tfsdk:"file_summary" json:"file_summary,computed"`
 	KeywordTokenizer types.String `tfsdk:"keyword_tokenizer" json:"keyword_tokenizer,computed"`
 	UseOCR           types.Bool   `tfsdk:"use_ocr" json:"use_ocr,computed"`
 }
@@ -157,11 +158,17 @@ type AISearchInstanceRetrievalOptionsBoostByDataSourceModel struct {
 }
 
 type AISearchInstanceSourceParamsDataSourceModel struct {
+	D1             customfield.NestedObject[AISearchInstanceSourceParamsD1DataSourceModel]         `tfsdk:"d1" json:"d1,computed"`
 	ExcludeItems   customfield.List[types.String]                                                  `tfsdk:"exclude_items" json:"exclude_items,computed"`
 	IncludeItems   customfield.List[types.String]                                                  `tfsdk:"include_items" json:"include_items,computed"`
 	Prefix         types.String                                                                    `tfsdk:"prefix" json:"prefix,computed"`
 	R2Jurisdiction types.String                                                                    `tfsdk:"r2_jurisdiction" json:"r2_jurisdiction,computed"`
 	WebCrawler     customfield.NestedObject[AISearchInstanceSourceParamsWebCrawlerDataSourceModel] `tfsdk:"web_crawler" json:"web_crawler,computed"`
+}
+
+type AISearchInstanceSourceParamsD1DataSourceModel struct {
+	Query    types.String `tfsdk:"query" json:"query,computed"`
+	Template types.String `tfsdk:"template" json:"template,computed"`
 }
 
 type AISearchInstanceSourceParamsWebCrawlerDataSourceModel struct {
@@ -180,11 +187,12 @@ type AISearchInstanceSourceParamsWebCrawlerDiscoverOptionsDataSourceModel struct
 }
 
 type AISearchInstanceSourceParamsWebCrawlerParseOptionsDataSourceModel struct {
-	ContentSelector     customfield.NestedObjectList[AISearchInstanceSourceParamsWebCrawlerParseOptionsContentSelectorDataSourceModel] `tfsdk:"content_selector" json:"content_selector,computed"`
-	IncludeHeaders      customfield.Map[types.String]                                                                                  `tfsdk:"include_headers" json:"include_headers,computed"`
-	IncludeImages       types.Bool                                                                                                     `tfsdk:"include_images" json:"include_images,computed"`
-	SpecificSitemaps    customfield.List[types.String]                                                                                 `tfsdk:"specific_sitemaps" json:"specific_sitemaps,computed"`
-	UseBrowserRendering types.Bool                                                                                                     `tfsdk:"use_browser_rendering" json:"use_browser_rendering,computed"`
+	BrowserRenderingWaitUntil types.String                                                                                                   `tfsdk:"browser_rendering_wait_until" json:"browser_rendering_wait_until,computed"`
+	ContentSelector           customfield.NestedObjectList[AISearchInstanceSourceParamsWebCrawlerParseOptionsContentSelectorDataSourceModel] `tfsdk:"content_selector" json:"content_selector,computed"`
+	IncludeHeaders            customfield.Map[types.String]                                                                                  `tfsdk:"include_headers" json:"include_headers,computed"`
+	IncludeImages             types.Bool                                                                                                     `tfsdk:"include_images" json:"include_images,computed"`
+	SpecificSitemaps          customfield.List[types.String]                                                                                 `tfsdk:"specific_sitemaps" json:"specific_sitemaps,computed"`
+	UseBrowserRendering       types.Bool                                                                                                     `tfsdk:"use_browser_rendering" json:"use_browser_rendering,computed"`
 }
 
 type AISearchInstanceSourceParamsWebCrawlerParseOptionsContentSelectorDataSourceModel struct {

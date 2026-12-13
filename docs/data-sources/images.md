@@ -3,13 +3,14 @@ page_title: "cloudflare_images Data Source - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Images ReadImages Write
+  Images Metadata ReadImages ReadImages Write
 ---
 
 # cloudflare_images (Data Source)
 
 Accepted Permissions
 
+- `Images Metadata Read`
 - `Images Read`
 - `Images Write`
 

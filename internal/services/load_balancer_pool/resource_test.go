@@ -252,6 +252,41 @@ func TestAccCloudflareLoadBalancerPool_OriginsOrderNoDrift(t *testing.T) {
 	})
 }
 
+// TestAccCloudflareLoadBalancerPool_ZeroValuesNoDrift verifies that origins
+// with port = 0 (or no port) and zero load shedding percents do not drift. The
+// API omits all three when they are 0 (GitHub #7401, #7329).
+func TestAccCloudflareLoadBalancerPool_ZeroValuesNoDrift(t *testing.T) {
+	t.Parallel()
+	rnd := utils.GenerateRandomResourceName()
+	name := "cloudflare_load_balancer_pool." + rnd
+	accountID := os.Getenv("CLOUDFLARE_ACCOUNT_ID")
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.TestAccPreCheck(t) },
+		ProtoV6ProviderFactories: acctest.TestAccProtoV6ProviderFactories,
+		CheckDestroy:             testAccCheckCloudflareLoadBalancerPoolDestroy,
+		Steps: []resource.TestStep{
+			{
+				Config: testAccCheckCloudflareLoadBalancerPoolConfigZeroValues(rnd, accountID),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(name, "origins.0.port", "0"),
+					resource.TestCheckResourceAttr(name, "origins.1.port", "0"),
+					resource.TestCheckResourceAttr(name, "load_shedding.default_percent", "0"),
+					resource.TestCheckResourceAttr(name, "load_shedding.session_percent", "0"),
+				),
+			},
+			{
+				Config: testAccCheckCloudflareLoadBalancerPoolConfigZeroValues(rnd, accountID),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(name, plancheck.ResourceActionNoop),
+					},
+				},
+			},
+		},
+	})
+}
+
 func TestAccCloudflareLoadBalancerPool_OriginSteeringLeastOutstandingRequests(t *testing.T) {
 	// multiple instances of this config would conflict but we only use it once
 	t.Parallel()
@@ -635,6 +670,10 @@ func testAccCheckCloudflareLoadBalancerPoolConfigBasic(id, accountID string) str
 
 func testAccCheckCloudflareLoadBalancerPoolConfigOriginsOrder(id, accountID string) string {
 	return acctest.LoadTestCase("loadbalancerpoolconfigoriginsorder.tf", id, accountID)
+}
+
+func testAccCheckCloudflareLoadBalancerPoolConfigZeroValues(id, accountID string) string {
+	return acctest.LoadTestCase("loadbalancerpoolconfigzerovalues.tf", id, accountID)
 }
 
 func testAccCheckCloudflareLoadBalancerPoolConfigOriginSteeringLeastOutstandingRequests(id, accountID string) string {

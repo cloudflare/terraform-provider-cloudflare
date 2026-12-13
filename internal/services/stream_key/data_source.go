@@ -10,7 +10,6 @@ import (
 
 	"github.com/cloudflare/cloudflare-go/v7"
 	"github.com/cloudflare/cloudflare-go/v7/option"
-	"github.com/cloudflare/terraform-provider-cloudflare/internal/apijson"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/logging"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 )
@@ -64,7 +63,6 @@ func (d *StreamKeyDataSource) Read(ctx context.Context, req datasource.ReadReque
 	}
 
 	res := new(http.Response)
-	env := StreamKeyResultDataSourceEnvelope{*data}
 	_, err := d.client.Stream.Keys.Get(
 		ctx,
 		params,
@@ -76,12 +74,12 @@ func (d *StreamKeyDataSource) Read(ctx context.Context, req datasource.ReadReque
 		return
 	}
 	bytes, _ := io.ReadAll(res.Body)
-	err = apijson.UnmarshalComputed(bytes, &env)
-	if err != nil {
-		resp.Diagnostics.AddError("failed to deserialize http request", err.Error())
+	// The endpoint lists every signing key of the account, so the key is
+	// selected from the list rather than decoded as one. See custom_select.go.
+	resp.Diagnostics.Append(selectStreamKeyForDataSource(data, bytes)...)
+	if resp.Diagnostics.HasError() {
 		return
 	}
-	data = &env.Result
 	data.ID = data.AccountID
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)

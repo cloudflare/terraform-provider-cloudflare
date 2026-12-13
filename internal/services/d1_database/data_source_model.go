@@ -50,8 +50,16 @@ func (m *D1DatabaseDataSourceModel) toReadParams(_ context.Context) (params d1.D
 }
 
 func (m *D1DatabaseDataSourceModel) toListParams(_ context.Context) (params d1.DatabaseListParams, diags diag.Diagnostics) {
+	mFilterFields := []d1.DatabaseListParamsField{}
+	if m.Filter.Fields != nil {
+		for _, item := range *m.Filter.Fields {
+			mFilterFields = append(mFilterFields, d1.DatabaseListParamsField(item.ValueString()))
+		}
+	}
+
 	params = d1.DatabaseListParams{
 		AccountID: cloudflare.F(m.AccountID.ValueString()),
+		Fields:    cloudflare.F(mFilterFields),
 	}
 
 	if !m.Filter.Name.IsNull() {
@@ -66,5 +74,6 @@ type D1DatabaseReadReplicationDataSourceModel struct {
 }
 
 type D1DatabaseFindOneByDataSourceModel struct {
-	Name types.String `tfsdk:"name" query:"name,optional"`
+	Fields *[]types.String `tfsdk:"fields" query:"fields,optional"`
+	Name   types.String    `tfsdk:"name" query:"name,optional"`
 }

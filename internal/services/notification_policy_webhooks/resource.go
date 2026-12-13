@@ -90,6 +90,7 @@ func (r *NotificationPolicyWebhooksResource) Create(ctx context.Context, req res
 		resp.Diagnostics.AddError("failed to deserialize http request", err.Error())
 		return
 	}
+	env.Result.URL = keepConfiguredURL(data.URL, env.Result.URL)
 	data = &env.Result
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
@@ -139,6 +140,7 @@ func (r *NotificationPolicyWebhooksResource) Update(ctx context.Context, req res
 		resp.Diagnostics.AddError("failed to deserialize http request", err.Error())
 		return
 	}
+	env.Result.URL = keepConfiguredURL(data.URL, env.Result.URL)
 	data = &env.Result
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
@@ -179,6 +181,7 @@ func (r *NotificationPolicyWebhooksResource) Read(ctx context.Context, req resou
 		resp.Diagnostics.AddError("failed to deserialize http request", err.Error())
 		return
 	}
+	env.Result.URL = keepConfiguredURL(data.URL, env.Result.URL)
 	data = &env.Result
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)

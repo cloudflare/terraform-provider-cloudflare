@@ -30,6 +30,7 @@ type LogpushJobModel struct {
 	FilterAttackTraffic      types.Bool                    `tfsdk:"filter_attack_traffic" json:"filter_attack_traffic,computed_optional,decode_null_to_zero"`
 	Frequency                types.String                  `tfsdk:"frequency" json:"frequency,computed_optional"`
 	Kind                     types.String                  `tfsdk:"kind" json:"kind,computed_optional"`
+	DestinationName          types.String                  `tfsdk:"destination_name" json:"destination_name,computed"`
 	ErrorMessage             types.String                  `tfsdk:"error_message" json:"error_message,computed"`
 	LastComplete             timetypes.RFC3339             `tfsdk:"last_complete" json:"last_complete,computed" format:"date-time"`
 	LastError                timetypes.RFC3339             `tfsdk:"last_error" json:"last_error,computed" format:"date-time"`

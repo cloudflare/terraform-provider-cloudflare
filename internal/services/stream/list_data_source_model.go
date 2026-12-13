@@ -40,15 +40,6 @@ type StreamsDataSourceModel struct {
 }
 
 func (m *StreamsDataSourceModel) toListParams(_ context.Context) (params stream.StreamListParams, diags diag.Diagnostics) {
-	mAfter, errs := m.After.ValueRFC3339Time()
-	diags.Append(errs...)
-	mBefore, errs := m.Before.ValueRFC3339Time()
-	diags.Append(errs...)
-	mEnd, errs := m.End.ValueRFC3339Time()
-	diags.Append(errs...)
-	mStart, errs := m.Start.ValueRFC3339Time()
-	diags.Append(errs...)
-
 	params = stream.StreamListParams{
 		AccountID: cloudflare.F(m.AccountID.ValueString()),
 	}
@@ -57,18 +48,24 @@ func (m *StreamsDataSourceModel) toListParams(_ context.Context) (params stream.
 		params.ID = cloudflare.F(m.ID.ValueString())
 	}
 	if !m.After.IsNull() {
+		mAfter, errs := m.After.ValueRFC3339Time()
+		diags.Append(errs...)
 		params.After = cloudflare.F(mAfter)
 	}
 	if !m.Asc.IsNull() {
 		params.Asc = cloudflare.F(m.Asc.ValueBool())
 	}
 	if !m.Before.IsNull() {
+		mBefore, errs := m.Before.ValueRFC3339Time()
+		diags.Append(errs...)
 		params.Before = cloudflare.F(mBefore)
 	}
 	if !m.Creator.IsNull() {
 		params.Creator = cloudflare.F(m.Creator.ValueString())
 	}
 	if !m.End.IsNull() {
+		mEnd, errs := m.End.ValueRFC3339Time()
+		diags.Append(errs...)
 		params.End = cloudflare.F(mEnd)
 	}
 	if !m.IncludeCounts.IsNull() {
@@ -87,6 +84,8 @@ func (m *StreamsDataSourceModel) toListParams(_ context.Context) (params stream.
 		params.Search = cloudflare.F(m.Search.ValueString())
 	}
 	if !m.Start.IsNull() {
+		mStart, errs := m.Start.ValueRFC3339Time()
+		diags.Append(errs...)
 		params.Start = cloudflare.F(mStart)
 	}
 	if !m.Status.IsNull() {
@@ -107,7 +106,9 @@ type StreamsResultDataSourceModel struct {
 	ClippedFrom           types.String                                                  `tfsdk:"clipped_from" json:"clippedFrom,computed"`
 	Created               timetypes.RFC3339                                             `tfsdk:"created" json:"created,computed" format:"date-time"`
 	Creator               types.String                                                  `tfsdk:"creator" json:"creator,computed"`
+	CustomerCode          types.String                                                  `tfsdk:"customer_code" json:"customerCode,computed"`
 	Duration              types.Float64                                                 `tfsdk:"duration" json:"duration,computed"`
+	EncodingMode          types.String                                                  `tfsdk:"encoding_mode" json:"encodingMode,computed"`
 	Input                 customfield.NestedObject[StreamsInputDataSourceModel]         `tfsdk:"input" json:"input,computed"`
 	LiveInput             types.String                                                  `tfsdk:"live_input" json:"liveInput,computed"`
 	MaxDurationSeconds    types.Int64                                                   `tfsdk:"max_duration_seconds" json:"maxDurationSeconds,computed"`
@@ -116,6 +117,7 @@ type StreamsResultDataSourceModel struct {
 	Modified              timetypes.RFC3339                                             `tfsdk:"modified" json:"modified,computed" format:"date-time"`
 	Playback              customfield.NestedObject[StreamsPlaybackDataSourceModel]      `tfsdk:"playback" json:"playback,computed"`
 	Preview               types.String                                                  `tfsdk:"preview" json:"preview,computed"`
+	PreviewStatus         types.String                                                  `tfsdk:"preview_status" json:"previewStatus,computed"`
 	PublicDetails         customfield.NestedObject[StreamsPublicDetailsDataSourceModel] `tfsdk:"public_details" json:"publicDetails,computed"`
 	ReadyToStream         types.Bool                                                    `tfsdk:"ready_to_stream" json:"readyToStream,computed"`
 	ReadyToStreamAt       timetypes.RFC3339                                             `tfsdk:"ready_to_stream_at" json:"readyToStreamAt,computed" format:"date-time"`

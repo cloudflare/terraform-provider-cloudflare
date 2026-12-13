@@ -60,9 +60,9 @@ func ListDataSourceSchema(ctx context.Context) schema.Schema {
 							Description: "Display name for the MCP portal.",
 							Computed:    true,
 						},
-						"servers": schema.SetNestedAttribute{
+						"servers": schema.ListNestedAttribute{
 							Computed:   true,
-							CustomType: customfield.NewNestedObjectSetType[ZeroTrustAccessAIControlsMcpPortalsServersDataSourceModel](ctx),
+							CustomType: customfield.NewNestedObjectListType[ZeroTrustAccessAIControlsMcpPortalsServersDataSourceModel](ctx),
 							NestedObject: schema.NestedAttributeObject{
 								Attributes: map[string]schema.Attribute{
 									"id": schema.StringAttribute{
@@ -276,7 +276,8 @@ func ListDataSourceSchema(ctx context.Context) schema.Schema {
 													Computed: true,
 												},
 												"enabled": schema.BoolAttribute{
-													Computed: true,
+													Description: "Effective availability of the capability: the portal-level value when set, otherwise the server-level value.",
+													Computed:    true,
 												},
 												"portal_alias": schema.StringAttribute{
 													Computed: true,
@@ -284,11 +285,19 @@ func ListDataSourceSchema(ctx context.Context) schema.Schema {
 												"portal_description": schema.StringAttribute{
 													Computed: true,
 												},
+												"portal_enabled": schema.BoolAttribute{
+													Description: "Availability set on this portal. Absent when the portal does not set it.",
+													Computed:    true,
+												},
 												"server_alias": schema.StringAttribute{
 													Computed: true,
 												},
 												"server_description": schema.StringAttribute{
 													Computed: true,
+												},
+												"server_enabled": schema.BoolAttribute{
+													Description: "Availability set on the MCP server. Absent when the server does not set it.",
+													Computed:    true,
 												},
 											},
 										},
@@ -302,7 +311,8 @@ func ListDataSourceSchema(ctx context.Context) schema.Schema {
 													Computed: true,
 												},
 												"enabled": schema.BoolAttribute{
-													Computed: true,
+													Description: "Effective availability of the capability: the portal-level value when set, otherwise the server-level value.",
+													Computed:    true,
 												},
 												"portal_alias": schema.StringAttribute{
 													Computed: true,
@@ -310,11 +320,19 @@ func ListDataSourceSchema(ctx context.Context) schema.Schema {
 												"portal_description": schema.StringAttribute{
 													Computed: true,
 												},
+												"portal_enabled": schema.BoolAttribute{
+													Description: "Availability set on this portal. Absent when the portal does not set it.",
+													Computed:    true,
+												},
 												"server_alias": schema.StringAttribute{
 													Computed: true,
 												},
 												"server_description": schema.StringAttribute{
 													Computed: true,
+												},
+												"server_enabled": schema.BoolAttribute{
+													Description: "Availability set on the MCP server. Absent when the server does not set it.",
+													Computed:    true,
 												},
 											},
 										},

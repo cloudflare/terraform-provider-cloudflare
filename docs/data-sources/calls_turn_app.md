@@ -3,7 +3,7 @@ page_title: "cloudflare_calls_turn_app Data Source - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Calls ReadCalls Write
+  Calls ReadCalls WriteRealtimeRealtime AdminRealtime Read
 ---
 
 # cloudflare_calls_turn_app (Data Source)
@@ -12,6 +12,9 @@ Accepted Permissions
 
 - `Calls Read`
 - `Calls Write`
+- `Realtime`
+- `Realtime Admin`
+- `Realtime Read`
 
 ## Example Usage
 

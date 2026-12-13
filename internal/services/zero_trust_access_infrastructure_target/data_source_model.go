@@ -56,14 +56,6 @@ func (m *ZeroTrustAccessInfrastructureTargetDataSourceModel) toListParams(_ cont
 			mFilterTargetIDs = append(mFilterTargetIDs, item.ValueString())
 		}
 	}
-	mFilterCreatedAfter, errs := m.Filter.CreatedAfter.ValueRFC3339Time()
-	diags.Append(errs...)
-	mFilterCreatedBefore, errs := m.Filter.CreatedBefore.ValueRFC3339Time()
-	diags.Append(errs...)
-	mFilterModifiedAfter, errs := m.Filter.ModifiedAfter.ValueRFC3339Time()
-	diags.Append(errs...)
-	mFilterModifiedBefore, errs := m.Filter.ModifiedBefore.ValueRFC3339Time()
-	diags.Append(errs...)
 
 	params = zero_trust.AccessInfrastructureTargetListParams{
 		AccountID: cloudflare.F(m.AccountID.ValueString()),
@@ -73,9 +65,13 @@ func (m *ZeroTrustAccessInfrastructureTargetDataSourceModel) toListParams(_ cont
 	}
 
 	if !m.Filter.CreatedAfter.IsNull() {
+		mFilterCreatedAfter, errs := m.Filter.CreatedAfter.ValueRFC3339Time()
+		diags.Append(errs...)
 		params.CreatedAfter = cloudflare.F(mFilterCreatedAfter)
 	}
 	if !m.Filter.CreatedBefore.IsNull() {
+		mFilterCreatedBefore, errs := m.Filter.CreatedBefore.ValueRFC3339Time()
+		diags.Append(errs...)
 		params.CreatedBefore = cloudflare.F(mFilterCreatedBefore)
 	}
 	if !m.Filter.Direction.IsNull() {
@@ -109,9 +105,13 @@ func (m *ZeroTrustAccessInfrastructureTargetDataSourceModel) toListParams(_ cont
 		params.IPV6Start = cloudflare.F(m.Filter.IPV6Start.ValueString())
 	}
 	if !m.Filter.ModifiedAfter.IsNull() {
+		mFilterModifiedAfter, errs := m.Filter.ModifiedAfter.ValueRFC3339Time()
+		diags.Append(errs...)
 		params.ModifiedAfter = cloudflare.F(mFilterModifiedAfter)
 	}
 	if !m.Filter.ModifiedBefore.IsNull() {
+		mFilterModifiedBefore, errs := m.Filter.ModifiedBefore.ValueRFC3339Time()
+		diags.Append(errs...)
 		params.ModifiedBefore = cloudflare.F(mFilterModifiedBefore)
 	}
 	if !m.Filter.Order.IsNull() {

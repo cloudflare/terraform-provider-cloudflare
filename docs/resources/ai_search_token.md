@@ -2,12 +2,19 @@
 page_title: "cloudflare_ai_search_token Resource - Cloudflare"
 subcategory: ""
 description: |-
-  
+  Accepted Permissions
+  AI Search Metadata ReadAI Search ReadAI Search WriteAuto Rag ReadAuto Rag Write
 ---
 
 # cloudflare_ai_search_token (Resource)
 
+Accepted Permissions
 
+- `AI Search Metadata Read`
+- `AI Search Read`
+- `AI Search Write`
+- `Auto Rag Read`
+- `Auto Rag Write`
 
 
 

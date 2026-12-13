@@ -3,7 +3,7 @@ page_title: "cloudflare_zero_trust_tunnel_cloudflared_config Resource - Cloudfla
 subcategory: ""
 description: |-
   Accepted Permissions
-  Cloudflare One Connector: cloudflared ReadCloudflare One Connector: cloudflared WriteCloudflare One Connectors ReadCloudflare One Connectors WriteCloudflare Tunnel ReadCloudflare Tunnel Write
+  Cloudflare One Connector: cloudflared ReadCloudflare One Connector: cloudflared WriteCloudflare One Connectors ReadCloudflare One Connectors WriteCloudflare Tunnel ReadCloudflare Tunnel WriteConnectivity Directory AdminConnectivity Directory BindConnectivity Directory Read
 ---
 
 # cloudflare_zero_trust_tunnel_cloudflared_config (Resource)
@@ -16,6 +16,9 @@ Accepted Permissions
 - `Cloudflare One Connectors Write`
 - `Cloudflare Tunnel Read`
 - `Cloudflare Tunnel Write`
+- `Connectivity Directory Admin`
+- `Connectivity Directory Bind`
+- `Connectivity Directory Read`
 
 ## Example Usage
 

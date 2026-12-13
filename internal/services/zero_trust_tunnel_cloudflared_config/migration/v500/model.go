@@ -100,9 +100,8 @@ type SourceV4IngressRuleModel struct {
 // TargetV5TunnelConfigModel represents the zero_trust_tunnel_cloudflared_config
 // state in the v5.x provider (Plugin Framework). Schema version: 500.
 //
-// Note: Config uses *T (pointer) even though the schema uses customfield.NewNestedObjectType.
-// This follows the page_rule migration pattern and works because the framework
-// converts the pointer struct to the appropriate object type during state serialization.
+// Note: Config uses *T (pointer), as the resource model does. This follows the
+// page_rule migration pattern.
 type TargetV5TunnelConfigModel struct {
 	ID        types.String           `tfsdk:"id"`
 	TunnelID  types.String           `tfsdk:"tunnel_id"`

@@ -138,11 +138,11 @@ type ZoneTenantUnitDataSourceModel struct {
 }
 
 type ZoneFindOneByDataSourceModel struct {
-	Account   *ZonesAccountDataSourceModel `tfsdk:"account" query:"account,optional"`
-	Direction types.String                 `tfsdk:"direction" query:"direction,optional"`
-	Match     types.String                 `tfsdk:"match" query:"match,computed_optional"`
-	Name      types.String                 `tfsdk:"name" query:"name,optional"`
-	Order     types.String                 `tfsdk:"order" query:"order,optional"`
-	Status    types.String                 `tfsdk:"status" query:"status,optional"`
-	Type      *[]types.String              `tfsdk:"type" query:"type,optional"`
+	Account   *ZonesQueryAccountDataSourceModel `tfsdk:"account" query:"account,optional"`
+	Direction types.String                      `tfsdk:"direction" query:"direction,optional"`
+	Match     types.String                      `tfsdk:"match" query:"match,computed_optional"`
+	Name      types.String                      `tfsdk:"name" query:"name,optional"`
+	Order     types.String                      `tfsdk:"order" query:"order,optional"`
+	Status    types.String                      `tfsdk:"status" query:"status,optional"`
+	Type      *[]types.String                   `tfsdk:"type" query:"type,optional"`
 }

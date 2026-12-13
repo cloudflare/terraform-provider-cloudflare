@@ -116,42 +116,66 @@ func TestAccZeroTrustAccessAIControlsMcpPortal_basic(t *testing.T) {
 	})
 }
 
-// TestAccZeroTrustAccessAIControlsMcpPortal_serversSetOrderIndependent verifies
-// that reordering servers in configuration produces no diff. The backend ignores
-// client write order and returns a canonical order, so a List would churn.
-func TestAccZeroTrustAccessAIControlsMcpPortal_serversSetOrderIndependent(t *testing.T) {
+// TestAccZeroTrustAccessAIControlsMcpPortal_serversOrder verifies servers list
+// ordering. The backend ignores client write order and returns its own order,
+// so the provider reorders responses to match plan/state by server_id. That
+// must hold regardless of which order the user writes, without perpetual diffs
+// or "inconsistent result after apply" errors.
+func TestAccZeroTrustAccessAIControlsMcpPortal_serversOrder(t *testing.T) {
 	resourceName := "cloudflare_zero_trust_access_ai_controls_mcp_portal.tf-test"
 	accountID := os.Getenv("CLOUDFLARE_ACCOUNT_ID")
 	domain := os.Getenv("CLOUDFLARE_DOMAIN")
 	name := utils.GenerateRandomResourceName()
+	srvA := name + "-srv-a"
+	srvB := name + "-srv-b"
+
+	expectServers := func(ids ...string) statecheck.StateCheck {
+		elems := make([]knownvalue.Check, len(ids))
+		for i, id := range ids {
+			elems[i] = knownvalue.ObjectPartial(map[string]knownvalue.Check{
+				"server_id": knownvalue.StringExact(id),
+			})
+		}
+		return statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("servers"), knownvalue.ListExact(elems))
+	}
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acctest.TestAccPreCheck(t) },
 		ProtoV6ProviderFactories: acctest.TestAccProtoV6ProviderFactories,
 		CheckDestroy:             testAccCheckCloudflareZeroTrustAccessAIControlsMcpPortalDestroy,
 		Steps: []resource.TestStep{
-			// Create with two servers in order [a, b].
+			// Create with servers in non-canonical order [b, a]. State must keep
+			// the configured order even if the API returns [a, b].
 			{
-				Config: acctest.LoadTestCase("servers_set.tf", accountID, domain, name),
-				ConfigStateChecks: []statecheck.StateCheck{
-					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("servers"), knownvalue.SetSizeExact(2)),
-				},
+				Config:            acctest.LoadTestCase("servers_order_reordered.tf", accountID, domain, name),
+				ConfigStateChecks: []statecheck.StateCheck{expectServers(srvB, srvA)},
 			},
-			// Re-apply identical config: no diff.
+			// Re-apply identical config: refresh must not reorder, so no diff.
 			{
-				Config: acctest.LoadTestCase("servers_set.tf", accountID, domain, name),
+				Config: acctest.LoadTestCase("servers_order_reordered.tf", accountID, domain, name),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
 				},
 			},
-			// Reorder servers [b, a]: set semantics => still no diff.
+			// Reorder servers to [a, b]: list semantics => benign in-place update.
 			{
-				Config: acctest.LoadTestCase("servers_set_reordered.tf", accountID, domain, name),
+				Config: acctest.LoadTestCase("servers_order.tf", accountID, domain, name),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate),
+					},
+				},
+				ConfigStateChecks: []statecheck.StateCheck{expectServers(srvA, srvB)},
+			},
+			// And it converges.
+			{
+				Config: acctest.LoadTestCase("servers_order.tf", accountID, domain, name),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
 				},
 			},
-			// Import round-trips successfully.
+			// Import round-trips successfully (import sorts servers by server_id,
+			// which matches the [a, b] configuration).
 			{
 				ResourceName:      resourceName,
 				ImportState:       true,
@@ -164,6 +188,77 @@ func TestAccZeroTrustAccessAIControlsMcpPortal_serversSetOrderIndependent(t *tes
 					return fmt.Sprintf("%s/%s", rs.Primary.Attributes["account_id"], rs.Primary.ID), nil
 				},
 			},
+		},
+	})
+}
+
+// TestAccZeroTrustAccessAIControlsMcpPortal_onBehalf is the acceptance
+// regression test for GitHub #7294. With servers as a set, a stale
+// on_behalf = true in state was applied to an arbitrary server and the
+// resource never converged. Each server's on_behalf must follow its own
+// configuration, and every change must converge to an empty plan.
+func TestAccZeroTrustAccessAIControlsMcpPortal_onBehalf(t *testing.T) {
+	resourceName := "cloudflare_zero_trust_access_ai_controls_mcp_portal.tf-test"
+	accountID := os.Getenv("CLOUDFLARE_ACCOUNT_ID")
+	domain := os.Getenv("CLOUDFLARE_DOMAIN")
+	name := utils.GenerateRandomResourceName()
+	srvA := name + "-srv-a"
+	srvB := name + "-srv-b"
+
+	config := func(a, b bool) string {
+		return acctest.LoadTestCase("on_behalf.tf", accountID, domain, name, a, b)
+	}
+	expectOnBehalf := func(a, b bool) statecheck.StateCheck {
+		return statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("servers"), knownvalue.ListExact([]knownvalue.Check{
+			knownvalue.ObjectPartial(map[string]knownvalue.Check{
+				"server_id": knownvalue.StringExact(srvA),
+				"on_behalf": knownvalue.Bool(a),
+			}),
+			knownvalue.ObjectPartial(map[string]knownvalue.Check{
+				"server_id": knownvalue.StringExact(srvB),
+				"on_behalf": knownvalue.Bool(b),
+			}),
+		}))
+	}
+	update := resource.ConfigPlanChecks{
+		PreApply: []plancheck.PlanCheck{plancheck.ExpectResourceAction(resourceName, plancheck.ResourceActionUpdate)},
+	}
+	empty := resource.ConfigPlanChecks{
+		PreApply: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+	}
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.TestAccPreCheck(t) },
+		ProtoV6ProviderFactories: acctest.TestAccProtoV6ProviderFactories,
+		CheckDestroy:             testAccCheckCloudflareZeroTrustAccessAIControlsMcpPortalDestroy,
+		Steps: []resource.TestStep{
+			// Create with on_behalf = true on both servers.
+			{
+				Config:            config(true, true),
+				ConfigStateChecks: []statecheck.StateCheck{expectOnBehalf(true, true)},
+			},
+			// The #7294 trigger: switch both to false. Both must be false and
+			// no true may be carried onto either server.
+			{
+				Config:            config(false, false),
+				ConfigPlanChecks:  update,
+				ConfigStateChecks: []statecheck.StateCheck{expectOnBehalf(false, false)},
+			},
+			{Config: config(false, false), ConfigPlanChecks: empty},
+			// Mixed values stay on the right server.
+			{
+				Config:            config(true, false),
+				ConfigPlanChecks:  update,
+				ConfigStateChecks: []statecheck.StateCheck{expectOnBehalf(true, false)},
+			},
+			{Config: config(true, false), ConfigPlanChecks: empty},
+			// Unset uses the API default (true) for every server.
+			{
+				Config:            acctest.LoadTestCase("servers_order.tf", accountID, domain, name),
+				ConfigPlanChecks:  update,
+				ConfigStateChecks: []statecheck.StateCheck{expectOnBehalf(true, true)},
+			},
+			{Config: acctest.LoadTestCase("servers_order.tf", accountID, domain, name), ConfigPlanChecks: empty},
 		},
 	})
 }

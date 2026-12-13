@@ -222,6 +222,73 @@ func TestAccCloudflareBotManagement_AIBotsProtection(t *testing.T) {
 	})
 }
 
+// GitHub issue #7411: with ai_training, ai_user and aisearch unset, turning AI
+// bot blocking on or off, and updating another attribute while it is on, must
+// apply without an inconsistent result. The first step sets ai_training so the
+// zone starts from a known stored value; later steps stop managing it, the way
+// a user who never set it would.
+func TestAccCloudflareBotManagement_AIBotsProtectionWithUnsetAICrawlerPolicies(t *testing.T) {
+	rnd := utils.GenerateRandomResourceName()
+	resourceName := "cloudflare_bot_management." + rnd
+	zoneID := os.Getenv("CLOUDFLARE_ZONE_ID")
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.TestAccPreCheck(t) },
+		ProtoV6ProviderFactories: acctest.TestAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: testCloudflareBotManagementAICrawlerPolicies(rnd, zoneID, "disabled", false, `ai_training = "disabled"`),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("ai_bots_protection"), knownvalue.StringExact("disabled")),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("ai_training"), knownvalue.StringExact("disabled")),
+				},
+			},
+			{
+				// Turn blocking on. The API reports ai_training as "disallow" now.
+				Config: testCloudflareBotManagementAICrawlerPolicies(rnd, zoneID, "block", false, ""),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectUnknownValue(resourceName, tfjsonpath.New("ai_training")),
+					},
+				},
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("ai_bots_protection"), knownvalue.StringExact("block")),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("ai_training"), knownvalue.StringExact("disallow")),
+				},
+			},
+			{
+				// The update from the issue: change another attribute with blocking on.
+				Config: testCloudflareBotManagementAICrawlerPolicies(rnd, zoneID, "block", true, ""),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("ai_bots_protection"), knownvalue.StringExact("block")),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("enable_js"), knownvalue.Bool(true)),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("ai_training"), knownvalue.StringExact("disallow")),
+				},
+			},
+			{
+				// Turn blocking off again.
+				Config: testCloudflareBotManagementAICrawlerPolicies(rnd, zoneID, "disabled", true, ""),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("ai_bots_protection"), knownvalue.StringExact("disabled")),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("ai_training"), knownvalue.StringExact("disabled")),
+				},
+			},
+			{
+				// A configured ai_training is still sent.
+				Config: testCloudflareBotManagementAICrawlerPolicies(rnd, zoneID, "disabled", true, `ai_training = "block"`),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("ai_bots_protection"), knownvalue.StringExact("disabled")),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("ai_training"), knownvalue.StringExact("block")),
+				},
+			},
+		},
+	})
+}
+
+func testCloudflareBotManagementAICrawlerPolicies(resourceName, zoneID, aiBotsProtection string, enableJS bool, extra string) string {
+	return acctest.LoadTestCase("cloudflarebotmanagementaicrawlerpolicies.tf", resourceName, zoneID, aiBotsProtection, enableJS, extra)
+}
+
 func TestAccCloudflareBotManagement_StateConsistency(t *testing.T) {
 	rnd := utils.GenerateRandomResourceName()
 	resourceName := "cloudflare_bot_management." + rnd

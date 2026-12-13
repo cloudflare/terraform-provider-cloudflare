@@ -27,7 +27,7 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 				"MCP Portals Write",
 			},
 		}.String(),
-		Version: 501,
+		Version: 502,
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				Description:   "Unique identifier for the MCP portal.",
@@ -69,11 +69,11 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 				Description: "Optional description of the MCP portal.",
 				Optional:    true,
 			},
-			"servers": schema.SetNestedAttribute{
+			"servers": schema.ListNestedAttribute{
 				Description: "MCP servers attached to the portal and their portal-specific settings.",
 				Computed:    true,
 				Optional:    true,
-				CustomType:  customfield.NewNestedObjectSetType[ZeroTrustAccessAIControlsMcpPortalServersModel](ctx),
+				CustomType:  customfield.NewNestedObjectListType[ZeroTrustAccessAIControlsMcpPortalServersModel](ctx),
 				NestedObject: schema.NestedAttributeObject{
 					Attributes: map[string]schema.Attribute{
 						"server_id": schema.StringAttribute{

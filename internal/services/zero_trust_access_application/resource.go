@@ -172,6 +172,8 @@ func (r *ZeroTrustAccessApplicationResource) Update(ctx context.Context, req res
 	}
 
 	normalizeReadZeroTrustApplicationAPIData(ctx, data, planData)
+	keepAppliedEmptyLandingPageDesign(data, planData)
+	resp.Diagnostics.Append(recordEmptyLandingPageDesign(ctx, resp.Private, planData)...)
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }
@@ -231,6 +233,7 @@ func (r *ZeroTrustAccessApplicationResource) Read(ctx context.Context, req resou
 	}
 
 	resp.Diagnostics.Append(normalizeReadZeroTrustApplicationAPIData(ctx, data, stateData)...)
+	resp.Diagnostics.Append(keepRecordedEmptyLandingPageDesign(ctx, data, req.Private)...)
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }

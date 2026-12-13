@@ -491,6 +491,7 @@ func transformDestinations(ctx context.Context, v4 []SourceDestinationsModel) (c
 			PortRange:  d.PortRange,
 			VnetID:     d.VnetID,
 			L4Protocol: d.L4Protocol,
+			Overrides:  customfield.NullObjectList[TargetDestinationOverridesModel](ctx),
 		}
 		destinations = append(destinations, dest)
 	}

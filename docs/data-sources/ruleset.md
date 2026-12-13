@@ -9,12 +9,24 @@ description: |-
 
 
 
+-> By default, this data source stores every rule of the ruleset in `rules`. A managed ruleset can have thousands of rules, which makes the state large and plans slow. Set `include_rules = false` when you only need the ruleset's other attributes, such as its ID to deploy a managed ruleset. To look up the IDs of all the rulesets in an account or zone, use the `cloudflare_rulesets` data source instead, which never includes rules.
+
 ## Example Usage
 
 ```terraform
 data "cloudflare_ruleset" "example_ruleset" {
   zone_id = "9f1839b6152d298aca64c4e906b6d074"
   id      = "2f2feab2026849078ba485f918791bdc"
+}
+```
+
+### Without rules
+
+```terraform
+data "cloudflare_ruleset" "managed" {
+  zone_id       = "9f1839b6152d298aca64c4e906b6d074"
+  id            = "efb7b8c949ac4650a09736fc376e9aee"
+  include_rules = false
 }
 ```
 
@@ -25,6 +37,7 @@ data "cloudflare_ruleset" "example_ruleset" {
 
 - `account_id` (String) The unique ID of the account.
 - `id` (String) The unique ID of the ruleset.
+- `include_rules` (Boolean) Whether to store the ruleset's rules in `rules`. Defaults to `true`. Set to `false` when you only need the ruleset's other attributes, such as its ID. A managed ruleset can have thousands of rules, which makes the state large and plans slow.
 - `ruleset_id` (String, Deprecated) The unique ID of the ruleset.
 - `zone_id` (String) The unique ID of the zone.
 

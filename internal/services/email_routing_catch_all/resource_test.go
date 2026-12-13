@@ -78,8 +78,10 @@ func init() {
 	})
 }
 
+// The forward destination must be verified in the test account; it comes from
+// CLOUDFLARE_EMAIL_ROUTING_DESTINATION_ADDRESS (see acctest.TestAccPreCheck_EmailRoutingDestinationAddress).
 func testEmailRoutingRuleCatchAllConfig(resourceID, zoneID string, enabled bool) string {
-	return acctest.LoadTestCase("emailroutingrulecatchallconfig.tf", resourceID, zoneID, enabled)
+	return acctest.LoadTestCase("emailroutingrulecatchallconfig.tf", resourceID, zoneID, enabled, os.Getenv(consts.EmailRoutingDestinationAddressEnvVarKey))
 }
 
 func TestAccCloudflareEmailRoutingCatchAll(t *testing.T) {
@@ -88,7 +90,7 @@ func TestAccCloudflareEmailRoutingCatchAll(t *testing.T) {
 	zoneID := os.Getenv("CLOUDFLARE_ZONE_ID")
 
 	resource.Test(t, resource.TestCase{
-		PreCheck:                 func() { acctest.TestAccPreCheck(t) },
+		PreCheck:                 func() { acctest.TestAccPreCheck(t); acctest.TestAccPreCheck_EmailRoutingDestinationAddress(t) },
 		ProtoV6ProviderFactories: acctest.TestAccProtoV6ProviderFactories,
 		Steps: []resource.TestStep{
 			{
@@ -102,7 +104,7 @@ func TestAccCloudflareEmailRoutingCatchAll(t *testing.T) {
 
 					resource.TestCheckResourceAttr(name, "actions.0.type", "forward"),
 					resource.TestCheckResourceAttr(name, "actions.0.value.#", "1"),
-					resource.TestCheckResourceAttr(name, "actions.0.value.0", "terraform-provider-acct@cloudflare.com"),
+					resource.TestCheckResourceAttr(name, "actions.0.value.0", os.Getenv(consts.EmailRoutingDestinationAddressEnvVarKey)),
 				),
 			},
 		},
@@ -116,7 +118,7 @@ func TestAccUpgradeEmailRoutingCatchAll_FromPublishedV5(t *testing.T) {
 	config := testEmailRoutingRuleCatchAllConfig(rnd, zoneID, true)
 
 	resource.Test(t, resource.TestCase{
-		PreCheck: func() { acctest.TestAccPreCheck(t) },
+		PreCheck: func() { acctest.TestAccPreCheck(t); acctest.TestAccPreCheck_EmailRoutingDestinationAddress(t) },
 		Steps: []resource.TestStep{
 			{
 				ExternalProviders: map[string]resource.ExternalProvider{

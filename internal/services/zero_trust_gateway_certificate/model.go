@@ -15,6 +15,7 @@ type ZeroTrustGatewayCertificateResultEnvelope struct {
 type ZeroTrustGatewayCertificateModel struct {
 	ID                 types.String      `tfsdk:"id" json:"id,computed"`
 	AccountID          types.String      `tfsdk:"account_id" path:"account_id,required"`
+	Region             types.String      `tfsdk:"region" json:"region,computed_optional"`
 	ValidityPeriodDays types.Int64       `tfsdk:"validity_period_days" json:"validity_period_days,optional,no_refresh"`
 	Activate           types.Bool        `tfsdk:"activate" json:"activate,optional"`
 	BindingStatus      types.String      `tfsdk:"binding_status" json:"binding_status,computed"`
@@ -25,7 +26,6 @@ type ZeroTrustGatewayCertificateModel struct {
 	InUse              types.Bool        `tfsdk:"in_use" json:"in_use,computed"`
 	IssuerOrg          types.String      `tfsdk:"issuer_org" json:"issuer_org,computed"`
 	IssuerRaw          types.String      `tfsdk:"issuer_raw" json:"issuer_raw,computed"`
-	Region             types.String      `tfsdk:"region" json:"region,computed"`
 	Type               types.String      `tfsdk:"type" json:"type,computed"`
 	UpdatedAt          timetypes.RFC3339 `tfsdk:"updated_at" json:"updated_at,computed" format:"date-time"`
 	UploadedOn         timetypes.RFC3339 `tfsdk:"uploaded_on" json:"uploaded_on,computed" format:"date-time"`

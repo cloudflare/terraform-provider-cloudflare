@@ -125,7 +125,7 @@ func TestAccCloudflareStaticRoute_Exists(t *testing.T) {
 				},
 				ImportState:             true,
 				ImportStateVerify:       true,
-				ImportStateVerifyIgnore: []string{"created_on", "modified_on"}, // MOR-1878
+				ImportStateVerifyIgnore: []string{"created_on", "modified_on"},
 			},
 		},
 	})

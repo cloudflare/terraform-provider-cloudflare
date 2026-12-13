@@ -2,12 +2,16 @@
 page_title: "cloudflare_email_sending_subdomains Data Source - Cloudflare"
 subcategory: ""
 description: |-
-  
+  Accepted Permissions
+  Email Sending ReadEmail Sending Write
 ---
 
 # cloudflare_email_sending_subdomains (Data Source)
 
+Accepted Permissions
 
+- `Email Sending Read`
+- `Email Sending Write`
 
 ## Example Usage
 

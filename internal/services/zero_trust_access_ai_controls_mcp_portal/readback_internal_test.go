@@ -19,7 +19,7 @@ func TestPortalImportAndRefreshReadPortalOverrides(t *testing.T) {
 	const account = "00000000000000000000000000000000"
 	const alpha = `{"server_id":"alpha","updated_tools":[
   {"name":"route","portal_description":"Portal route","portal_enabled":false,"enabled":true},
-  {"name":"station","server_description":"Inherited station","enabled":true}
+  {"name":"station","server_description":"Inherited station","server_enabled":true,"enabled":true}
  ],"updated_prompts":[{"name":"directions","portal_alias":"travel"}]}`
 	const beta = `{"server_id":"beta","updated_tools":[{"name":"route","portal_description":"Other route"}]}`
 	const alphaWithoutOverrides = `{"server_id":"alpha","updated_tools":[

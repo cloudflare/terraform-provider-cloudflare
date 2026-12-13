@@ -13,8 +13,10 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
+// Result is decoded as a list, not a set: the API can return the same ruleset
+// more than once, and decoding duplicates into a set panics.
 type RulesetsResultListDataSourceEnvelope struct {
-	Result customfield.NestedObjectSet[RulesetsRulesetDataSourceModel] `json:"result,computed"`
+	Result customfield.NestedObjectList[RulesetsRulesetDataSourceModel] `json:"result,computed"`
 }
 
 type RulesetsDataSourceModel struct {

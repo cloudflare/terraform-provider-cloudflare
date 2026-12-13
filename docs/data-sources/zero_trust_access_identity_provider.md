@@ -3,15 +3,21 @@ page_title: "cloudflare_zero_trust_access_identity_provider Data Source - Cloudf
 subcategory: ""
 description: |-
   Accepted Permissions
-  Access: Organizations, Identity Providers, and Groups ReadAccess: Organizations, Identity Providers, and Groups Write
+  Access: Identity Providers ReadAccess: Identity Providers WriteAccess: Organizations, Identity Providers, and Groups ReadAccess: Organizations, Identity Providers, and Groups WriteIndividual Access Identity Provider AdminIndividual Access Identity Provider ReadZero Trust ReadZero Trust Write
 ---
 
 # cloudflare_zero_trust_access_identity_provider (Data Source)
 
 Accepted Permissions
 
+- `Access: Identity Providers Read`
+- `Access: Identity Providers Write`
 - `Access: Organizations, Identity Providers, and Groups Read`
 - `Access: Organizations, Identity Providers, and Groups Write`
+- `Individual Access Identity Provider Admin`
+- `Individual Access Identity Provider Read`
+- `Zero Trust Read`
+- `Zero Trust Write`
 
 ## Example Usage
 
@@ -90,7 +96,7 @@ To enable encryption:
 Note: Requires `saml_certificate_set_id` to be set when `true`.
 - `force_authn` (Boolean) Asks the IdP to reauthenticate the user for each SAML authentication request.
 - `header_attributes` (Attributes List) Add a list of attribute names that will be returned in the response header from the Access callback. (see [below for nested schema](#nestedatt--config--header_attributes))
-- `idp_public_certs` (List of String) X509 certificate to verify the signature in the SAML authentication response
+- `idp_public_certs` (List of String) X509 certificate to verify the signature in the SAML authentication response. Mutually exclusive with `metadata_url`.
 - `issuer_url` (String) The issuer URL from the Duo Generic OIDC Relying Party metadata.
 
 IdP Entity ID or Issuer URL
@@ -99,6 +105,7 @@ IdP Entity ID or Issuer URL
 When the constructed SSO URL would exceed this length, the RelayState
 is stored server-side and a short nonce is passed to the IdP instead.
 Set this if your IdP enforces a URL length limit.
+- `metadata_url` (String) HTTPS URL of the IdP's SAML metadata document from which Access reads the signing certificates used to verify SAML authentication responses. Mutually exclusive with `idp_public_certs`.
 - `okta_account` (String) Your okta account url
 - `onelogin_account` (String) Your OneLogin account url
 - `ping_env_id` (String) Your PingOne environment identifier

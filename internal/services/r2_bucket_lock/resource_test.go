@@ -10,6 +10,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
+	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/statecheck"
 	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 )
@@ -88,6 +89,34 @@ func TestAccCloudflareR2BucketLock_MultipleRules(t *testing.T) {
 					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("rules").AtSliceIndex(1).AtMapKey("condition").AtMapKey("type"), knownvalue.StringExact("Indefinite")),
 					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("rules").AtSliceIndex(2).AtMapKey("id"), knownvalue.StringExact("retention-rule")),
 					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("rules").AtSliceIndex(2).AtMapKey("condition").AtMapKey("max_age_seconds"), knownvalue.Int64Exact(172800)),
+				},
+			},
+		},
+	})
+}
+
+// The API returns rules sorted by id. Rules configured in another order must
+// keep that order and plan clean.
+func TestAccCloudflareR2BucketLock_UnsortedRules(t *testing.T) {
+	rnd := utils.GenerateRandomResourceName()
+	accountID := os.Getenv("CLOUDFLARE_ACCOUNT_ID")
+	resourceName := "cloudflare_r2_bucket_lock." + rnd
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.TestAccPreCheck(t) },
+		ProtoV6ProviderFactories: acctest.TestAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: testAccR2BucketLockUnsortedRulesConfig(rnd, accountID),
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("rules").AtSliceIndex(0).AtMapKey("id"), knownvalue.StringExact("lock-snapshots")),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("rules").AtSliceIndex(1).AtMapKey("id"), knownvalue.StringExact("lock-data")),
+				},
+			},
+			{
+				Config: testAccR2BucketLockUnsortedRulesConfig(rnd, accountID),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
 				},
 			},
 		},
@@ -191,6 +220,10 @@ func testAccR2BucketLockConfig(rnd, accountID string) string {
 
 func testAccR2BucketLockMultipleRulesConfig(rnd, accountID string) string {
 	return acctest.LoadTestCase("r2_lock_multiple_rules.tf", rnd, accountID)
+}
+
+func testAccR2BucketLockUnsortedRulesConfig(rnd, accountID string) string {
+	return acctest.LoadTestCase("r2_lock_unsorted_rules.tf", rnd, accountID)
 }
 
 func testAccR2BucketLockJurisdictionEUConfig(rnd, accountID string) string {

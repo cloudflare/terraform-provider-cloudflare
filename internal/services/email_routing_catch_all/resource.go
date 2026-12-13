@@ -179,6 +179,7 @@ func (r *EmailRoutingCatchAllResource) Read(ctx context.Context, req resource.Re
 		resp.Diagnostics.AddError("failed to deserialize http request", err.Error())
 		return
 	}
+	normalizeReadName(&env.Result, data)
 	data = &env.Result
 	data.ID = data.ZoneID
 
@@ -225,6 +226,7 @@ func (r *EmailRoutingCatchAllResource) ImportState(ctx context.Context, req reso
 		resp.Diagnostics.AddError("failed to deserialize http request", err.Error())
 		return
 	}
+	normalizeReadName(&env.Result, data)
 	data = &env.Result
 	data.ID = data.ZoneID
 

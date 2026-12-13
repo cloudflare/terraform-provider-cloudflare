@@ -3,13 +3,14 @@ page_title: "cloudflare_stream_watermark Resource - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Stream ReadStream Write
+  Stream Metadata ReadStream ReadStream Write
 ---
 
 # cloudflare_stream_watermark (Resource)
 
 Accepted Permissions
 
+- `Stream Metadata Read`
 - `Stream Read`
 - `Stream Write`
 

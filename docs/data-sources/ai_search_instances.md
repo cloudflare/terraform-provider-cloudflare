@@ -2,12 +2,19 @@
 page_title: "cloudflare_ai_search_instances Data Source - Cloudflare"
 subcategory: ""
 description: |-
-  
+  Accepted Permissions
+  AI Search Metadata ReadAI Search ReadAI Search WriteAuto Rag ReadAuto Rag Write
 ---
 
 # cloudflare_ai_search_instances (Data Source)
 
+Accepted Permissions
 
+- `AI Search Metadata Read`
+- `AI Search Read`
+- `AI Search Write`
+- `Auto Rag Read`
+- `Auto Rag Write`
 
 
 
@@ -72,14 +79,14 @@ Read-Only:
 - `source` (String)
 - `source_params` (Attributes) (see [below for nested schema](#nestedatt--result--source_params))
 - `status` (String)
-- `summarization` (Boolean)
-- `summarization_model` (String)
+- `summarization` (Boolean, Deprecated) Deprecated and ignored during indexing and search; changing it still re-indexes existing files on the next sync. Use indexing_options.file_summary instead.
+- `summarization_model` (String, Deprecated) Deprecated and ignored during indexing and search; changing it still re-indexes existing files on the next sync. Use indexing_options.file_summary instead.
 - `sync_interval` (Number) Available values: 900, 1800, 3600, 7200, 14400, 21600, 43200, 86400.
 - `system_prompt_aisearch` (String)
-- `system_prompt_index_summarization` (String)
+- `system_prompt_index_summarization` (String, Deprecated) Deprecated and has no effect. Use indexing_options.file_summary instead.
 - `system_prompt_rewrite_query` (String)
 - `token_id` (String)
-- `type` (String) Available values: "r2", "web-crawler".
+- `type` (String) Available values: "r2", "web-crawler", "d1".
 
 <a id="nestedatt--result--custom_metadata"></a>
 ### Nested Schema for `result.custom_metadata`
@@ -104,6 +111,7 @@ Read-Only:
 
 Read-Only:
 
+- `file_summary` (Boolean) Generates a per-file summary, topics, and keywords during indexing for text files and media transcripts of at least three chunks. The summary and keywords are stored as the item's context metadata (a context you set is kept), and the topics are added to chunk context headers where they fit. Best effort: a file whose summary fails is indexed without one. The model calls are billed to your account through the instance's AI Gateway. Changing this triggers a full re-index. Defaults to false.
 - `keyword_tokenizer` (String) Available values: "porter", "trigram".
 - `use_ocr` (Boolean)
 
@@ -201,11 +209,21 @@ Read-Only:
 
 Read-Only:
 
+- `d1` (Attributes) D1 source configuration of a d1 instance. (see [below for nested schema](#nestedatt--result--source_params--d1))
 - `exclude_items` (List of String)
 - `include_items` (List of String)
 - `prefix` (String)
 - `r2_jurisdiction` (String)
 - `web_crawler` (Attributes) (see [below for nested schema](#nestedatt--result--source_params--web_crawler))
+
+<a id="nestedatt--result--source_params--d1"></a>
+### Nested Schema for `result.source_params.d1`
+
+Read-Only:
+
+- `query` (String) Read-only SELECT query run against the D1 database. It must return an `id` column that uniquely identifies each row. Columns named `title` and `content` set the document title and body, and up to 5 `meta_*` columns become filterable custom metadata; any other column is indexed as a labelled field. Every sync reads the full result, up to 100,000 rows, with the instance's token, and those reads count against your D1 usage. Leading and trailing whitespace is trimmed before the query is stored.
+- `template` (String) How each row is rendered into the indexed document: labelled renders the title, the labelled fields, then the content; content_only renders the title and content (labelled fields only when there is no content); key_value renders every column as name: value; json renders every column as a JSON object.
+
 
 <a id="nestedatt--result--source_params--web_crawler"></a>
 ### Nested Schema for `result.source_params.web_crawler`
@@ -234,6 +252,7 @@ Read-Only:
 
 Read-Only:
 
+- `browser_rendering_wait_until` (String) Available values: "load", "domcontentloaded", "networkidle0", "networkidle2".
 - `content_selector` (Attributes List) (see [below for nested schema](#nestedatt--result--source_params--web_crawler--parse_options--content_selector))
 - `include_headers` (Map of String)
 - `include_images` (Boolean)

@@ -254,4 +254,5 @@ func (r *ZoneSettingResource) ModifyPlan(ctx context.Context, req resource.Modif
 				"in the API, refer to the documentation for how to do it manually.",
 		)
 	}
+	r.modifyPlanCustom(ctx, req, resp)
 }

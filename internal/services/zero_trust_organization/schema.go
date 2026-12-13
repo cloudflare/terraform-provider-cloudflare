@@ -27,9 +27,14 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: schemata.Description{
 			Scopes: []string{
+				"Access: Organizations Read",
+				"Access: Organizations Revoke",
+				"Access: Organizations Write",
 				"Access: Organizations, Identity Providers, and Groups Read",
 				"Access: Organizations, Identity Providers, and Groups Revoke",
 				"Access: Organizations, Identity Providers, and Groups Write",
+				"Zero Trust Read",
+				"Zero Trust Write",
 			},
 		}.String(),
 		Version: 500,

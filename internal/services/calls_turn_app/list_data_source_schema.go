@@ -22,6 +22,9 @@ func ListDataSourceSchema(ctx context.Context) schema.Schema {
 			Scopes: []string{
 				"Calls Read",
 				"Calls Write",
+				"Realtime",
+				"Realtime Admin",
+				"Realtime Read",
 			},
 		}.String(),
 		Attributes: map[string]schema.Attribute{

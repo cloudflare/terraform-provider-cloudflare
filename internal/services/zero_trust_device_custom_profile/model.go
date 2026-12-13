@@ -5,6 +5,7 @@ package zero_trust_device_custom_profile
 import (
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/apijson"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/customfield"
+	"github.com/hashicorp/terraform-plugin-framework-jsontypes/jsontypes"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
@@ -16,12 +17,14 @@ type ZeroTrustDeviceCustomProfileModel struct {
 	ID                                   types.String                                                                     `tfsdk:"id" json:"-,computed"`
 	PolicyID                             types.String                                                                     `tfsdk:"policy_id" json:"policy_id,computed"`
 	AccountID                            types.String                                                                     `tfsdk:"account_id" path:"account_id,required"`
-	ProfileType                          types.String                                                                     `tfsdk:"profile_type" json:"profile_type,computed_optional"`
 	Match                                types.String                                                                     `tfsdk:"match" json:"match,optional"`
 	Name                                 types.String                                                                     `tfsdk:"name" json:"name,required"`
 	Precedence                           types.Float64                                                                    `tfsdk:"precedence" json:"precedence,computed_optional"`
 	LANAllowMinutes                      types.Float64                                                                    `tfsdk:"lan_allow_minutes" json:"lan_allow_minutes,optional"`
 	LANAllowSubnetSize                   types.Float64                                                                    `tfsdk:"lan_allow_subnet_size" json:"lan_allow_subnet_size,optional"`
+	AlwaysExclude                        *[]*map[string]jsontypes.Normalized                                              `tfsdk:"always_exclude" json:"always_exclude,optional,no_refresh"`
+	AlwaysInclude                        *[]*map[string]jsontypes.Normalized                                              `tfsdk:"always_include" json:"always_include,optional,no_refresh"`
+	SpeedTestSettings                    *map[string]jsontypes.Normalized                                                 `tfsdk:"speed_test_settings" json:"speed_test_settings,optional,no_refresh"`
 	BrowserExtensionConfig               *ZeroTrustDeviceCustomProfileBrowserExtensionConfigModel                         `tfsdk:"browser_extension_config" json:"browser_extension_config,optional"`
 	VirtualNetworks                      *ZeroTrustDeviceCustomProfileVirtualNetworksModel                                `tfsdk:"virtual_networks" json:"virtual_networks,optional"`
 	AllowModeSwitch                      types.Bool                                                                       `tfsdk:"allow_mode_switch" json:"allow_mode_switch,computed_optional"`
@@ -33,8 +36,10 @@ type ZeroTrustDeviceCustomProfileModel struct {
 	Description                          types.String                                                                     `tfsdk:"description" json:"description,computed_optional"`
 	DisableAutoFallback                  types.Bool                                                                       `tfsdk:"disable_auto_fallback" json:"disable_auto_fallback,computed_optional"`
 	EnableDeviceCredentialAuthentication types.Bool                                                                       `tfsdk:"enable_device_credential_authentication" json:"enable_device_credential_authentication,computed_optional"`
+	EnableNetbt                          types.Bool                                                                       `tfsdk:"enable_netbt" json:"enable_netbt,computed_optional"`
 	Enabled                              types.Bool                                                                       `tfsdk:"enabled" json:"enabled,computed_optional"`
 	ExcludeOfficeIPs                     types.Bool                                                                       `tfsdk:"exclude_office_ips" json:"exclude_office_ips,computed_optional"`
+	ProfileType                          types.String                                                                     `tfsdk:"profile_type" json:"profile_type,computed_optional"`
 	RegisterInterfaceIPWithDNS           types.Bool                                                                       `tfsdk:"register_interface_ip_with_dns" json:"register_interface_ip_with_dns,computed_optional"`
 	SccmVpnBoundarySupport               types.Bool                                                                       `tfsdk:"sccm_vpn_boundary_support" json:"sccm_vpn_boundary_support,computed_optional"`
 	SupportURL                           types.String                                                                     `tfsdk:"support_url" json:"support_url,computed_optional"`

@@ -112,7 +112,30 @@ type NestedObjectListLike interface {
 	attr.Value
 }
 
-var _ NestedObjectListLike = (*NestedObjectList[basetypes.StringValue])(nil)
+// NestedObjectListLikeWithDiagnostics is implemented by NestedObjectList and
+// NestedObjectSet. It is a separate interface (rather than a new method on
+// NestedObjectListLike) so existing implementations keep compiling.
+type NestedObjectListLikeWithDiagnostics interface {
+	NestedObjectListLike
+	// KnownValueWithDiagnostics is like KnownValue but returns failures
+	// (e.g. duplicate set elements from the API) instead of panicking.
+	KnownValueWithDiagnostics(ctx context.Context, T any) (NestedObjectListLike, diag.Diagnostics)
+}
+
+// NestedObjectSetLikeDeduper is implemented by NestedObjectSet.
+type NestedObjectSetLikeDeduper interface {
+	NestedObjectListLike
+	// KnownValueDeduped drops exact duplicate elements before building the
+	// set and returns how many were dropped.
+	KnownValueDeduped(ctx context.Context, T any) (NestedObjectListLike, int, diag.Diagnostics)
+}
+
+var (
+	_ NestedObjectListLike                = (*NestedObjectList[basetypes.StringValue])(nil)
+	_ NestedObjectListLikeWithDiagnostics = (*NestedObjectList[basetypes.StringValue])(nil)
+	_ NestedObjectListLikeWithDiagnostics = (*NestedObjectSet[basetypes.StringValue])(nil)
+	_ NestedObjectSetLikeDeduper          = (*NestedObjectSet[basetypes.StringValue])(nil)
+)
 
 // NestedObjectList represents a basetypes.ListValue that is defined by a struct.
 type NestedObjectList[T any] struct {
@@ -143,6 +166,18 @@ func (v NestedObjectList[T]) KnownValue(ctx context.Context, anyValues any) Nest
 		panic(fmt.Errorf("unexpected error creating NestedObjectList: %v", diags))
 	}
 	return r
+}
+
+// KnownValueWithDiagnostics is like KnownValue but never panics; failures are
+// returned as error diagnostics alongside an unknown list.
+func (v NestedObjectList[T]) KnownValueWithDiagnostics(ctx context.Context, anyValues any) (NestedObjectListLike, diag.Diagnostics) {
+	values, ok := anyValues.([]T)
+	if !ok {
+		var diags diag.Diagnostics
+		diags.AddError("unexpected type of values", fmt.Sprintf("expected %T, got %T", []T{}, anyValues))
+		return UnknownObjectList[T](ctx), diags
+	}
+	return NewObjectList(ctx, values)
 }
 
 func (v NestedObjectList[T]) IsNullOrUnknown() bool {

@@ -111,8 +111,12 @@ var contentRequiredTypes = map[string]bool{
 }
 
 func (r *DNSRecordResource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
-	var recordType, content types.String
+	var name, recordType, content types.String
 	var data types.Object
+	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("name"), &name)...)
+	if !name.IsNull() && !name.IsUnknown() {
+		warnRelativeName(name.ValueString(), &resp.Diagnostics)
+	}
 	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("type"), &recordType)...)
 	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("content"), &content)...)
 	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("data"), &data)...)
@@ -131,6 +135,28 @@ func (r *DNSRecordResource) ValidateConfig(ctx context.Context, req resource.Val
 		path.Root("content"),
 		"Missing content",
 		fmt.Sprintf("content is required for %s records.", upperType),
+	)
+}
+
+// warnRelativeName warns about a name the API reads as relative to the zone:
+// "@" or an empty name for the apex, or a single label such as "www". The API
+// accepts these and stores the fully qualified name, which replaces the
+// configured value at the next refresh. A relative name with several labels
+// can't be told apart from a fully qualified one without the zone name.
+func warnRelativeName(name string, diags *diag.Diagnostics) {
+	var detail string
+	switch {
+	case name == "" || name == "@":
+		detail = fmt.Sprintf("name %q is the zone apex. The API stores the zone name instead", name)
+	case !strings.Contains(name, "."):
+		detail = fmt.Sprintf("name %q is relative to the zone. The API stores %q followed by the zone name instead", name, name+".")
+	default:
+		return
+	}
+	diags.AddAttributeWarning(
+		path.Root("name"),
+		"Relative DNS record name",
+		detail+", and the next refresh writes that to state. Until then, name and anything that references it hold the relative value. Set name to the fully qualified name.",
 	)
 }
 
@@ -213,6 +239,13 @@ func (r *DNSRecordResource) ModifyPlan(ctx context.Context, req resource.ModifyP
 				contentChanged = planContent != stateContent
 				// If only case or the trailing dot differs, preserve the state value to prevent drift
 				if !contentChanged && plan.Content.ValueString() != state.Content.ValueString() {
+					plan.Content = state.Content
+				}
+			} else if !plan.Type.IsNull() && plan.Type.ValueString() == "TXT" &&
+				!plan.Content.IsNull() && !plan.Content.IsUnknown() && !state.Content.IsNull() {
+				// The API splits quoted TXT content into 255-byte strings.
+				contentChanged = !txtContentEqual(plan.Content.ValueString(), state.Content.ValueString())
+				if !contentChanged {
 					plan.Content = state.Content
 				}
 			} else {
@@ -327,8 +360,10 @@ func (r *DNSRecordResource) ModifyPlan(ctx context.Context, req resource.ModifyP
 			// Otherwise let it be unknown (will be updated by the API)
 		}
 
-		// Preserve proxiable flag
-		if plan.Proxiable.IsUnknown() {
+		// The API derives proxiable from the record's name, type and content, so
+		// keep it from state only when none of them change. Otherwise leave it
+		// unknown and store what the API returns (GH-7483).
+		if plan.Proxiable.IsUnknown() && plan.Name.Equal(state.Name) && plan.Type.Equal(state.Type) && !contentChanged {
 			plan.Proxiable = state.Proxiable
 		}
 

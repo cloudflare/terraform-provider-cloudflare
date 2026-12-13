@@ -52,5 +52,8 @@ func Transform(ctx context.Context, source SourceR2BucketModel) (*TargetR2Bucket
 	// creation_date: computed field, leave null - API will populate on first refresh
 	target.CreationDate = types.StringNull()
 
+	// force_destroy: provider-only and off unless configured
+	target.ForceDestroy = types.BoolNull()
+
 	return target, diags
 }

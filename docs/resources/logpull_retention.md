@@ -3,7 +3,7 @@ page_title: "cloudflare_logpull_retention Resource - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Logs ReadLogs Write
+  Logs ReadLogs WriteObservability ReadObservability Write
 ---
 
 # cloudflare_logpull_retention (Resource)
@@ -12,6 +12,8 @@ Accepted Permissions
 
 - `Logs Read`
 - `Logs Write`
+- `Observability Read`
+- `Observability Write`
 
 ## Example Usage
 

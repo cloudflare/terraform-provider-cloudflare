@@ -13,7 +13,7 @@ import (
 )
 
 type AccountAPITokenPermissionGroupsResultDataSourceEnvelope struct {
-	Result AccountAPITokenPermissionGroupsDataSourceModel `json:"result,computed"`
+	Result customfield.NestedObjectList[AccountAPITokenPermissionGroupsPermissionGroupsDataSourceModel] `json:"result,computed"`
 }
 
 type AccountAPITokenPermissionGroupsDataSourceModel struct {

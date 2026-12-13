@@ -384,7 +384,7 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 						},
 					},
 				},
-				PlanModifiers: []planmodifier.Object{objectplanmodifier.RequiresReplace()},
+				PlanModifiers: []planmodifier.Object{RequiresReplaceIfPlacementChanged()},
 			},
 			"usage_model": schema.StringAttribute{
 				Description:        "Usage model for the version.\nAvailable values: \"standard\", \"bundled\", \"unbound\".",
@@ -502,7 +502,7 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 				PlanModifiers: []planmodifier.Object{objectplanmodifier.RequiresReplaceIfConfigured()},
 			},
 			"bindings": schema.ListNestedAttribute{
-				Description: "List of bindings attached to a Worker. You can find more about bindings on our docs: https://developers.cloudflare.com/workers/configuration/multipart-upload-metadata/#bindings.",
+				Description: "Bindings attached to the version, as an array of objects that\neach name themselves. A create or patch request can send\n`bindings` or `env`, and a read returns both. A request that\nsends both fails with error 10021.",
 				Optional:    true,
 				CustomType:  customfield.NewNestedObjectListType[WorkerVersionBindingsModel](ctx),
 				NestedObject: schema.NestedAttributeObject{

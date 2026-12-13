@@ -42,7 +42,7 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 				"Workers Tail Read",
 			},
 		}.String(),
-		Version: 500,
+		Version: 501,
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				Description:   "Name of the script, used in URLs and route configuration.",
@@ -239,7 +239,7 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 							Required:    true,
 						},
 						"type": schema.StringAttribute{
-							Description: "The kind of resource that the binding provides.\nAvailable values: \"ai\", \"ai_search\", \"ai_search_namespace\", \"messaging\", \"analytics_engine\", \"artifacts\", \"assets\", \"browser\", \"d1\", \"data_blob\", \"dispatch_namespace\", \"durable_object_namespace\", \"hyperdrive\", \"inherit\", \"images\", \"json\", \"kv_namespace\", \"media\", \"mtls_certificate\", \"plain_text\", \"pipelines\", \"k2\", \"queue\", \"ratelimit\", \"r2_bucket\", \"secret_text\", \"send_email\", \"service\", \"text_blob\", \"vectorize\", \"version_metadata\", \"secrets_store_secret\", \"flagship\", \"secret_key\", \"workflow\", \"wasm_module\", \"vpc_service\", \"vpc_network\".",
+							Description: "The kind of resource that the binding provides.\nAvailable values: \"ai\", \"ai_search\", \"ai_search_namespace\", \"messaging\", \"analytics_engine\", \"artifacts\", \"assets\", \"browser\", \"d1\", \"data_blob\", \"dispatch_namespace\", \"durable_object_namespace\", \"hyperdrive\", \"inherit\", \"images\", \"json\", \"kv_namespace\", \"media\", \"mtls_certificate\", \"plain_text\", \"pipelines\", \"k2\", \"queue\", \"ratelimit\", \"r2_bucket\", \"secret_text\", \"send_email\", \"service\", \"text_blob\", \"vectorize\", \"version_metadata\", \"secrets_store_secret\", \"flagship\", \"secret_key\", \"workflow\", \"wasm_module\", \"vpc_service\", \"vpc_network\", \"worker_loader\".",
 							Required:    true,
 							Validators: []validator.String{
 								stringvalidator.OneOfCaseInsensitive(
@@ -282,6 +282,7 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 									"wasm_module",
 									"vpc_service",
 									"vpc_network",
+									"worker_loader",
 								),
 							},
 						},
@@ -301,15 +302,26 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 							Description: "Outbound worker.",
 							Optional:    true,
 							Attributes: map[string]schema.Attribute{
-								"params": schema.ListAttribute{
+								"params": schema.ListNestedAttribute{
 									Description: "Pass information from the Dispatch Worker to the Outbound Worker through the parameters.",
 									Optional:    true,
-									ElementType: types.StringType,
+									NestedObject: schema.NestedAttributeObject{
+										Attributes: map[string]schema.Attribute{
+											"name": schema.StringAttribute{
+												Description: "Name of the parameter.",
+												Required:    true,
+											},
+										},
+									},
 								},
 								"worker": schema.SingleNestedAttribute{
 									Description: "Outbound worker.",
 									Optional:    true,
 									Attributes: map[string]schema.Attribute{
+										"entrypoint": schema.StringAttribute{
+											Description: "Entrypoint to invoke on the outbound worker.",
+											Optional:    true,
+										},
 										"environment": schema.StringAttribute{
 											Description: "Environment of the outbound worker.",
 											Optional:    true,
@@ -774,6 +786,26 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 						Description: "Whether observability is enabled for the Worker.",
 						Required:    true,
 					},
+					"agents": schema.SingleNestedAttribute{
+						Description: "Agents observability settings for the Worker.",
+						Optional:    true,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Description: "Whether Agents observability is enabled for the Worker.",
+								Optional:    true,
+							},
+							"head_sampling_rate": schema.Float64Attribute{
+								Description: "The sampling rate for Agents observability. From 0 to 1 (1 = 100%, 0.1 = 10%). Defaults to the root head_sampling_rate.",
+								Optional:    true,
+							},
+							"persist": schema.BoolAttribute{
+								Description: "Whether Agents observability data is persisted for the Worker.",
+								Computed:    true,
+								Optional:    true,
+								Default:     booldefault.StaticBool(true),
+							},
+						},
+					},
 					"head_sampling_rate": schema.Float64Attribute{
 						Description: "The sampling rate for incoming requests. From 0 to 1 (1 = 100%, 0.1 = 10%). Default is 1.",
 						Optional:    true,
@@ -816,6 +848,12 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 								Default:     booldefault.StaticBool(true),
 							},
 						},
+					},
+					"redact_query_string": schema.BoolAttribute{
+						Description: "Whether query strings are removed from request URLs in logs and traces.",
+						Computed:    true,
+						Optional:    true,
+						Default:     booldefault.StaticBool(false),
 					},
 					"traces": schema.SingleNestedAttribute{
 						Description: "Trace settings for the Worker.",
@@ -983,16 +1021,17 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 				},
 			},
 			"placement": schema.SingleNestedAttribute{
-				Description: "Configuration for [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement). Specify mode='smart' for Smart Placement, or one of region/hostname/host.",
+				Description: "Configuration for [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement). Specify mode='smart' for Smart Placement, or mode='targeted' with one target for targeted placement. The top-level region, hostname and host are not supported.",
 				Computed:    true,
 				Optional:    true,
 				CustomType:  customfield.NewNestedObjectType[WorkersScriptMetadataPlacementModel](ctx),
 				Attributes: map[string]schema.Attribute{
 					"mode": schema.StringAttribute{
-						Description: "Enables [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement).\n\nTargeted placement mode.\nAvailable values: \"smart\", \"targeted\".",
+						Description: "Placement mode. \"smart\" enables [Smart Placement](https://developers.cloudflare.com/workers/configuration/smart-placement). \"targeted\" runs the Worker near the one entry in target, which is required.\nAvailable values: \"smart\", \"targeted\".",
 						Optional:    true,
 						Validators: []validator.String{
 							stringvalidator.OneOfCaseInsensitive("smart", "targeted"),
+							targetedModeRequiresTarget(),
 						},
 					},
 					"last_analyzed_at": schema.StringAttribute{
@@ -1012,34 +1051,37 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 						},
 					},
 					"region": schema.StringAttribute{
-						Description: "Cloud region for targeted placement in format 'provider:region'.",
-						Computed:    true,
+						Description: "Not supported: setting it fails validation. Use mode='targeted' and target = [{ region = \"aws:us-east-1\" }] instead.",
+						Optional:    true,
+						Validators:  []validator.String{legacyPlacementField("region")},
 					},
 					"hostname": schema.StringAttribute{
-						Description: "HTTP hostname for targeted placement.",
-						Computed:    true,
+						Description: "Not supported: setting it fails validation. Use mode='targeted' and target = [{ hostname = \"api.example.com\" }] instead.",
+						Optional:    true,
+						Validators:  []validator.String{legacyPlacementField("hostname")},
 					},
 					"host": schema.StringAttribute{
-						Description: "TCP host and port for targeted placement.",
-						Computed:    true,
+						Description: "Not supported: setting it fails validation. Use mode='targeted' and target = [{ host = \"db.example.com:5432\" }] instead.",
+						Optional:    true,
+						Validators:  []validator.String{legacyPlacementField("host")},
 					},
 					"target": schema.ListNestedAttribute{
-						Description: "Array of placement targets (currently limited to single target).",
-						Computed:    true,
-						CustomType:  customfield.NewNestedObjectListType[WorkersScriptPlacementTargetModel](ctx),
+						Description: "Array of placement targets (currently limited to single target). Requires mode='targeted'.",
+						Optional:    true,
+						Validators:  []validator.List{targetRequiresTargetedMode()},
 						NestedObject: schema.NestedAttributeObject{
 							Attributes: map[string]schema.Attribute{
 								"region": schema.StringAttribute{
 									Description: "Cloud region in format 'provider:region'.",
-									Computed:    true,
+									Optional:    true,
 								},
 								"hostname": schema.StringAttribute{
 									Description: "HTTP hostname for targeted placement.",
-									Computed:    true,
+									Optional:    true,
 								},
 								"host": schema.StringAttribute{
 									Description: "TCP host:port for targeted placement.",
-									Computed:    true,
+									Optional:    true,
 								},
 							},
 						},

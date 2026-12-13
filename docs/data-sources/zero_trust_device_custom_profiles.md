@@ -2,12 +2,16 @@
 page_title: "cloudflare_zero_trust_device_custom_profiles Data Source - Cloudflare"
 subcategory: ""
 description: |-
-  
+  Accepted Permissions
+  Zero Trust ReadZero Trust Write
 ---
 
 # cloudflare_zero_trust_device_custom_profiles (Data Source)
 
+Accepted Permissions
 
+- `Zero Trust Read`
+- `Zero Trust Write`
 
 ## Example Usage
 
@@ -43,10 +47,11 @@ Read-Only:
 - `browser_extension_config` (Attributes) Browser extension proxy settings. Required when profile_type is browser_extension and invalid for WARP profiles. (see [below for nested schema](#nestedatt--result--browser_extension_config))
 - `captive_portal` (Number) Turn on the captive portal after the specified amount of time.
 - `default` (Boolean) Whether the policy is the account default. WARP group profiles cannot set this field.
-- `description` (String) A description of the policy.
+- `description` (String) A description of the profile.
 - `disable_auto_fallback` (Boolean) If the `dns_server` field of a fallback domain is not present, the client will fall back to a best guess of the default/system DNS resolvers unless this policy option is set to `true`.
 - `dns_search_suffixes` (Attributes List) List of DNS search suffixes to apply to clients. Suffixes are evaluated in order. Use an empty array to clear. (see [below for nested schema](#nestedatt--result--dns_search_suffixes))
 - `enable_device_credential_authentication` (Boolean) Determines whether the WARP client can silently reauthenticate the user with device credentials (Microsoft Entra) instead of prompting for browser-based reauthentication.
+- `enable_netbt` (Boolean) Determines whether NetBIOS over TCP/IP (NetBT) is enabled on the WARP tunnel interface. (Windows only). NetBT is disabled by default for security reasons.
 - `enabled` (Boolean) Whether the policy will be applied to matching devices.
 - `exclude` (Attributes List) List of routes excluded in the WARP client's tunnel. (see [below for nested schema](#nestedatt--result--exclude))
 - `exclude_office_ips` (Boolean) Whether to add Microsoft IPs to Split Tunnel exclusions.
@@ -60,7 +65,7 @@ Read-Only:
 - `name` (String) The name of the device settings profile.
 - `policy_id` (String)
 - `precedence` (Number) The precedence of the policy. Lower values indicate higher precedence. Policies will be evaluated in ascending order of this field.
-- `profile_type` (String) The client type to which the device settings profile applies. This field is set when the profile is created and cannot be changed.
+- `profile_type` (String) The client type to which the device settings profile applies. This field is set when the profile is created, cannot be changed, and is ignored on updates.
 Available values: "warp", "browser_extension".
 - `register_interface_ip_with_dns` (Boolean) Determines if the operating system will register WARP's local interface IP with your on-premises DNS server.
 - `sccm_vpn_boundary_support` (Boolean) Determines whether the WARP client indicates to SCCM that it is inside a VPN boundary. (Windows only).

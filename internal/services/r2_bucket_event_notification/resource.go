@@ -92,6 +92,10 @@ func (r *R2BucketEventNotificationResource) Create(ctx context.Context, req reso
 		return
 	}
 	data = &env.Result
+	resp.Diagnostics.Append(r.readQueueName(ctx, data, data.QueueName)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }
@@ -173,6 +177,10 @@ func (r *R2BucketEventNotificationResource) Update(ctx context.Context, req reso
 	}
 
 	data = &env.Result
+	resp.Diagnostics.Append(r.readQueueName(ctx, data, state.QueueName)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }
@@ -215,6 +223,10 @@ func (r *R2BucketEventNotificationResource) Read(ctx context.Context, req resour
 		return
 	}
 	data = &env.Result
+	resp.Diagnostics.Append(r.normalizeReadResult(ctx, req.State, data)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }

@@ -24,6 +24,7 @@ type PipelineDataSourceModel struct {
 	FailureReason types.String                                                `tfsdk:"failure_reason" json:"failure_reason,computed"`
 	ModifiedAt    types.String                                                `tfsdk:"modified_at" json:"modified_at,computed"`
 	Name          types.String                                                `tfsdk:"name" json:"name,computed"`
+	Outdated      types.Bool                                                  `tfsdk:"outdated" json:"outdated,computed"`
 	Sql           types.String                                                `tfsdk:"sql" json:"sql,computed"`
 	Status        types.String                                                `tfsdk:"status" json:"status,computed"`
 	Tables        customfield.NestedObjectList[PipelineTablesDataSourceModel] `tfsdk:"tables" json:"tables,computed"`

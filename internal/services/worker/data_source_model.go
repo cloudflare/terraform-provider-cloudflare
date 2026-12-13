@@ -18,6 +18,8 @@ type WorkerResultDataSourceEnvelope struct {
 }
 
 type WorkerDataSourceModel struct {
+	// Keep the API response identity separate from the legacy lookup-based ID.
+	ImmutableID        types.String                                                      `tfsdk:"immutable_id" json:"id,computed"`
 	ID                 types.String                                                      `tfsdk:"id" path:"worker_id,computed"`
 	WorkerID           types.String                                                      `tfsdk:"worker_id" path:"worker_id,optional"`
 	AccountID          types.String                                                      `tfsdk:"account_id" path:"account_id,optional"`
@@ -59,12 +61,19 @@ func (m *WorkerDataSourceModel) toListParams(_ context.Context) (params workers.
 }
 
 type WorkerObservabilityDataSourceModel struct {
+	Agents            customfield.NestedObject[WorkerObservabilityAgentsDataSourceModel] `tfsdk:"agents" json:"agents,computed"`
 	Enabled           types.Bool                                                         `tfsdk:"enabled" json:"enabled,computed"`
 	HeadSamplingRate  types.Float64                                                      `tfsdk:"head_sampling_rate" json:"head_sampling_rate,computed"`
 	Issues            customfield.NestedObject[WorkerObservabilityIssuesDataSourceModel] `tfsdk:"issues" json:"issues,computed"`
 	Logs              customfield.NestedObject[WorkerObservabilityLogsDataSourceModel]   `tfsdk:"logs" json:"logs,computed"`
 	RedactQueryString types.Bool                                                         `tfsdk:"redact_query_string" json:"redact_query_string,computed"`
 	Traces            customfield.NestedObject[WorkerObservabilityTracesDataSourceModel] `tfsdk:"traces" json:"traces,computed"`
+}
+
+type WorkerObservabilityAgentsDataSourceModel struct {
+	Enabled          types.Bool    `tfsdk:"enabled" json:"enabled,computed"`
+	HeadSamplingRate types.Float64 `tfsdk:"head_sampling_rate" json:"head_sampling_rate,computed"`
+	Persist          types.Bool    `tfsdk:"persist" json:"persist,computed"`
 }
 
 type WorkerObservabilityIssuesDataSourceModel struct {
@@ -112,12 +121,19 @@ type WorkerPreviewsBaseConfigLimitsDataSourceModel struct {
 }
 
 type WorkerPreviewsBaseConfigObservabilityDataSourceModel struct {
+	Agents            customfield.NestedObject[WorkerPreviewsBaseConfigObservabilityAgentsDataSourceModel] `tfsdk:"agents" json:"agents,computed"`
 	Enabled           types.Bool                                                                           `tfsdk:"enabled" json:"enabled,computed"`
 	HeadSamplingRate  types.Float64                                                                        `tfsdk:"head_sampling_rate" json:"head_sampling_rate,computed"`
 	Issues            customfield.NestedObject[WorkerPreviewsBaseConfigObservabilityIssuesDataSourceModel] `tfsdk:"issues" json:"issues,computed"`
 	Logs              customfield.NestedObject[WorkerPreviewsBaseConfigObservabilityLogsDataSourceModel]   `tfsdk:"logs" json:"logs,computed"`
 	RedactQueryString types.Bool                                                                           `tfsdk:"redact_query_string" json:"redact_query_string,computed"`
 	Traces            customfield.NestedObject[WorkerPreviewsBaseConfigObservabilityTracesDataSourceModel] `tfsdk:"traces" json:"traces,computed"`
+}
+
+type WorkerPreviewsBaseConfigObservabilityAgentsDataSourceModel struct {
+	Enabled          types.Bool    `tfsdk:"enabled" json:"enabled,computed"`
+	HeadSamplingRate types.Float64 `tfsdk:"head_sampling_rate" json:"head_sampling_rate,computed"`
+	Persist          types.Bool    `tfsdk:"persist" json:"persist,computed"`
 }
 
 type WorkerPreviewsBaseConfigObservabilityIssuesDataSourceModel struct {

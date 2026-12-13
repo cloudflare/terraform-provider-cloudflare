@@ -92,6 +92,11 @@ func (r *SnippetRulesResource) Create(ctx context.Context, req resource.CreateRe
 	}
 	data = &env.Result
 	data.ID = data.ZoneID
+	data.Rules, err = unmarshalComputedRulesResult(bytes, data.Rules)
+	if err != nil {
+		resp.Diagnostics.AddError("failed to deserialize http request", err.Error())
+		return
+	}
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }
@@ -141,6 +146,11 @@ func (r *SnippetRulesResource) Update(ctx context.Context, req resource.UpdateRe
 	}
 	data = &env.Result
 	data.ID = data.ZoneID
+	data.Rules, err = unmarshalComputedRulesResult(bytes, data.Rules)
+	if err != nil {
+		resp.Diagnostics.AddError("failed to deserialize http request", err.Error())
+		return
+	}
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }
@@ -181,6 +191,11 @@ func (r *SnippetRulesResource) Read(ctx context.Context, req resource.ReadReques
 	}
 	data = &env.Result
 	data.ID = data.ZoneID
+	data.Rules, err = unmarshalRulesResult(bytes)
+	if err != nil {
+		resp.Diagnostics.AddError("failed to deserialize http request", err.Error())
+		return
+	}
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }
@@ -248,6 +263,11 @@ func (r *SnippetRulesResource) ImportState(ctx context.Context, req resource.Imp
 	}
 	data = &env.Result
 	data.ID = data.ZoneID
+	data.Rules, err = unmarshalRulesResult(bytes)
+	if err != nil {
+		resp.Diagnostics.AddError("failed to deserialize http request", err.Error())
+		return
+	}
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }

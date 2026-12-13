@@ -22,8 +22,13 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: schemata.Description{
 			Scopes: []string{
+				"Queues Metadata Read",
 				"Queues Read",
 				"Queues Write",
+				"Workers Admin",
+				"Workers Content Read-Only",
+				"Workers Editor",
+				"Workers Metadata Read-Only",
 				"Workers Scripts Read",
 				"Workers Scripts Write",
 			},
@@ -58,9 +63,10 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 				},
 			},
 			"settings": schema.SingleNestedAttribute{
-				Optional:   true,
-				Computed:   true,
-				CustomType: customfield.NewNestedObjectType[QueueSettingsModel](ctx),
+				Description: "Optional delivery and message retention settings for the new queue.",
+				Optional:    true,
+				Computed:    true,
+				CustomType:  customfield.NewNestedObjectType[QueueSettingsModel](ctx),
 				Attributes: map[string]schema.Attribute{
 					"delivery_delay": schema.Float64Attribute{
 						Description: "Number of seconds to delay delivery of all messages to consumers.",

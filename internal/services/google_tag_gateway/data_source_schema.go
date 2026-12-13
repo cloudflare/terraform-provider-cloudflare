@@ -39,8 +39,9 @@ func DataSourceSchema(ctx context.Context) schema.Schema {
 				Computed:    true,
 			},
 			"hide_original_ip": schema.BoolAttribute{
-				Description: "Hides the original client IP address from Google when enabled.",
-				Computed:    true,
+				Description:        "Deprecated. This value is stored but has no effect on traffic. Optional in requests: if omitted, the previously stored value is kept. Responses always include it.",
+				Computed:           true,
+				DeprecationMessage: "This attribute is deprecated.",
 			},
 			"measurement_id": schema.StringAttribute{
 				Description: "Specify the Google Tag Manager container or measurement ID (e.g. GTM-XXXXXXX or G-XXXXXXXXXX).",

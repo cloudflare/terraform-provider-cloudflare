@@ -220,7 +220,7 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 						Optional:    true,
 					},
 					"compliance_status": schema.StringAttribute{
-						Description: "Compliance Status.\nAvailable values: \"compliant\", \"noncompliant\", \"unknown\", \"notapplicable\", \"ingraceperiod\", \"error\".",
+						Description: "Compliance Status.\nAvailable values: \"compliant\", \"noncompliant\", \"unknown\", \"notapplicable\", \"ingraceperiod\", \"error\", \"conflict\", \"configmanager\".",
 						Optional:    true,
 						Validators: []validator.String{
 							stringvalidator.OneOfCaseInsensitive(
@@ -230,6 +230,8 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 								"notapplicable",
 								"ingraceperiod",
 								"error",
+								"conflict",
+								"configmanager",
 							),
 						},
 					},

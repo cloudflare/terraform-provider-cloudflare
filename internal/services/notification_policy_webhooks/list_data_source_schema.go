@@ -25,6 +25,8 @@ func ListDataSourceSchema(ctx context.Context) schema.Schema {
 				"Account Settings Write",
 				"Notifications Read",
 				"Notifications Write",
+				"Observability Read",
+				"Observability Write",
 				"Zero Trust: PII Read",
 			},
 		}.String(),

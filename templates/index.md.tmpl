@@ -22,4 +22,66 @@ as DNS records, zone settings, load balancers and much more!
 
 {{ tffile "examples/provider/provider.tf" }}
 
+## Request pacing and retries
+
+The provider paces and retries its API requests by default, to help large plans
+and applies stay within the [API rate limit](https://developers.cloudflare.com/fundamentals/api/reference/limits/)
+of 1200 requests per 5 minutes per user. Provider aliases, other Terraform
+processes and other clients using the same token count against that limit too. With nothing configured it uses these
+defaults, which are also the v4 provider's defaults:
+
+| Attribute     | Default | Meaning                                                    |
+| ------------- | ------- | ---------------------------------------------------------- |
+| `rps`         | `4`     | Requests per second, with a burst of one. `0` turns pacing off. |
+| `retries`     | `4`     | Retries after the first attempt. `0` turns retries off.    |
+| `min_backoff` | `1`     | First retry delay, in seconds.                             |
+| `max_backoff` | `30`    | Longest retry delay, in seconds.                           |
+
+```terraform
+provider "cloudflare" {
+  api_token   = var.cloudflare_api_token
+  rps         = 2
+  retries     = 8
+  min_backoff = 2
+  max_backoff = 60
+}
+```
+
+Each attribute can also be set with an environment variable:
+`CLOUDFLARE_V5_RPS`, `CLOUDFLARE_V5_RETRIES`, `CLOUDFLARE_V5_MIN_BACKOFF` and
+`CLOUDFLARE_V5_MAX_BACKOFF`. A value in HCL takes precedence, including zero. A
+variable is read only when its attribute is omitted or null, and then an empty
+or malformed value is a configuration error. The v4 variables
+(`CLOUDFLARE_RPS`, `CLOUDFLARE_RETRIES`, `CLOUDFLARE_MIN_BACKOFF` and
+`CLOUDFLARE_MAX_BACKOFF`) are ignored. A value set in HCL must be known when
+the provider is configured; an unknown value is an error rather than a fallback
+to the environment or the default.
+
+- `rps` is shared by every resource, data source and retry in one provider
+  instance. Provider aliases and separate Terraform processes each have their
+  own limiter, so lower `rps` when several of them share one API token. It does
+  not change Terraform's `-parallelism`.
+- Retries apply to connection errors and to 408, 409, 429 and 5xx responses,
+  and only when the request body can be replayed. An `x-should-retry: false`
+  header from the API stops retries, and `x-should-retry: true` allows them for
+  any status. `retries` can be at most 35, because the current SDK's
+  backoff for connection errors overflows beyond that.
+- When the API sends `Retry-After` or `Retry-After-Ms`, the provider waits as
+  long as it asks, even beyond `max_backoff`. A zero, negative or past value
+  gets the normal backoff instead, and so does a value that isn't a finite
+  number or is too large to wait for. The delay has no other upper limit, so a
+  proxy or custom base URL that sends a very long one holds the request until
+  the wait ends, the operation times out, or Terraform is interrupted.
+- Otherwise the delay starts at `min_backoff` seconds, doubles on each retry up
+  to `max_backoff`, and is shortened by up to a quarter at random so parallel
+  retries spread out. Set both to `0` for immediate retries. If only one is
+  set, the other keeps its default, and `min_backoff` must not exceed
+  `max_backoff`. Connection errors without a response use the SDK's own
+  backoff, which starts at 0.5 seconds and is capped at 8, less up to a quarter
+  as jitter.
+- Waits count against a resource's operation timeout, where it has one, and stop when Terraform is
+  interrupted. That includes the wait for a turn under `rps`: when the turn
+  would come after the timeout, the request fails at once with a
+  `would exceed context deadline` error rather than at the timeout.
+
 {{ .SchemaMarkdown | trimspace }}

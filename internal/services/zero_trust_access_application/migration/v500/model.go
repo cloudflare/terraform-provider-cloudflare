@@ -417,15 +417,21 @@ type TargetTargetRuleAttributesModel struct {
 }
 
 type TargetDestinationsModel struct {
-	Type        types.String `tfsdk:"type"`
-	URI         types.String `tfsdk:"uri"`
-	CIDR        types.String `tfsdk:"cidr"`
-	Hostname    types.String `tfsdk:"hostname"`
-	L4Protocol  types.String `tfsdk:"l4_protocol"`
-	PortRange   types.String `tfsdk:"port_range"`
-	VnetID      types.String `tfsdk:"vnet_id"`
-	McpServerID types.String `tfsdk:"mcp_server_id"`
-	WorkerID    types.String `tfsdk:"worker_id"`
+	Type        types.String                                                  `tfsdk:"type"`
+	URI         types.String                                                  `tfsdk:"uri"`
+	CIDR        types.String                                                  `tfsdk:"cidr"`
+	Hostname    types.String                                                  `tfsdk:"hostname"`
+	L4Protocol  types.String                                                  `tfsdk:"l4_protocol"`
+	PortRange   types.String                                                  `tfsdk:"port_range"`
+	VnetID      types.String                                                  `tfsdk:"vnet_id"`
+	McpServerID types.String                                                  `tfsdk:"mcp_server_id"`
+	WorkerID    types.String                                                  `tfsdk:"worker_id"`
+	Overrides   customfield.NestedObjectList[TargetDestinationOverridesModel] `tfsdk:"overrides"`
+}
+
+type TargetDestinationOverridesModel struct {
+	PathPattern types.String `tfsdk:"path_pattern"`
+	Behavior    types.String `tfsdk:"behavior"`
 }
 
 type TargetLandingPageDesignModel struct {
@@ -448,6 +454,7 @@ type TargetPoliciesModel struct {
 	Exclude         customfield.NestedObjectSet[TargetPoliciesExcludeModel] `tfsdk:"exclude"`
 	MFAConfig       *TargetPoliciesMFAConfigModel                           `tfsdk:"mfa_config"`
 	Require         customfield.NestedObjectSet[TargetPoliciesRequireModel] `tfsdk:"require"`
+	SessionDuration types.String                                            `tfsdk:"session_duration"`
 }
 
 type TargetMFAConfigModel struct {

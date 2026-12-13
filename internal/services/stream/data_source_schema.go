@@ -24,6 +24,8 @@ func DataSourceSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: schemata.Description{
 			Scopes: []string{
+				"AI Search Index Engine",
+				"Stream Metadata Read",
 				"Stream Read",
 				"Stream Write",
 			},
@@ -50,9 +52,20 @@ func DataSourceSchema(ctx context.Context) schema.Schema {
 				Description: "A user-defined identifier for the media creator.",
 				Computed:    true,
 			},
+			"customer_code": schema.StringAttribute{
+				Description: "The account's unique customer code.",
+				Computed:    true,
+			},
 			"duration": schema.Float64Attribute{
 				Description: "The duration of the video in seconds. A value of `-1` means the duration is unknown. The duration becomes available after the upload and before the video is ready.",
 				Computed:    true,
+			},
+			"encoding_mode": schema.StringAttribute{
+				Description: "Specifies whether to generate a preview rendition before the standard encoding ladder. `default` generates only the standard encoding ladder. `previewFirst` generates a preview rendition first.\nAvailable values: \"default\", \"previewFirst\".",
+				Computed:    true,
+				Validators: []validator.String{
+					stringvalidator.OneOfCaseInsensitive("default", "previewFirst"),
+				},
 			},
 			"live_input": schema.StringAttribute{
 				Description: "The live input ID used to upload a video with Stream Live.",
@@ -77,6 +90,25 @@ func DataSourceSchema(ctx context.Context) schema.Schema {
 			"preview": schema.StringAttribute{
 				Description: "The video's preview page URI. This field is omitted until encoding is complete.",
 				Computed:    true,
+			},
+			"preview_status": schema.StringAttribute{
+				Description: "Reports the current status of preview generation. This value is `null` when `encodingMode` is `default`.\nAvailable values: \"pending\", \"ready\", \"error\", \"not-eligible-container\", \"not-eligible-video-codec\", \"not-eligible-audio-codec\", \"not-eligible-resolution\", \"not-eligible-bitrate\", \"not-eligible-gop\", \"not-eligible-pixel-format\", \"not-eligible-edit-list\".",
+				Computed:    true,
+				Validators: []validator.String{
+					stringvalidator.OneOfCaseInsensitive(
+						"pending",
+						"ready",
+						"error",
+						"not-eligible-container",
+						"not-eligible-video-codec",
+						"not-eligible-audio-codec",
+						"not-eligible-resolution",
+						"not-eligible-bitrate",
+						"not-eligible-gop",
+						"not-eligible-pixel-format",
+						"not-eligible-edit-list",
+					),
+				},
 			},
 			"ready_to_stream": schema.BoolAttribute{
 				Description: "Indicates whether the video is playable. The field is empty if the video is not ready for viewing or the live stream is still in progress.",

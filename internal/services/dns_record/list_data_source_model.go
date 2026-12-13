@@ -21,6 +21,8 @@ type DNSRecordsResultListDataSourceEnvelope struct {
 
 type DNSRecordsDataSourceModel struct {
 	ZoneID                types.String                                                  `tfsdk:"zone_id" path:"zone_id,optional"`
+	Cursor                types.String                       `tfsdk:"cursor" query:"cursor,optional"`
+	PrevCursor            types.String                       `tfsdk:"prev_cursor" query:"prev_cursor,optional"`
 	Search                types.String                                                  `tfsdk:"search" query:"search,optional"`
 	ShadowedByName        types.String                       `tfsdk:"shadowed_by_name" query:"shadowed_by_name,optional"`
 	ShadowingName         types.String                       `tfsdk:"shadowing_name" query:"shadowing_name,optional"`
@@ -83,6 +85,9 @@ func (m *DNSRecordsDataSourceModel) toListParams(_ context.Context) (params dns.
 		}
 		params.Content = cloudflare.F(paramsContent)
 	}
+	if !m.Cursor.IsNull() {
+		params.Cursor = cloudflare.F(m.Cursor.ValueString())
+	}
 	if !m.Direction.IsNull() {
 		params.Direction = cloudflare.F(shared.SortDirection(m.Direction.ValueString()))
 	}
@@ -110,6 +115,9 @@ func (m *DNSRecordsDataSourceModel) toListParams(_ context.Context) (params dns.
 	}
 	if !m.Order.IsNull() {
 		params.Order = cloudflare.F(dns.RecordListParamsOrder(m.Order.ValueString()))
+	}
+	if !m.PrevCursor.IsNull() {
+		params.PrevCursor = cloudflare.F(m.PrevCursor.ValueString())
 	}
 	if !m.Proxied.IsNull() {
 		params.Proxied = cloudflare.F(m.Proxied.ValueBool())

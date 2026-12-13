@@ -15,6 +15,7 @@ import (
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/apijson"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/importpath"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/logging"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/utils"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
@@ -109,7 +110,7 @@ func (r *AuthenticatedOriginPullsHostnameCertificateResource) Create(ctx context
 }
 
 func (r *AuthenticatedOriginPullsHostnameCertificateResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
-	// Update is not supported for this resource
+	utils.StoreWriteOnlyFromPlan(ctx, req, resp, "private_key")
 }
 
 func (r *AuthenticatedOriginPullsHostnameCertificateResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
@@ -233,6 +234,6 @@ func (r *AuthenticatedOriginPullsHostnameCertificateResource) ImportState(ctx co
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }
 
-func (r *AuthenticatedOriginPullsHostnameCertificateResource) ModifyPlan(_ context.Context, _ resource.ModifyPlanRequest, _ *resource.ModifyPlanResponse) {
-
+func (r *AuthenticatedOriginPullsHostnameCertificateResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
+	utils.UseStateIfNothingConfigurableChanged(ctx, req, resp, "private_key")
 }

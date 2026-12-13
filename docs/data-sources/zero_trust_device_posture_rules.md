@@ -59,7 +59,7 @@ Read-Only:
 
 Certificate Common Name. This may include one or more variables in the ${ } notation. Only ${serial_number} and ${hostname} are valid variables.
 - `compliance_status` (String) Compliance Status.
-Available values: "compliant", "noncompliant", "unknown", "notapplicable", "ingraceperiod", "error".
+Available values: "compliant", "noncompliant", "unknown", "notapplicable", "ingraceperiod", "error", "conflict", "configmanager".
 - `connection_id` (String) Posture Integration ID.
 - `count_operator` (String) Count Operator.
 Available values: "<", "<=", ">", ">=", "==".

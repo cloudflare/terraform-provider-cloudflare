@@ -86,6 +86,15 @@ func normalizeReadZeroTrustAccessPolicyAPIData(ctx context.Context, data, source
 		data.SessionDuration = sourceData.SessionDuration
 	}
 
+	// The API omits an empty purpose_justification_prompt, so a config that sets
+	// it to "" would read back null and plan an update on every run. Keep the ""
+	// only when the API returned nothing: a prompt set outside Terraform still
+	// shows as drift.
+	if !sourceData.PurposeJustificationPrompt.IsNull() && !sourceData.PurposeJustificationPrompt.IsUnknown() &&
+		sourceData.PurposeJustificationPrompt.ValueString() == "" && data.PurposeJustificationPrompt.IsNull() {
+		data.PurposeJustificationPrompt = sourceData.PurposeJustificationPrompt
+	}
+
 	// For other fields, use the original normalization logic
 	normalizeEmptyAndNullSlice(&data.ApprovalGroups, sourceData.ApprovalGroups)
 	normalizeFalseAndNullBool(&data.PurposeJustificationRequired, sourceData.PurposeJustificationRequired)
@@ -290,21 +299,66 @@ func isNullUnknownOrEmptyString(v basetypes.StringValue) bool {
 	return strings.TrimSpace(v.ValueString()) == ""
 }
 
-// Specialized normalization for import operations where API omits false boolean values
-func normalizeImportZeroTrustAccessPolicyAPIData(ctx context.Context, data *ZeroTrustAccessPolicyModel) diag.Diagnostics {
-	diags := make(diag.Diagnostics, 0)
-
-	if !data.Include.IsNull() && len(data.Include.Elements()) == 0 {
-		data.Include = customfield.NullObjectSet[ZeroTrustAccessPolicyIncludeModel](ctx)
+// normalizeImportZeroTrustAccessPolicyAPIData makes imported state match what
+// a create from the same config holds. Import has no config, so it takes the
+// config that leaves each optional field out, except where that would lose
+// what the API returned.
+//
+// Read treats false and an empty approval_groups the same as unset, so a
+// create that leaves them out stores null, and they become null here too.
+// include, exclude and require stay as returned: a config may set them to []
+// and a create then holds [], and planUnconfiguredRules keeps an empty set
+// from state for a config that leaves them out. session_duration is left as
+// returned: the API omits it when unset, so a value, such as the "24h" older
+// provider versions sent by default, is one the policy holds.
+func normalizeImportZeroTrustAccessPolicyAPIData(_ context.Context, data *ZeroTrustAccessPolicyModel) diag.Diagnostics {
+	nullIfFalse(&data.ApprovalRequired)
+	nullIfFalse(&data.IsolationRequired)
+	nullIfFalse(&data.PurposeJustificationRequired)
+	if data.ApprovalGroups != nil && len(*data.ApprovalGroups) == 0 {
+		data.ApprovalGroups = nil
 	}
-
-	if !data.Require.IsNull() && len(data.Require.Elements()) == 0 {
-		data.Require = customfield.NullObjectSet[ZeroTrustAccessPolicyRequireModel](ctx)
+	if data.MfaConfig != nil {
+		nullIfFalse(&data.MfaConfig.MfaDisabled)
+		if data.MfaConfig.AllowedAuthenticators != nil && len(*data.MfaConfig.AllowedAuthenticators) == 0 {
+			data.MfaConfig.AllowedAuthenticators = nil
+		}
 	}
+	return nil
+}
 
-	if !data.Exclude.IsNull() && len(data.Exclude.Elements()) == 0 {
-		data.Exclude = customfield.NullObjectSet[ZeroTrustAccessPolicyExcludeModel](ctx)
+func nullIfFalse(value *basetypes.BoolValue) {
+	if !value.IsNull() && !value.IsUnknown() && !value.ValueBool() {
+		*value = basetypes.NewBoolNull()
 	}
+}
 
-	return diags
+// planUnconfiguredRules plans include, exclude and require when the config
+// leaves them out. A rule set the policy holds is planned null, which clears
+// it. An empty set in state, such as one an import read back from the API's
+// [], stays empty, since the API returns [] for a policy without those rules
+// either way.
+func planUnconfiguredRules(ctx context.Context, plan, config, state *ZeroTrustAccessPolicyModel) {
+	if config.Include.IsNull() {
+		plan.Include = customfield.NullObjectSet[ZeroTrustAccessPolicyIncludeModel](ctx)
+		if state != nil && isEmptySet(state.Include) {
+			plan.Include = state.Include
+		}
+	}
+	if config.Exclude.IsNull() {
+		plan.Exclude = customfield.NullObjectSet[ZeroTrustAccessPolicyExcludeModel](ctx)
+		if state != nil && isEmptySet(state.Exclude) {
+			plan.Exclude = state.Exclude
+		}
+	}
+	if config.Require.IsNull() {
+		plan.Require = customfield.NullObjectSet[ZeroTrustAccessPolicyRequireModel](ctx)
+		if state != nil && isEmptySet(state.Require) {
+			plan.Require = state.Require
+		}
+	}
+}
+
+func isEmptySet(set SetValueInterface) bool {
+	return !set.IsNull() && len(set.Elements()) == 0
 }

@@ -159,12 +159,23 @@ Read-Only:
 
 Read-Only:
 
+- `agents` (Attributes) Agents observability settings for the Worker. (see [below for nested schema](#nestedatt--result--observability--agents))
 - `enabled` (Boolean) Whether observability is enabled for the Worker.
 - `head_sampling_rate` (Number) The sampling rate for incoming requests. From 0 to 1 (1 = 100%, 0.1 = 10%). Default is 1.
 - `issues` (Attributes) Real-time Issues settings for the Worker. (see [below for nested schema](#nestedatt--result--observability--issues))
 - `logs` (Attributes) Log settings for the Worker. (see [below for nested schema](#nestedatt--result--observability--logs))
 - `redact_query_string` (Boolean) Whether query strings are removed from request URLs in logs and traces.
 - `traces` (Attributes) Trace settings for the Worker. (see [below for nested schema](#nestedatt--result--observability--traces))
+
+<a id="nestedatt--result--observability--agents"></a>
+### Nested Schema for `result.observability.agents`
+
+Read-Only:
+
+- `enabled` (Boolean) Whether Agents observability is enabled for the Worker.
+- `head_sampling_rate` (Number) The sampling rate for Agents observability. From 0 to 1 (1 = 100%, 0.1 = 10%). Defaults to the root head_sampling_rate.
+- `persist` (Boolean) Whether Agents observability data is persisted for the Worker.
+
 
 <a id="nestedatt--result--observability--issues"></a>
 ### Nested Schema for `result.observability.issues`

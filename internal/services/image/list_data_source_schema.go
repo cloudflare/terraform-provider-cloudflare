@@ -22,6 +22,7 @@ func ListDataSourceSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: schemata.Description{
 			Scopes: []string{
+				"Images Metadata Read",
 				"Images Read",
 				"Images Write",
 			},

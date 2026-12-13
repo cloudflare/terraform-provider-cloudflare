@@ -250,6 +250,7 @@ func (r *CustomHostnameResource) ImportState(ctx context.Context, req resource.I
 		return
 	}
 	data = &env.Result
+	importSSLType(bytes, data)
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }

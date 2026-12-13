@@ -44,11 +44,6 @@ func (m *ZeroTrustTunnelWARPConnectorDataSourceModel) toReadParams(_ context.Con
 }
 
 func (m *ZeroTrustTunnelWARPConnectorDataSourceModel) toListParams(_ context.Context) (params zero_trust.TunnelWARPConnectorListParams, diags diag.Diagnostics) {
-	mFilterWasActiveAt, errs := m.Filter.WasActiveAt.ValueRFC3339Time()
-	diags.Append(errs...)
-	mFilterWasInactiveAt, errs := m.Filter.WasInactiveAt.ValueRFC3339Time()
-	diags.Append(errs...)
-
 	params = zero_trust.TunnelWARPConnectorListParams{
 		AccountID: cloudflare.F(m.AccountID.ValueString()),
 	}
@@ -75,9 +70,13 @@ func (m *ZeroTrustTunnelWARPConnectorDataSourceModel) toListParams(_ context.Con
 		params.UUID = cloudflare.F(m.Filter.UUID.ValueString())
 	}
 	if !m.Filter.WasActiveAt.IsNull() {
+		mFilterWasActiveAt, errs := m.Filter.WasActiveAt.ValueRFC3339Time()
+		diags.Append(errs...)
 		params.WasActiveAt = cloudflare.F(mFilterWasActiveAt)
 	}
 	if !m.Filter.WasInactiveAt.IsNull() {
+		mFilterWasInactiveAt, errs := m.Filter.WasInactiveAt.ValueRFC3339Time()
+		diags.Append(errs...)
 		params.WasInactiveAt = cloudflare.F(mFilterWasInactiveAt)
 	}
 

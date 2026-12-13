@@ -35,6 +35,7 @@ type AIGatewayModel struct {
 	LogManagement           types.Int64                                         `tfsdk:"log_management" json:"log_management,computed_optional"`
 	LogManagementStrategy   types.String                                        `tfsdk:"log_management_strategy" json:"log_management_strategy,computed_optional"`
 	Logpush                 types.Bool                                          `tfsdk:"logpush" json:"logpush,computed_optional"`
+	MultiproviderEnabled    types.Bool                                          `tfsdk:"multiprovider_enabled" json:"multiprovider_enabled,computed_optional"`
 	StoreID                 types.String                                        `tfsdk:"store_id" json:"store_id,computed_optional"`
 	WorkersAIBillingMode    types.String                                        `tfsdk:"workers_ai_billing_mode" json:"workers_ai_billing_mode,computed_optional"`
 	Zdr                     types.Bool                                          `tfsdk:"zdr" json:"zdr,computed_optional"`
@@ -43,6 +44,7 @@ type AIGatewayModel struct {
 	CreatedAt               timetypes.RFC3339                                   `tfsdk:"created_at" json:"created_at,computed" format:"date-time"`
 	FedrampLevel            types.String                                        `tfsdk:"fedramp_level" json:"fedramp_level,computed"`
 	FedrampMode             types.String                                        `tfsdk:"fedramp_mode" json:"fedramp_mode,computed"`
+	InternalID              types.String                                        `tfsdk:"internal_id" json:"internal_id,computed"`
 	IsDefault               types.Bool                                          `tfsdk:"is_default" json:"is_default,computed"`
 	ModifiedAt              timetypes.RFC3339                                   `tfsdk:"modified_at" json:"modified_at,computed" format:"date-time"`
 }

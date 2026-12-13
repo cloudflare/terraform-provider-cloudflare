@@ -83,13 +83,16 @@ func (r *SnippetModel) UnmarshalMultipart(data []byte, contentType string) error
 		if err != nil {
 			return fmt.Errorf("failed to get multipart part: %w", err)
 		}
-		if part.FormName() == "files" {
+		// The content endpoint names each part after the field it was uploaded
+		// under (`name="main.js"` from the dashboard or the API, "files" from
+		// Terraform), so a part is a file when it carries a file name.
+		if name := partFileName(part); name != "" {
 			bytes, err := io.ReadAll(part)
 			if err != nil {
 				return fmt.Errorf("failed to read multipart part: %w", err)
 			}
 			files = append(files, NewSnippetsFileValueMust(
-				part.FileName(),
+				name,
 				string(bytes),
 			))
 		}

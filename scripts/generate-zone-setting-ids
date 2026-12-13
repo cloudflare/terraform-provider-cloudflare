@@ -36,6 +36,16 @@ TEMPLATE_FILES = [
 BEGIN_MARKER = "<!-- BEGIN_ZONE_SETTING_IDS -->"
 END_MARKER = "<!-- END_ZONE_SETTING_IDS -->"
 
+# Table rows where the spec doesn't match what the API sends back.
+# proxy_read_timeout: the spec says number, but GET returns the seconds as a
+# string (such as "125"), so a bare number in HCL never matches state.
+SETTING_OVERRIDES = {
+    "proxy_read_timeout": {
+        "value_type": "String",
+        "description": 'Maximum time in seconds between two read operations from origin, from `"1"` to `"6000"`.',
+    },
+}
+
 
 def load_spec(path_or_url):
     """Load and parse the OpenAPI spec from a local file path or https:// URL."""
@@ -182,13 +192,13 @@ def extract_settings(spec):
             else:
                 value_type = "Special"
 
-        settings.append(
-            {
-                "id": setting_id,
-                "value_type": value_type,
-                "description": truncate(description),
-            }
-        )
+        row = {
+            "id": setting_id,
+            "value_type": value_type,
+            "description": truncate(description),
+        }
+        row.update(SETTING_OVERRIDES.get(setting_id, {}))
+        settings.append(row)
 
     # Sort alphabetically by setting ID
     settings.sort(key=lambda s: s["id"])

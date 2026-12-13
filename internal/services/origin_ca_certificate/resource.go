@@ -134,7 +134,7 @@ func (r *OriginCACertificateResource) Read(ctx context.Context, req resource.Rea
 	}
 	data = &env.Result
 	data.Csr = csr
-	data.RequestedValidity = requestedValidity
+	data.RequestedValidity = requestedValidityFromState(requestedValidity, data.Certificate)
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }
@@ -200,6 +200,6 @@ func (r *OriginCACertificateResource) ImportState(ctx context.Context, req resou
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }
 
-func (r *OriginCACertificateResource) ModifyPlan(_ context.Context, _ resource.ModifyPlanRequest, _ *resource.ModifyPlanResponse) {
-
+func (r *OriginCACertificateResource) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
+	modifyPlan(ctx, req, resp)
 }

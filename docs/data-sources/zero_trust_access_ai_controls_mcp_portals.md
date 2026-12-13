@@ -52,7 +52,7 @@ Available values: "off", "opt_in", "default_on", "enforced".
 - `modified_by` (String)
 - `name` (String) Display name for the MCP portal.
 - `secure_web_gateway` (Boolean) Route outbound MCP traffic through Zero Trust Secure Web Gateway.
-- `servers` (Attributes Set) (see [below for nested schema](#nestedatt--result--servers))
+- `servers` (Attributes List) (see [below for nested schema](#nestedatt--result--servers))
 
 <a id="nestedatt--result--servers"></a>
 ### Nested Schema for `result.servers`
@@ -141,12 +141,14 @@ Read-Only:
 
 Read-Only:
 
-- `enabled` (Boolean)
+- `enabled` (Boolean) Effective availability of the capability: the portal-level value when set, otherwise the server-level value.
 - `name` (String)
 - `portal_alias` (String)
 - `portal_description` (String)
+- `portal_enabled` (Boolean) Availability set on this portal. Absent when the portal does not set it.
 - `server_alias` (String)
 - `server_description` (String)
+- `server_enabled` (Boolean) Availability set on the MCP server. Absent when the server does not set it.
 
 
 <a id="nestedatt--result--servers--updated_tools"></a>
@@ -154,11 +156,13 @@ Read-Only:
 
 Read-Only:
 
-- `enabled` (Boolean)
+- `enabled` (Boolean) Effective availability of the capability: the portal-level value when set, otherwise the server-level value.
 - `name` (String)
 - `portal_alias` (String)
 - `portal_description` (String)
+- `portal_enabled` (Boolean) Availability set on this portal. Absent when the portal does not set it.
 - `server_alias` (String)
 - `server_description` (String)
+- `server_enabled` (Boolean) Availability set on the MCP server. Absent when the server does not set it.
 
 

@@ -3,18 +3,24 @@ page_title: "cloudflare_zone Resource - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Access: Apps and Policies ReadAccess: Apps and Policies RevokeAccess: Apps and Policies WriteAccess: Mutual TLS Certificates WriteAccess: Organizations, Identity Providers, and Groups WriteAnalytics ReadApps WriteCache PurgeDNS ReadDNS WriteFirewall Services ReadFirewall Services WriteLoad Balancers ReadLoad Balancers WriteLogs ReadLogs WritePage Rules ReadPage Rules WriteSSL and Certificates ReadSSL and Certificates WriteStream ReadStream WriteTrust and Safety ReadTrust and Safety WriteWorkers Routes ReadWorkers Routes WriteWorkers Scripts ReadWorkers Scripts WriteZaraz AdminZaraz EditZaraz ReadZero Trust: PII ReadZone DNS EditZone ReadZone Settings ReadZone Settings WriteZone WriteZone Zone Edit
+  Access: Apps ReadAccess: Apps RevokeAccess: Apps WriteAccess: Apps and Policies ReadAccess: Apps and Policies RevokeAccess: Apps and Policies WriteAccess: Mutual TLS Certificates WriteAccess: Organizations, Identity Providers, and Groups WriteAccess: Policies ReadAccess: Policies WriteAccount Abuse Protection PII ReadAnalytics ReadApps WriteCache PurgeDNS ReadDNS WriteFirewall Services ReadFirewall Services WriteLoad Balancers ReadLoad Balancers WriteLogs ReadLogs WriteObservability ReadObservability WritePage Rules ReadPage Rules WritePrecursor ReadPrecursor WriteRegistrar Domains AdminRegistrar Domains ReadRegistrar Sandbox Domains AdminRegistrar Sandbox Domains ReadSSL and Certificates ReadSSL and Certificates WriteStream ReadStream WriteTrust and Safety ReadTrust and Safety WriteWorkers AdminWorkers Content Read-OnlyWorkers EditorWorkers Metadata Read-OnlyWorkers Routes ReadWorkers Routes WriteWorkers Scripts ReadWorkers Scripts WriteZaraz AdminZaraz EditZaraz ReadZero Trust: PII ReadZone DNS EditZone ReadZone Security Center Insights ReadZone Security Center Insights WriteZone Security Insights Partner Assets ReadZone Settings ReadZone Settings WriteZone WriteZone Zone Edit
 ---
 
 # cloudflare_zone (Resource)
 
 Accepted Permissions
 
+- `Access: Apps Read`
+- `Access: Apps Revoke`
+- `Access: Apps Write`
 - `Access: Apps and Policies Read`
 - `Access: Apps and Policies Revoke`
 - `Access: Apps and Policies Write`
 - `Access: Mutual TLS Certificates Write`
 - `Access: Organizations, Identity Providers, and Groups Write`
+- `Access: Policies Read`
+- `Access: Policies Write`
+- `Account Abuse Protection PII Read`
 - `Analytics Read`
 - `Apps Write`
 - `Cache Purge`
@@ -26,14 +32,26 @@ Accepted Permissions
 - `Load Balancers Write`
 - `Logs Read`
 - `Logs Write`
+- `Observability Read`
+- `Observability Write`
 - `Page Rules Read`
 - `Page Rules Write`
+- `Precursor Read`
+- `Precursor Write`
+- `Registrar Domains Admin`
+- `Registrar Domains Read`
+- `Registrar Sandbox Domains Admin`
+- `Registrar Sandbox Domains Read`
 - `SSL and Certificates Read`
 - `SSL and Certificates Write`
 - `Stream Read`
 - `Stream Write`
 - `Trust and Safety Read`
 - `Trust and Safety Write`
+- `Workers Admin`
+- `Workers Content Read-Only`
+- `Workers Editor`
+- `Workers Metadata Read-Only`
 - `Workers Routes Read`
 - `Workers Routes Write`
 - `Workers Scripts Read`
@@ -44,12 +62,17 @@ Accepted Permissions
 - `Zero Trust: PII Read`
 - `Zone DNS Edit`
 - `Zone Read`
+- `Zone Security Center Insights Read`
+- `Zone Security Center Insights Write`
+- `Zone Security Insights Partner Assets Read`
 - `Zone Settings Read`
 - `Zone Settings Write`
 - `Zone Write`
 - `Zone Zone Edit`
 
 -> If you are attempting to sign up a subdomain of a zone you must first have Subdomain Support entitlement for your account.
+
+-> Once a zone is deleted, the API no longer answers for its DNS records. In resources that belong to the zone, such as `cloudflare_dns_record`, set `zone_id = cloudflare_zone.<name>.id` rather than a literal zone ID, so Terraform deletes them before the zone. If the zone is deleted first and the API reports that it no longer exists, the provider removes its DNS records from state with a warning. A zone added back to the same account within about 7 days comes back with its old DNS records, which you can import.
 
 ## Example Usage
 

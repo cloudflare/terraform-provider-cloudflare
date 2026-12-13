@@ -2,12 +2,16 @@
 page_title: "cloudflare_email_sending_subdomain Resource - Cloudflare"
 subcategory: ""
 description: |-
-  
+  Accepted Permissions
+  Email Sending ReadEmail Sending Write
 ---
 
 # cloudflare_email_sending_subdomain (Resource)
 
+Accepted Permissions
 
+- `Email Sending Read`
+- `Email Sending Write`
 
 ## Example Usage
 

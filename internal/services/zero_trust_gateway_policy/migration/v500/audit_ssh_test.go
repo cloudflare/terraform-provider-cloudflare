@@ -44,9 +44,9 @@ func TestGatewayPolicyMigrationDropsAuditSSH(t *testing.T) {
 			if !got.Name.Equal(types.StringValue("Audit SSH")) {
 				t.Errorf("name = %s", got.Name)
 			}
-			rs, diags := got.RuleSettings.Value(ctx)
-			if diags.HasError() || rs == nil {
-				t.Fatalf("rule_settings missing after migration: %v", diags)
+			rs := got.RuleSettings
+			if rs == nil {
+				t.Fatal("rule_settings missing after migration")
 			}
 			if !rs.BlockPageEnabled.Equal(types.BoolValue(false)) {
 				t.Errorf("rule_settings.block_page_enabled = %s, want false", rs.BlockPageEnabled)

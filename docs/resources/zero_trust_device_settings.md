@@ -48,7 +48,16 @@ resource "cloudflare_zero_trust_device_settings" "example_zero_trust_device_sett
 - `root_certificate_installation_enabled` (Boolean) Enable installation of cloudflare managed root certificate.
 - `use_zt_virtual_ip` (Boolean) Enable using CGNAT virtual IPv4.
 
+### Read-Only
+
+- `id` (String) The ID of this resource.
+
 ## Import
 
+Import is supported using the following syntax:
 
-~> This resource does not currently support `terraform import`.
+```shell
+$ terraform import cloudflare_zero_trust_device_settings.example '<account_id>'
+```
+
+

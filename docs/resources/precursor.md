@@ -2,12 +2,16 @@
 page_title: "cloudflare_precursor Resource - Cloudflare"
 subcategory: ""
 description: |-
-  
+  Accepted Permissions
+  Precursor ReadPrecursor Write
 ---
 
 # cloudflare_precursor (Resource)
 
+Accepted Permissions
 
+- `Precursor Read`
+- `Precursor Write`
 
 ## Example Usage
 

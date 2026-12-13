@@ -1,4 +1,7 @@
 name: CI
+permissions:
+  contents: read
+
 on:
   push:
     branches:
@@ -16,32 +19,31 @@ on:
   workflow_dispatch:
 
 env:
-  GOPRIVATE: github.com/cloudflare/cloudflare-go/v7,github.com/stainless-sdks/cloudflare-go/v7
+  GOPRIVATE: github.com/cloudflare/cloudflare-go/v7
 
 jobs:
   check-schema-versions:
-    runs-on: ${{ github.repository == 'stainless-sdks/cloudflare-terraform' && 'depot-ubuntu-24.04' || 'lx64' }}
+    runs-on: lx64
     if: github.event_name == 'pull_request' && github.base_ref == 'main'
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
 
       - name: Check schema versions
         run: ./scripts/check-schema-versions
 
   lint:
-    runs-on: ${{ github.repository == 'stainless-sdks/cloudflare-terraform' && 'depot-ubuntu-24.04' || 'lx64' }}
+    runs-on: lx64
     if: github.event_name == 'push' || github.event.pull_request.head.repo.fork
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
 
       - uses: ./.github/actions/setup-go
         with:
           go-version: '1.27.3'
-
-      - name: Link staging branch
-        if: github.repository == 'stainless-sdks/cloudflare-terraform'
-        run: |
-          ./scripts/link 'github.com/stainless-sdks/cloudflare-go/v7@${{ github.ref_name }}' || true
 
       - name: Bootstrap
         run: ./scripts/bootstrap
@@ -51,7 +53,7 @@ jobs:
 
   test:
     name: Unit Tests (shard ${{ matrix.shard }})
-    runs-on: ${{ github.repository == 'stainless-sdks/cloudflare-terraform' && 'depot-ubuntu-24.04' || 'lx64' }}
+    runs-on: lx64
     if: github.event_name == 'workflow_dispatch'
     timeout-minutes: 30
     strategy:
@@ -59,17 +61,14 @@ jobs:
       matrix:
         shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
 
       - uses: ./.github/actions/setup-go
         with:
           go-version: '1.27.3'
           cache-dependency-path: go.sum
-
-      - name: Link staging branch
-        if: github.repository == 'stainless-sdks/cloudflare-terraform'
-        run: |
-          ./scripts/link 'github.com/stainless-sdks/cloudflare-go/v7@${{ github.ref_name }}' || true
 
       - name: Bootstrap
         run: ./scripts/bootstrap

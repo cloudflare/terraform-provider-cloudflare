@@ -3,15 +3,20 @@ page_title: "cloudflare_queue_consumer Resource - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Queues ReadQueues WriteWorkers Scripts ReadWorkers Scripts Write
+  Queues Metadata ReadQueues ReadQueues WriteWorkers AdminWorkers Content Read-OnlyWorkers EditorWorkers Metadata Read-OnlyWorkers Scripts ReadWorkers Scripts Write
 ---
 
 # cloudflare_queue_consumer (Resource)
 
 Accepted Permissions
 
+- `Queues Metadata Read`
 - `Queues Read`
 - `Queues Write`
+- `Workers Admin`
+- `Workers Content Read-Only`
+- `Workers Editor`
+- `Workers Metadata Read-Only`
 - `Workers Scripts Read`
 - `Workers Scripts Write`
 
@@ -53,6 +58,7 @@ resource "cloudflare_queue_consumer" "example_queue_consumer" {
 
 - `consumer_id` (String) A Resource identifier.
 - `created_on` (String)
+- `id` (String) A Resource identifier.
 - `queue_name` (String)
 
 <a id="nestedatt--settings"></a>
@@ -95,5 +101,10 @@ Required:
 
 ## Import
 
+Import is supported using the following syntax:
 
-~> This resource does not currently support `terraform import`.
+```shell
+$ terraform import cloudflare_queue_consumer.example '<account_id>/<queue_id>/<consumer_id>'
+```
+
+

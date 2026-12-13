@@ -38,18 +38,18 @@ func (m *ZeroTrustAccessAIControlsMcpPortalsDataSourceModel) toListParams(_ cont
 }
 
 type ZeroTrustAccessAIControlsMcpPortalsResultDataSourceModel struct {
-	ID               types.String                                                                           `tfsdk:"id" json:"id,computed"`
-	Hostname         types.String                                                                           `tfsdk:"hostname" json:"hostname,computed"`
-	Name             types.String                                                                           `tfsdk:"name" json:"name,computed"`
-	Servers          customfield.NestedObjectSet[ZeroTrustAccessAIControlsMcpPortalsServersDataSourceModel] `tfsdk:"servers" json:"servers,computed"`
-	AllowCodeMode    types.Bool                                                                             `tfsdk:"allow_code_mode" json:"allow_code_mode,computed"`
-	CodeMode         types.String                                                                           `tfsdk:"code_mode" json:"code_mode,computed"`
-	CreatedAt        timetypes.RFC3339                                                                      `tfsdk:"created_at" json:"created_at,computed" format:"date-time"`
-	CreatedBy        types.String                                                                           `tfsdk:"created_by" json:"created_by,computed"`
-	Description      types.String                                                                           `tfsdk:"description" json:"description,computed"`
-	ModifiedAt       timetypes.RFC3339                                                                      `tfsdk:"modified_at" json:"modified_at,computed" format:"date-time"`
-	ModifiedBy       types.String                                                                           `tfsdk:"modified_by" json:"modified_by,computed"`
-	SecureWebGateway types.Bool                                                                             `tfsdk:"secure_web_gateway" json:"secure_web_gateway,computed"`
+	ID               types.String                                                                            `tfsdk:"id" json:"id,computed"`
+	Hostname         types.String                                                                            `tfsdk:"hostname" json:"hostname,computed"`
+	Name             types.String                                                                            `tfsdk:"name" json:"name,computed"`
+	Servers          customfield.NestedObjectList[ZeroTrustAccessAIControlsMcpPortalsServersDataSourceModel] `tfsdk:"servers" json:"servers,computed"`
+	AllowCodeMode    types.Bool                                                                              `tfsdk:"allow_code_mode" json:"allow_code_mode,computed"`
+	CodeMode         types.String                                                                            `tfsdk:"code_mode" json:"code_mode,computed"`
+	CreatedAt        timetypes.RFC3339                                                                       `tfsdk:"created_at" json:"created_at,computed" format:"date-time"`
+	CreatedBy        types.String                                                                            `tfsdk:"created_by" json:"created_by,computed"`
+	Description      types.String                                                                            `tfsdk:"description" json:"description,computed"`
+	ModifiedAt       timetypes.RFC3339                                                                       `tfsdk:"modified_at" json:"modified_at,computed" format:"date-time"`
+	ModifiedBy       types.String                                                                            `tfsdk:"modified_by" json:"modified_by,computed"`
+	SecureWebGateway types.Bool                                                                              `tfsdk:"secure_web_gateway" json:"secure_web_gateway,computed"`
 }
 
 type ZeroTrustAccessAIControlsMcpPortalsServersDataSourceModel struct {
@@ -117,8 +117,10 @@ type ZeroTrustAccessAIControlsMcpPortalsServersUpdatedPromptsDataSourceModel str
 	Enabled           types.Bool   `tfsdk:"enabled" json:"enabled,computed"`
 	PortalAlias       types.String `tfsdk:"portal_alias" json:"portal_alias,computed"`
 	PortalDescription types.String `tfsdk:"portal_description" json:"portal_description,computed"`
+	PortalEnabled     types.Bool   `tfsdk:"portal_enabled" json:"portal_enabled,computed"`
 	ServerAlias       types.String `tfsdk:"server_alias" json:"server_alias,computed"`
 	ServerDescription types.String `tfsdk:"server_description" json:"server_description,computed"`
+	ServerEnabled     types.Bool   `tfsdk:"server_enabled" json:"server_enabled,computed"`
 }
 
 type ZeroTrustAccessAIControlsMcpPortalsServersUpdatedToolsDataSourceModel struct {
@@ -126,6 +128,8 @@ type ZeroTrustAccessAIControlsMcpPortalsServersUpdatedToolsDataSourceModel struc
 	Enabled           types.Bool   `tfsdk:"enabled" json:"enabled,computed"`
 	PortalAlias       types.String `tfsdk:"portal_alias" json:"portal_alias,computed"`
 	PortalDescription types.String `tfsdk:"portal_description" json:"portal_description,computed"`
+	PortalEnabled     types.Bool   `tfsdk:"portal_enabled" json:"portal_enabled,computed"`
 	ServerAlias       types.String `tfsdk:"server_alias" json:"server_alias,computed"`
 	ServerDescription types.String `tfsdk:"server_description" json:"server_description,computed"`
+	ServerEnabled     types.Bool   `tfsdk:"server_enabled" json:"server_enabled,computed"`
 }

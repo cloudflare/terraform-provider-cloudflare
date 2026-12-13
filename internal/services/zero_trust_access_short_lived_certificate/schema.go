@@ -18,8 +18,14 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: schemata.Description{
 			Scopes: []string{
+				"Access: Apps Read",
+				"Access: Apps Write",
 				"Access: Apps and Policies Read",
 				"Access: Apps and Policies Write",
+				"Individual Access App Admin",
+				"Individual Access App Read",
+				"Zero Trust Read",
+				"Zero Trust Write",
 			},
 		}.String(),
 		Version: 500,

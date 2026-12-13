@@ -4,6 +4,7 @@ package v500
 
 import (
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/customfield"
+	"github.com/hashicorp/terraform-plugin-framework-jsontypes/jsontypes"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
@@ -61,6 +62,10 @@ type TargetDefaultProfileModel struct {
 	DNSSearchSuffixes                    customfield.NestedObjectList[TargetDefaultProfileDNSSearchSuffixesModel] `tfsdk:"dns_search_suffixes"`
 	Exclude                              customfield.NestedObjectList[TargetDefaultProfileExcludeModel]           `tfsdk:"exclude"`
 	GlobalAcceleration                   customfield.NestedObject[TargetDefaultProfileGlobalAccelerationModel]    `tfsdk:"global_acceleration"`
+	Description                          types.String                                                             `tfsdk:"description"`
+	AlwaysExclude                        *[]*map[string]jsontypes.Normalized                                      `tfsdk:"always_exclude"`
+	AlwaysInclude                        *[]*map[string]jsontypes.Normalized                                      `tfsdk:"always_include"`
+	SpeedTestSettings                    *map[string]jsontypes.Normalized                                         `tfsdk:"speed_test_settings"`
 	Include                              customfield.NestedObjectList[TargetDefaultProfileIncludeModel]           `tfsdk:"include"`
 	ServiceModeV2                        customfield.NestedObject[TargetDefaultProfileServiceModeV2Model]         `tfsdk:"service_mode_v2"`
 	Default                              types.Bool                                                               `tfsdk:"default"`
@@ -71,6 +76,7 @@ type TargetDefaultProfileModel struct {
 	ProfileType                          types.String                                                             `tfsdk:"profile_type"`
 	UninstallProtection                  types.Bool                                                               `tfsdk:"uninstall_protection"`
 	EnableDeviceCredentialAuthentication types.Bool                                                               `tfsdk:"enable_device_credential_authentication"`
+	EnableNetbt                          types.Bool                                                               `tfsdk:"enable_netbt"`
 }
 
 type TargetDefaultProfileExcludeModel struct {

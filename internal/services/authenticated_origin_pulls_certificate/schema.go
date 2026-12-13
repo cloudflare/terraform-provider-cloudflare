@@ -34,7 +34,7 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 			"certificate": schema.StringAttribute{
 				Description:   "The zone's leaf certificate.",
 				Required:      true,
-				PlanModifiers: []planmodifier.String{utils.RequiresReplaceIfNotCertificateSemantic()},
+				PlanModifiers: []planmodifier.String{utils.UseStateForCertificateSemanticEquality(), utils.RequiresReplaceIfNotCertificateSemantic()},
 			},
 			"private_key": schema.StringAttribute{
 				Description:   "The zone's private key.",

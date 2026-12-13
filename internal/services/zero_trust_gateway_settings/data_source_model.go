@@ -47,6 +47,7 @@ type ZeroTrustGatewaySettingsSettingsDataSourceModel struct {
 	Inspection            customfield.NestedObject[ZeroTrustGatewaySettingsSettingsInspectionDataSourceModel]            `tfsdk:"inspection" json:"inspection,computed"`
 	MaxTTLSecs            types.Int64                                                                                    `tfsdk:"max_ttl_secs" json:"max_ttl_secs,computed"`
 	ProtocolDetection     customfield.NestedObject[ZeroTrustGatewaySettingsSettingsProtocolDetectionDataSourceModel]     `tfsdk:"protocol_detection" json:"protocol_detection,computed"`
+	Regions               customfield.NestedObjectMap[ZeroTrustGatewaySettingsSettingsRegionsDataSourceModel]            `tfsdk:"regions" json:"regions,computed"`
 	Sandbox               customfield.NestedObject[ZeroTrustGatewaySettingsSettingsSandboxDataSourceModel]               `tfsdk:"sandbox" json:"sandbox,computed"`
 	TLSDecrypt            customfield.NestedObject[ZeroTrustGatewaySettingsSettingsTLSDecryptDataSourceModel]            `tfsdk:"tls_decrypt" json:"tls_decrypt,computed"`
 }
@@ -128,6 +129,19 @@ type ZeroTrustGatewaySettingsSettingsInspectionDataSourceModel struct {
 
 type ZeroTrustGatewaySettingsSettingsProtocolDetectionDataSourceModel struct {
 	Enabled types.Bool `tfsdk:"enabled" json:"enabled,computed"`
+}
+
+type ZeroTrustGatewaySettingsSettingsRegionsDataSourceModel struct {
+	TLSDecrypt  customfield.NestedObject[ZeroTrustGatewaySettingsSettingsRegionsTLSDecryptDataSourceModel]  `tfsdk:"tls_decrypt" json:"tls_decrypt,computed"`
+	Certificate customfield.NestedObject[ZeroTrustGatewaySettingsSettingsRegionsCertificateDataSourceModel] `tfsdk:"certificate" json:"certificate,computed"`
+}
+
+type ZeroTrustGatewaySettingsSettingsRegionsTLSDecryptDataSourceModel struct {
+	Enabled types.Bool `tfsdk:"enabled" json:"enabled,computed"`
+}
+
+type ZeroTrustGatewaySettingsSettingsRegionsCertificateDataSourceModel struct {
+	ID types.String `tfsdk:"id" json:"id,computed"`
 }
 
 type ZeroTrustGatewaySettingsSettingsSandboxDataSourceModel struct {

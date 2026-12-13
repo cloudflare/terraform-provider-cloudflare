@@ -11,9 +11,9 @@ import (
 
 	"github.com/cloudflare/cloudflare-go/v7"
 	"github.com/cloudflare/cloudflare-go/v7/option"
-	"github.com/cloudflare/terraform-provider-cloudflare/internal/apijson"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/logging"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
+	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
 type WorkersKVDataSource struct {
@@ -77,12 +77,12 @@ func (d *WorkersKVDataSource) Read(ctx context.Context, req datasource.ReadReque
 		resp.Diagnostics.AddError("failed to make http request", err.Error())
 		return
 	}
-	bytes, _ := io.ReadAll(res.Body)
-	err = apijson.UnmarshalComputed(bytes, &data.Value)
+	bytes, err := io.ReadAll(res.Body)
 	if err != nil {
-		resp.Diagnostics.AddError("failed to deserialize http request", err.Error())
+		resp.Diagnostics.AddError("failed to read response body", err.Error())
 		return
 	}
+	data.Value = types.StringValue(string(bytes))
 	data.ID = data.KeyName
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)

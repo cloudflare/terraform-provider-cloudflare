@@ -7,6 +7,7 @@ import (
 
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/customfield"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/schemata"
+	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
@@ -25,24 +26,35 @@ func DataSourceSchema(ctx context.Context) schema.Schema {
 		}.String(),
 		Attributes: map[string]schema.Attribute{
 			"account_id": schema.StringAttribute{
-				Optional:    true,
+				Required: true,
 			},
 			"behaviors": schema.MapNestedAttribute{
-				Computed:   true,
-				CustomType: customfield.NewNestedObjectMapType[ZeroTrustRiskBehaviorBehaviorsDataSourceModel](ctx),
+				Description: "Risk behaviors, keyed by behavior ID.",
+				Computed:    true,
+				CustomType:  customfield.NewNestedObjectMapType[ZeroTrustRiskBehaviorBehaviorsDataSourceModel](ctx),
 				NestedObject: schema.NestedAttributeObject{
 					Attributes: map[string]schema.Attribute{
 						"description": schema.StringAttribute{
-							Computed: true,
+							Description: "Explains what the behavior detects.",
+							Computed:    true,
 						},
 						"enabled": schema.BoolAttribute{
-							Computed: true,
+							Description: "Whether the behavior counts toward the risk score.",
+							Computed:    true,
 						},
 						"name": schema.StringAttribute{
-							Computed: true,
+							Description: "Display name of the behavior.",
+							Computed:    true,
+						},
+						"points": schema.Int64Attribute{
+							Description: "Risk score points of a behavior.",
+							Computed:    true,
+							Validators: []validator.Int64{
+								int64validator.Between(1, 100),
+							},
 						},
 						"risk_level": schema.StringAttribute{
-							Description: `Available values: "info", "low", "medium", "high".`,
+							Description: "Risk level of a behavior or an event.\nAvailable values: \"info\", \"low\", \"medium\", \"high\".",
 							Computed:    true,
 							Validators: []validator.String{
 								stringvalidator.OneOfCaseInsensitive(

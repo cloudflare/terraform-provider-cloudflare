@@ -3,13 +3,14 @@ page_title: "cloudflare_workers_routes Data Source - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Workers Routes ReadWorkers Routes Write
+  Workers Metadata Read-OnlyWorkers Routes ReadWorkers Routes Write
 ---
 
 # cloudflare_workers_routes (Data Source)
 
 Accepted Permissions
 
+- `Workers Metadata Read-Only`
 - `Workers Routes Read`
 - `Workers Routes Write`
 

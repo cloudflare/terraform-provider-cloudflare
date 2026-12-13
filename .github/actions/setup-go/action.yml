@@ -1,9 +1,6 @@
 name: Setup Go
-description: 'Sets up Go environment with private modules'
+description: 'Sets up Go and bootstraps dependencies'
 inputs:
-  stainless-api-key:
-    required: false
-    description: the value of the STAINLESS_API_KEY secret
   go-version:
     required: false
     description: version or version range of Go to use
@@ -13,20 +10,8 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: stainless-api/retrieve-github-access-token@v1
-      id: get_token
-      if: github.repository == 'stainless-sdks/cloudflare-terraform'
-      with:
-        repo: stainless-sdks/cloudflare-go
-        stainless-api-key: ${{ inputs.stainless-api-key }}
-
-    - name: Configure Git for to access Go SDK's staging repo
-      if: github.repository == 'stainless-sdks/cloudflare-terraform'
-      shell: bash
-      run: git config --global url."https://x-access-token:${{ steps.get_token.outputs.github_access_token }}@github.com/stainless-sdks/cloudflare-go".insteadOf "https://github.com/stainless-sdks/cloudflare-go"
-
     - name: Setup go
-      uses: actions/setup-go@v5
+      uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
       with:
         go-version: ${{ inputs.go-version }}
         go-version-file: ./go.mod

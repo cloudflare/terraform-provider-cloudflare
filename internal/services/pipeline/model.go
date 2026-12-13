@@ -20,6 +20,7 @@ type PipelineModel struct {
 	CreatedAt     types.String                                      `tfsdk:"created_at" json:"created_at,computed"`
 	FailureReason types.String                                      `tfsdk:"failure_reason" json:"failure_reason,computed"`
 	ModifiedAt    types.String                                      `tfsdk:"modified_at" json:"modified_at,computed"`
+	Outdated      types.Bool                                        `tfsdk:"outdated" json:"outdated,computed"`
 	Status        types.String                                      `tfsdk:"status" json:"status,computed"`
 	Tables        customfield.NestedObjectList[PipelineTablesModel] `tfsdk:"tables" json:"tables,computed"`
 }

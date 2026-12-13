@@ -113,7 +113,7 @@ func (r *ZeroTrustDeviceDefaultProfileResource) Update(ctx context.Context, req 
 		return
 	}
 
-	dataBytes, err := data.MarshalJSONForUpdate(*state)
+	dataBytes, err := marshalUpdateBody(ctx, data, state)
 	if err != nil {
 		resp.Diagnostics.AddError("failed to serialize http request", err.Error())
 		return
@@ -281,4 +281,5 @@ func (r *ZeroTrustDeviceDefaultProfileResource) ModifyPlan(ctx context.Context, 
 				"in the API, refer to the documentation for how to do it manually.",
 		)
 	}
+	modifyPlanSplitTunnels(ctx, req, resp)
 }

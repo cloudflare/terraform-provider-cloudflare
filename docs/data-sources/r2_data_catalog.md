@@ -3,7 +3,7 @@ page_title: "cloudflare_r2_data_catalog Data Source - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Workers R2 Data Catalog ReadWorkers R2 Data Catalog Write
+  Workers R2 Data Catalog ReadWorkers R2 Data Catalog WriteWorkers R2 SQL Read
 ---
 
 # cloudflare_r2_data_catalog (Data Source)
@@ -12,6 +12,7 @@ Accepted Permissions
 
 - `Workers R2 Data Catalog Read`
 - `Workers R2 Data Catalog Write`
+- `Workers R2 SQL Read`
 
 ## Example Usage
 
@@ -36,6 +37,7 @@ data "cloudflare_r2_data_catalog" "example_r2_data_catalog" {
 ### Read-Only
 
 - `bucket` (String) Specifies the associated R2 bucket name.
+- `catalog_uri` (String) Specifies the Iceberg REST catalog URI that clients use to connect to the catalog.
 - `credential_status` (String) Shows the credential configuration status.
 Available values: "present", "absent".
 - `id` (String) Specifies the R2 bucket name.

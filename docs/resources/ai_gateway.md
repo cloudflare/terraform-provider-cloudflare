@@ -3,15 +3,18 @@ page_title: "cloudflare_ai_gateway Resource - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  AI Gateway ReadAI Gateway Write
+  AI Gateway Metadata ReadAI Gateway ReadAI Gateway WriteAI Search Index EngineAuto Rag Write Run Engine
 ---
 
 # cloudflare_ai_gateway (Resource)
 
 Accepted Permissions
 
+- `AI Gateway Metadata Read`
 - `AI Gateway Read`
 - `AI Gateway Write`
+- `AI Search Index Engine`
+- `Auto Rag Write Run Engine`
 
 ## Example Usage
 
@@ -72,6 +75,7 @@ resource "cloudflare_ai_gateway" "example_ai_gateway" {
   log_management_strategy = "STOP_INSERTING"
   logpush = true
   logpush_public_key = "xxxxxxxxxxxxxxxx"
+  multiprovider_enabled = true
   otel = [{
     headers = {
       foo = "string"
@@ -144,6 +148,7 @@ resource "cloudflare_ai_gateway" "example_ai_gateway" {
 - `log_management_strategy` (String) Available values: "STOP_INSERTING", "DELETE_OLDEST".
 - `logpush` (Boolean)
 - `logpush_public_key` (String)
+- `multiprovider_enabled` (Boolean) Lets requests to a model use every provider that serves it. When off, a model uses only the providers it launched with, so a provider added later receives none of its traffic. A request that names providers (the cf-aig-allowed-providers header or routing.allowedProviders) can still use any of them. Model aliases (custom/) are not restricted.
 - `otel` (Attributes List) (see [below for nested schema](#nestedatt--otel))
 - `rate_limiting_technique` (String) Available values: "fixed", "sliding".
 - `retry_backoff` (String) Backoff strategy for retry delays
@@ -164,6 +169,7 @@ Available values: "postpaid", "unified".
 Available values: "fedramp-medium", "fedramp-high".
 - `fedramp_mode` (String) FedRAMP enforcement mode. "prefer" prioritizes compliant connectors but allows fallback. "require" strictly filters.
 Available values: "prefer", "require".
+- `internal_id` (String) Identifier of the AI Gateway that never changes and is never reused, even after the gateway is deleted. Accepted in place of the gateway ID in any gateway path.
 - `is_default` (Boolean)
 - `modified_at` (String)
 

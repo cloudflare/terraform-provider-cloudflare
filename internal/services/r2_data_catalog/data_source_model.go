@@ -21,6 +21,7 @@ type R2DataCatalogDataSourceModel struct {
 	BucketName        types.String                                                            `tfsdk:"bucket_name" path:"bucket_name,required"`
 	AccountID         types.String                                                            `tfsdk:"account_id" path:"account_id,optional"`
 	Bucket            types.String                                                            `tfsdk:"bucket" json:"bucket,computed"`
+	CatalogURI        types.String                                                            `tfsdk:"catalog_uri" json:"catalog_uri,computed"`
 	CredentialStatus  types.String                                                            `tfsdk:"credential_status" json:"credential_status,computed"`
 	Jurisdiction      types.String                                                            `tfsdk:"jurisdiction" json:"jurisdiction,computed"`
 	Name              types.String                                                            `tfsdk:"name" json:"name,computed"`

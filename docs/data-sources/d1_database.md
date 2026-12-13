@@ -3,13 +3,15 @@ page_title: "cloudflare_d1_database Data Source - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  D1 ReadD1 Write
+  AI Search Index EngineD1 Metadata ReadD1 ReadD1 Write
 ---
 
 # cloudflare_d1_database (Data Source)
 
 Accepted Permissions
 
+- `AI Search Index Engine`
+- `D1 Metadata Read`
 - `D1 Read`
 - `D1 Write`
 
@@ -52,6 +54,7 @@ Available values: "eu", "fedramp", "us".
 
 Optional:
 
+- `fields` (List of String) Comma-separated list of fields to include for each database. When omitted, every field except `recommendation_count` is returned.
 - `name` (String) a database name to search for.
 
 

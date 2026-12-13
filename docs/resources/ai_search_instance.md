@@ -2,12 +2,19 @@
 page_title: "cloudflare_ai_search_instance Resource - Cloudflare"
 subcategory: ""
 description: |-
-  
+  Accepted Permissions
+  AI Search Metadata ReadAI Search ReadAI Search WriteAuto Rag ReadAuto Rag Write
 ---
 
 # cloudflare_ai_search_instance (Resource)
 
+Accepted Permissions
 
+- `AI Search Metadata Read`
+- `AI Search Read`
+- `AI Search Write`
+- `Auto Rag Read`
+- `Auto Rag Write`
 
 
 
@@ -47,18 +54,18 @@ Available values: 600, 1800, 3600, 7200, 21600, 43200, 86400, 172800, 259200, 51
 - `rewrite_model` (String) A Workers AI model ID or an AI Gateway model ID compatible with the OpenAI Chat Completions API. An empty string uses the configured or default model.
 - `rewrite_query` (Boolean)
 - `score_threshold` (Number) Minimum similarity score a chunk must reach to be returned. Defaults to 0.4.
-- `source` (String)
+- `source` (String) The R2 bucket name for r2, the website URL for web-crawler, or the D1 database ID (UUID) for d1. A d1 instance also requires token_id, and the token needs D1 Read permission. The d1 database cannot be changed after creation.
 - `source_params` (Attributes) (see [below for nested schema](#nestedatt--source_params))
-- `summarization` (Boolean)
-- `summarization_model` (String)
+- `summarization` (Boolean, Deprecated) Deprecated and ignored during indexing and search; changing it still re-indexes existing files on the next sync. Use indexing_options.file_summary instead.
+- `summarization_model` (String, Deprecated) Deprecated and ignored during indexing and search; changing it still re-indexes existing files on the next sync. Use indexing_options.file_summary instead.
 - `sync_interval` (Number) Interval between automatic syncs, in seconds. Allowed values: 900 (15min), 1800 (30min), 3600 (1h), 7200 (2h), 14400 (4h), 21600 (6h), 43200 (12h), 86400 (24h). Defaults to 86400 (24h).
 Available values: 900, 1800, 3600, 7200, 14400, 21600, 43200, 86400.
 - `system_prompt_aisearch` (String)
-- `system_prompt_index_summarization` (String)
+- `system_prompt_index_summarization` (String, Deprecated) Deprecated and has no effect. Use indexing_options.file_summary instead.
 - `system_prompt_rewrite_query` (String)
 - `token_id` (String)
-- `type` (String) Source type. When omitted or null with a non-blank source, HTTP(S) URLs infer web-crawler and existing R2 bucket names infer r2. A missing or blank source without a type uses managed upload-only storage.
-Available values: "r2", "web-crawler".
+- `type` (String) Source type. When omitted or null with a non-blank source, HTTP(S) URLs infer web-crawler and existing R2 bucket names infer r2. A missing or blank source without a type uses managed upload-only storage. d1 is never inferred; it indexes the rows returned by source_params.d1.query.
+Available values: "r2", "web-crawler", "d1".
 
 ### Read-Only
 
@@ -95,7 +102,8 @@ Optional:
 
 Optional:
 
-- `keyword_tokenizer` (String) Tokenizer used for keyword search indexing. porter provides word-level tokenization with Porter stemming (good for natural language queries). trigram enables character-level substring matching (good for partial matches, code, identifiers). Changing this triggers a full re-index. Defaults to porter.
+- `file_summary` (Boolean) Generates a per-file summary, topics, and keywords during indexing for text files and media transcripts of at least three chunks. The summary and keywords are stored as the item's context metadata (a context you set is kept), and the topics are added to chunk context headers where they fit. Best effort: a file whose summary fails is indexed without one. The model calls are billed to your account through the instance's AI Gateway. Changing this triggers a full re-index. Defaults to false.
+- `keyword_tokenizer` (String) Tokenizer used for keyword search indexing. porter provides word-level tokenization with Porter stemming (good for natural language queries). trigram enables character-level substring matching (good for partial matches, code, identifiers). Changing this rebuilds the keyword index and triggers a full re-index. Defaults to porter on create; on update, omitting it keeps the current tokenizer.
 Available values: "porter", "trigram".
 - `use_ocr` (Boolean) Enables OCR ingestion for PDFs and images. Changing this triggers a full re-index. Defaults to false.
 
@@ -197,11 +205,25 @@ Available values: "asc", "desc", "exists", "not_exists".
 
 Optional:
 
+- `d1` (Attributes) D1 source configuration. Required when creating a d1 instance and ignored for other types. For d1, include_items and exclude_items match each row's item key, `<id>.md`; a submitted source_params replaces both lists (an omitted list is cleared), so omit source_params to keep them. (see [below for nested schema](#nestedatt--source_params--d1))
 - `exclude_items` (List of String) List of path patterns to exclude. Uses micromatch glob syntax: * matches within a path segment, ** matches across path segments (e.g., /admin/** matches /admin/users and /admin/settings/advanced). Most accounts have a limit of 10 rules; contact support to raise it.
 - `include_items` (List of String) List of path patterns to include. Uses micromatch glob syntax: * matches within a path segment, ** matches across path segments (e.g., /blog/** matches /blog/post and /blog/2024/post). Most accounts have a limit of 10 rules; contact support to raise it.
 - `prefix` (String)
 - `r2_jurisdiction` (String)
 - `web_crawler` (Attributes) (see [below for nested schema](#nestedatt--source_params--web_crawler))
+
+<a id="nestedatt--source_params--d1"></a>
+### Nested Schema for `source_params.d1`
+
+Required:
+
+- `query` (String) Read-only SELECT query run against the D1 database. It must return an `id` column that uniquely identifies each row. Columns named `title` and `content` set the document title and body, and up to 5 `meta_*` columns become filterable custom metadata; any other column is indexed as a labelled field. Every sync reads the full result, up to 100,000 rows, with the instance's token, and those reads count against your D1 usage. Leading and trailing whitespace is trimmed before the query is stored.
+
+Optional:
+
+- `template` (String) How each row is rendered into the indexed document: labelled renders the title, the labelled fields, then the content; content_only renders the title and content (labelled fields only when there is no content); key_value renders every column as name: value; json renders every column as a JSON object.
+Available values: "labelled", "content_only", "key_value", "json".
+
 
 <a id="nestedatt--source_params--web_crawler"></a>
 ### Nested Schema for `source_params.web_crawler`
@@ -232,6 +254,8 @@ Available values: "all", "sitemaps", "links".
 
 Optional:
 
+- `browser_rendering_wait_until` (String) Page load event Browser Rendering waits for before capturing content. Defaults to `networkidle2` when omitted. Use `load` or `domcontentloaded` for pages that keep network connections open and never reach network idle. Ignored when `use_browser_rendering` is false.
+Available values: "load", "domcontentloaded", "networkidle0", "networkidle2".
 - `content_selector` (Attributes List) List of path-to-selector mappings for extracting specific content from crawled pages. Each entry pairs a URL glob pattern with a CSS selector. The first matching path wins. The crawler stores and indexes only the matched HTML fragment. Omit the field to disable content selection; the API rejects empty arrays. (see [below for nested schema](#nestedatt--source_params--web_crawler--parse_options--content_selector))
 - `include_headers` (Map of String) Up to 5 custom HTTP headers sent with each crawl request. Names must use RFC-7230 token characters, excluding spaces, colons, and control characters. Values must use HTAB and printable ASCII only, excluding CR and LF.
 - `include_images` (Boolean)

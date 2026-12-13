@@ -2,6 +2,7 @@ package zero_trust_access_application
 
 import (
 	"context"
+	"regexp"
 
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/customfield"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/customvalidator"
@@ -109,7 +110,7 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 				Description: "Allows options preflight requests to bypass Access authentication and go directly to the origin. Cannot turn on if cors_headers is set.",
 				Optional:    true,
 				Validators: []validator.Bool{
-					customvalidator.RequiresOtherStringAttributeToBeOneOf(path.MatchRoot("type"), selfHostedAppTypes...),
+					customvalidator.RequiresOtherStringAttributeToBeOneOf(path.MatchRoot("type"), selfHostedSettingsAppTypes...),
 				},
 			},
 			"read_service_tokens_from_header": schema.StringAttribute{
@@ -176,7 +177,7 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 			"cors_headers": schema.SingleNestedAttribute{
 				Optional: true,
 				Validators: []validator.Object{
-					customvalidator.RequiresOtherStringAttributeToBeOneOf(path.MatchRoot("type"), selfHostedAppTypes...),
+					customvalidator.RequiresOtherStringAttributeToBeOneOf(path.MatchRoot("type"), selfHostedSettingsAppTypes...),
 				},
 				Attributes: map[string]schema.Attribute{
 					"allow_all_headers": schema.BoolAttribute{
@@ -487,7 +488,7 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 				Description: "Enables the binding cookie, which increases security against compromised authorization tokens and CSRF attacks.",
 				Optional:    true,
 				Validators: []validator.Bool{
-					customvalidator.RequiresOtherStringAttributeToBeOneOf(path.MatchRoot("type"), selfHostedAppTypes...),
+					customvalidator.RequiresOtherStringAttributeToBeOneOf(path.MatchRoot("type"), selfHostedSettingsAppTypes...),
 				},
 			},
 			"http_only_cookie_attribute": schema.BoolAttribute{
@@ -495,7 +496,7 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 				Computed:    true,
 				Optional:    true,
 				Validators: []validator.Bool{
-					customvalidator.RequiresOtherStringAttributeToBeOneOf(path.MatchRoot("type"), selfHostedAppTypes...),
+					customvalidator.RequiresOtherStringAttributeToBeOneOf(path.MatchRoot("type"), selfHostedSettingsAppTypes...),
 				},
 			},
 			"path_cookie_attribute": schema.BoolAttribute{
@@ -623,6 +624,34 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 							Validators: []validator.String{
 								customvalidator.RequiresOtherStringAttributeToBeOneOf(path.MatchRelative().AtParent().AtName("type"), "worker", "preview_worker"),
 								customvalidator.RequiredWhenOtherStringIsOneOf(path.MatchRelative().AtParent().AtName("type"), "worker", "preview_worker"),
+							},
+						},
+						"overrides": schema.ListNestedAttribute{
+							Description: "Rules that override how Access handles requests to this destination. Each rule can make a matching path public, bypassing Access authentication. Overrides are supported for public destinations and Worker destinations.",
+							Optional:    true,
+							CustomType:  customfield.NewNestedObjectListType[ZeroTrustAccessApplicationDestinationOverridesModel](ctx),
+							Validators: []validator.List{
+								listvalidator.SizeAtMost(25),
+								customvalidator.RequiresOtherStringAttributeToNullOrBeOneOf(path.MatchRelative().AtParent().AtName("type"), "public", "worker", "preview_worker", "all_workers", "all_preview_workers"),
+							},
+							NestedObject: schema.NestedAttributeObject{
+								Attributes: map[string]schema.Attribute{
+									"path_pattern": schema.StringAttribute{
+										Description: "The request path pattern to match. Wildcards (`*`) are supported, but each path segment may have at most one wildcard. Unlike the `uri` in public destinations, override path patterns do not implicitly cover subpaths; to do that, use a wildcard.",
+										Required:    true,
+										Validators: []validator.String{
+											stringvalidator.LengthBetween(1, 512),
+											stringvalidator.RegexMatches(regexp.MustCompile(`^/`), "value must start with a slash"),
+										},
+									},
+									"behavior": schema.StringAttribute{
+										Description: "The behavior to apply to matching requests.\nAvailable value: \"public\".",
+										Required:    true,
+										Validators: []validator.String{
+											stringvalidator.OneOfCaseInsensitive("public"),
+										},
+									},
+								},
 							},
 						},
 					},
@@ -1607,6 +1636,15 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 										},
 									},
 								},
+							},
+						},
+						"session_duration": schema.StringAttribute{
+							Description: "The amount of time that tokens issued for the application will be valid. Must be in the format `300ms` or `2h45m`. Valid time units are: ns, us (or µs), ms, s, m, h. Takes precedence over the application's `session_duration`. Only for policies created in the application (with `include`), and not supported by infrastructure applications.",
+							Optional:    true,
+							Validators: []validator.String{
+								stringvalidator.RegexMatches(durationRegex, `"session_duration" only supports "ns", "us" (or "µs"), "ms", "s", "m", or "h" as valid units`),
+								customvalidator.RequiresOtherStringAttributeToNotBeOneOf(path.MatchRoot("type"), "infrastructure"),
+								stringvalidator.AlsoRequires(path.MatchRelative().AtParent().AtName("include")),
 							},
 						},
 					},

@@ -25,9 +25,13 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 		}.String(),
 		Version: 500,
 		Attributes: map[string]schema.Attribute{
+			"id": schema.StringAttribute{
+				Computed:      true,
+				PlanModifiers: []planmodifier.String{stringplanmodifier.UseNonNullStateForUnknown(), stringplanmodifier.RequiresReplace()},
+			},
 			"account_id": schema.StringAttribute{
 				Required:      true,
-				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
+				PlanModifiers: []planmodifier.String{stringplanmodifier.UseNonNullStateForUnknown(), stringplanmodifier.RequiresReplace()},
 			},
 			"disable_for_time": schema.Float64Attribute{
 				Description:   "Sets the time limit, in seconds, that a user can use an override code to bypass WARP.",

@@ -30,11 +30,14 @@ type StreamModel struct {
 	ThumbnailTimestampPct types.Float64                                  `tfsdk:"thumbnail_timestamp_pct" json:"thumbnailTimestampPct,computed_optional"`
 	ClippedFrom           types.String                                   `tfsdk:"clipped_from" json:"clippedFrom,computed"`
 	Created               timetypes.RFC3339                              `tfsdk:"created" json:"created,computed" format:"date-time"`
+	CustomerCode          types.String                                   `tfsdk:"customer_code" json:"customerCode,computed"`
 	Duration              types.Float64                                  `tfsdk:"duration" json:"duration,computed"`
+	EncodingMode          types.String                                   `tfsdk:"encoding_mode" json:"encodingMode,computed"`
 	LiveInput             types.String                                   `tfsdk:"live_input" json:"liveInput,computed"`
 	MaxSizeBytes          types.Int64                                    `tfsdk:"max_size_bytes" json:"maxSizeBytes,computed"`
 	Modified              timetypes.RFC3339                              `tfsdk:"modified" json:"modified,computed" format:"date-time"`
 	Preview               types.String                                   `tfsdk:"preview" json:"preview,computed"`
+	PreviewStatus         types.String                                   `tfsdk:"preview_status" json:"previewStatus,computed"`
 	ReadyToStream         types.Bool                                     `tfsdk:"ready_to_stream" json:"readyToStream,computed"`
 	ReadyToStreamAt       timetypes.RFC3339                              `tfsdk:"ready_to_stream_at" json:"readyToStreamAt,computed" format:"date-time"`
 	Size                  types.Float64                                  `tfsdk:"size" json:"size,computed"`

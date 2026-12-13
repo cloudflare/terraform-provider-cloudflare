@@ -291,6 +291,23 @@ func DataSourceSchema(ctx context.Context) schema.Schema {
 							Description: "The ID of the Cloudflare Worker to protect with Access. Required when type is `worker` or `preview_worker`.",
 							Computed:    true,
 						},
+						"overrides": schema.ListNestedAttribute{
+							Description: "Rules that override how Access handles requests to this destination. Each rule can make a matching path public, bypassing Access authentication. Overrides are supported for public destinations and Worker destinations.",
+							Computed:    true,
+							CustomType:  customfield.NewNestedObjectListType[ZeroTrustAccessApplicationDestinationOverridesDataSourceModel](ctx),
+							NestedObject: schema.NestedAttributeObject{
+								Attributes: map[string]schema.Attribute{
+									"path_pattern": schema.StringAttribute{
+										Description: "The request path pattern to match. Wildcards (`*`) are supported, but each path segment may have at most one wildcard. Unlike the `uri` in public destinations, override path patterns do not implicitly cover subpaths; to do that, use a wildcard.",
+										Computed:    true,
+									},
+									"behavior": schema.StringAttribute{
+										Description: "The behavior to apply to matching requests.\nAvailable value: \"public\".",
+										Computed:    true,
+									},
+								},
+							},
+						},
 					},
 				},
 			},

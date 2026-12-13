@@ -70,6 +70,21 @@ type encoder struct {
 	patch      bool
 }
 
+// Compiled encoders are cached and keep a pointer to the encoder that compiled
+// them, so an encoder must not change once it has compiled anything. Derive a
+// new one instead.
+func (e *encoder) withPatch(patch bool) *encoder {
+	derived := *e
+	derived.patch = patch
+	return &derived
+}
+
+func (e *encoder) withDateFormat(dateFormat string) *encoder {
+	derived := *e
+	derived.dateFormat = dateFormat
+	return &derived
+}
+
 type encoderFunc func(plan reflect.Value, state reflect.Value) ([]byte, error)
 
 type encoderField struct {
@@ -148,8 +163,7 @@ func (e *encoder) typeEncoder(t reflect.Type) encoderFunc {
 }
 
 func (e *encoder) newTypeEncoder(t reflect.Type) encoderFunc {
-	// Capture root before any mutation below (e.root is set to false at line 179
-	// before the switch dispatches to newStructTypeEncoder).
+	// Capture root before e is replaced with a non-root encoder below.
 	isRoot := e.root
 
 	// Check if type implements CustomMarshaler interface
@@ -180,10 +194,15 @@ func (e *encoder) newTypeEncoder(t reflect.Type) encoderFunc {
 		}
 	}
 
-	e.root = false
+	if e.root {
+		nonRoot := *e
+		nonRoot.root = false
+		e = &nonRoot
+	}
 	switch t.Kind() {
 	case reflect.Pointer:
 		inner := t.Elem()
+		full := e.withPatch(false)
 
 		return func(p reflect.Value, s reflect.Value) ([]byte, error) {
 			// if we end up accessing missing fields/properties, we might end up with an invalid
@@ -206,18 +225,17 @@ func (e *encoder) newTypeEncoder(t reflect.Type) encoderFunc {
 
 			// If state is nil, then there is no value to unset. We still have to pass some value in for state, so
 			// we pass in the plan value so it marshals as-is.
+			enc := e
 			if s.IsNil() {
 				s = reflect.New(p.Type().Elem())
 
 				// If we're patching, then we force serializing the plan as a non-patch. Otherwise, if the plan is the
 				// zero value of the inner type, then it wouldn't be included (because we are setting a zero value
 				// state above) when it should be.
-				previousPatch := e.patch
-				e.patch = false
-				defer func() { e.patch = previousPatch }()
+				enc = full
 			}
 
-			innerEncoder := e.typeEncoder(inner)
+			innerEncoder := enc.typeEncoder(inner)
 			return innerEncoder(p.Elem(), s.Elem())
 		}
 	case reflect.Struct:
@@ -240,19 +258,20 @@ func (e *encoder) newTypeEncoder(t reflect.Type) encoderFunc {
 }
 
 func (e *encoder) newPrimitiveTypeEncoder(t reflect.Type) encoderFunc {
+	patch := e.patch
 	switch t.Kind() {
 	// Note that we could use `gjson` to encode these types but it would complicate our
 	// code more and this current code shouldn't cause any issues
 	case reflect.String:
 		return func(p reflect.Value, s reflect.Value) ([]byte, error) {
-			if e.patch && s.IsValid() && p.String() == s.String() {
+			if patch && s.IsValid() && p.String() == s.String() {
 				return nil, nil
 			}
 			return stdjson.Marshal(p.String())
 		}
 	case reflect.Bool:
 		return func(p reflect.Value, s reflect.Value) ([]byte, error) {
-			if e.patch && s.IsValid() && p.Bool() == s.Bool() {
+			if patch && s.IsValid() && p.Bool() == s.Bool() {
 				return nil, nil
 			}
 			if p.Bool() {
@@ -262,28 +281,28 @@ func (e *encoder) newPrimitiveTypeEncoder(t reflect.Type) encoderFunc {
 		}
 	case reflect.Int, reflect.Int16, reflect.Int32, reflect.Int64:
 		return func(p reflect.Value, s reflect.Value) ([]byte, error) {
-			if e.patch && s.IsValid() && p.Int() == s.Int() {
+			if patch && s.IsValid() && p.Int() == s.Int() {
 				return nil, nil
 			}
 			return []byte(strconv.FormatInt(p.Int(), 10)), nil
 		}
 	case reflect.Uint, reflect.Uint16, reflect.Uint32, reflect.Uint64:
 		return func(p reflect.Value, s reflect.Value) ([]byte, error) {
-			if e.patch && s.IsValid() && p.Uint() == s.Uint() {
+			if patch && s.IsValid() && p.Uint() == s.Uint() {
 				return nil, nil
 			}
 			return []byte(strconv.FormatUint(p.Uint(), 10)), nil
 		}
 	case reflect.Float32:
 		return func(p reflect.Value, s reflect.Value) ([]byte, error) {
-			if e.patch && s.IsValid() && p.Float() == s.Float() {
+			if patch && s.IsValid() && p.Float() == s.Float() {
 				return nil, nil
 			}
 			return []byte(strconv.FormatFloat(p.Float(), 'f', -1, 32)), nil
 		}
 	case reflect.Float64:
 		return func(p reflect.Value, s reflect.Value) ([]byte, error) {
-			if e.patch && s.IsValid() && p.Float() == s.Float() {
+			if patch && s.IsValid() && p.Float() == s.Float() {
 				return nil, nil
 			}
 			return []byte(strconv.FormatFloat(p.Float(), 'f', -1, 64)), nil
@@ -299,15 +318,9 @@ func (e *encoder) newArrayTypeEncoder(t reflect.Type) encoderFunc {
 	// patch behavior for arrays is that the whole thing gets encoded if there are any updates within it, so
 	// we set patch to false for the inner encoder.
 	arrayPatch := e.patch
-	e.patch = false
-	defer func() { e.patch = arrayPatch }()
-
-	itemEncoder := e.typeEncoder(t.Elem())
+	itemEncoder := e.withPatch(false).typeEncoder(t.Elem())
 
 	return func(plan reflect.Value, state reflect.Value) ([]byte, error) {
-		e.patch = false
-		defer func() { e.patch = arrayPatch }()
-
 		stateNil := !state.IsValid() || state.IsNil()
 		planNil := !plan.IsValid() || plan.IsNil()
 		if stateNil && planNil {
@@ -572,6 +585,7 @@ func (e encoder) newTerraformTypeEncoder(t reflect.Type) encoderFunc {
 }
 
 func (e *encoder) newStructTypeEncoder(t reflect.Type, isRoot bool) encoderFunc {
+	patch := e.patch
 	encoderFields := []encoderField{}
 	extraEncoder := (*encoderField)(nil)
 
@@ -613,18 +627,17 @@ func (e *encoder) newStructTypeEncoder(t reflect.Type, isRoot bool) encoderFunc 
 				continue
 			}
 
+			fieldEncoder := e
 			dateFormat, ok := parseFormatStructTag(field)
-			oldFormat := e.dateFormat
 			if ok {
 				switch dateFormat {
 				case "date-time":
-					e.dateFormat = time.RFC3339
+					fieldEncoder = e.withDateFormat(time.RFC3339)
 				case "date":
-					e.dateFormat = "2006-01-02"
+					fieldEncoder = e.withDateFormat("2006-01-02")
 				}
 			}
-			encoderFields = append(encoderFields, encoderField{ptag, e.typeEncoder(field.Type), idx})
-			e.dateFormat = oldFormat
+			encoderFields = append(encoderFields, encoderField{ptag, fieldEncoder.typeEncoder(field.Type), idx})
 		}
 	}
 	collectEncoderFields(t, []int{})
@@ -670,7 +683,7 @@ func (e *encoder) newStructTypeEncoder(t reflect.Type, isRoot bool) encoderFunc 
 			}
 		}
 
-		if !someFieldsSet && e.patch {
+		if !someFieldsSet && patch {
 			// At the root level, return an empty object rather than nil so the
 			// caller always has a valid JSON body to send. This matters when all
 			// serializable fields are either unchanged (omitted by patch diffing)
@@ -804,11 +817,8 @@ func (e *encoder) encodeMapEntries(json []byte, plan reflect.Value, state reflec
 		} else if pair.plan.IsValid() {
 			// This key exists in the plan, but it doesn't exist in the state. Just encode the full value associated
 			// with this key in the plan.
-			prevPatch := e.patch
-			e.patch = false
-			elementEncoder := e.typeEncoder(plan.Type().Elem())
+			elementEncoder := e.withPatch(false).typeEncoder(plan.Type().Elem())
 			encodedValue, err = elementEncoder(pair.plan, pair.plan)
-			e.patch = prevPatch
 		} else {
 			// This key exists in the state, but not the plan, so we should delete it by sending null (see below).
 			encodedValue = nil
@@ -831,6 +841,7 @@ func (e *encoder) encodeMapEntries(json []byte, plan reflect.Value, state reflec
 
 func (e *encoder) newMapEncoder(_ reflect.Type) encoderFunc {
 	patch := e.patch
+	full := e.withPatch(false)
 	return func(plan reflect.Value, state reflect.Value) ([]byte, error) {
 		stateNil := !state.IsValid() || state.IsNil()
 		planNil := !plan.IsValid() || plan.IsNil()
@@ -841,10 +852,7 @@ func (e *encoder) newMapEncoder(_ reflect.Type) encoderFunc {
 		} else if patch && !stateNil && reflect.DeepEqual(plan.Interface(), state.Interface()) {
 			return nil, nil
 		} else if state.Kind() != plan.Kind() {
-			e.patch = false
-			json, err := e.encodeMapEntries([]byte("{}"), plan, plan)
-			e.patch = patch
-			return json, err
+			return full.encodeMapEntries([]byte("{}"), plan, plan)
 		}
 
 		return e.encodeMapEntries([]byte("{}"), plan, state)

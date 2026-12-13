@@ -36,6 +36,9 @@ func (m CustomHostnameModel) MarshalJSONForUpdate(state CustomHostnameModel) (da
 	// Custom marshaling for updates to handle SSL field requirements
 	// The Cloudflare API requires both validation type and method for SSL updates
 	// Issue #3012: Use full marshaling for SSL to ensure all required fields are present
+	if m.SSL != nil && !sslChanged(m.SSL, state.SSL) {
+		return marshalWithoutSSLChange(m, state)
+	}
 	if m.SSL != nil {
 		// For SSL updates, use full marshaling instead of patch to include all required fields
 		return apijson.MarshalRoot(m)
@@ -53,7 +56,7 @@ type CustomHostnameSSLModel struct {
 	CustomKey            types.String                               `tfsdk:"custom_key" json:"custom_key,optional,no_refresh"`
 	Method               types.String                               `tfsdk:"method" json:"method,optional"`
 	Settings             *CustomHostnameSSLSettingsModel            `tfsdk:"settings" json:"settings,optional"`
-	Type                 types.String                               `tfsdk:"type" json:"type,optional"`
+	Type                 types.String                               `tfsdk:"type" json:"type,optional,no_refresh"`
 	Wildcard             types.Bool                                 `tfsdk:"wildcard" json:"wildcard,computed_optional"`
 }
 

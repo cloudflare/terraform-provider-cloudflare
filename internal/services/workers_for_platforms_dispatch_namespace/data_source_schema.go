@@ -17,6 +17,11 @@ func DataSourceSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: schemata.Description{
 			Scopes: []string{
+				"Workers Admin",
+				"Workers Content Read-Only",
+				"Workers Editor",
+				"Workers Metadata Read-Only",
+				"Workers Namespace Admin",
 				"Workers Scripts Read",
 				"Workers Scripts Write",
 				"Workers Tail Read",

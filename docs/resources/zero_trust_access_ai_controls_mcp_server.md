@@ -94,7 +94,8 @@ Available values: "not_required", "required", "connected", "stale", "manual".
 - `modified_by` (String)
 - `prompts` (List of Map of String)
 - `registered_at` (String) Timestamp of the most recent successful admin OAuth registration.
-- `status` (String)
+- `status` (String) Current sync state of the server
+Available values: "waiting", "ready", "stale", "error".
 - `tools` (List of Map of String)
 
 <a id="nestedatt--updated_prompts"></a>

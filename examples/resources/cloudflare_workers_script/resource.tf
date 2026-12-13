@@ -86,6 +86,11 @@ resource "cloudflare_workers_script" "example_workers_script" {
     }
     observability = {
       enabled = true
+      agents = {
+        enabled = true
+        head_sampling_rate = 0.1
+        persist = true
+      }
       head_sampling_rate = 0.1
       issues = {
         enabled = true

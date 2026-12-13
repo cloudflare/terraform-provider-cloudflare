@@ -3,7 +3,7 @@ page_title: "cloudflare_notification_policy Data Source - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Account Settings ReadAccount Settings WriteNotifications ReadNotifications WriteZero Trust: PII Read
+  Account Settings ReadAccount Settings WriteNotifications ReadNotifications WriteObservability ReadObservability WriteZero Trust: PII Read
 ---
 
 # cloudflare_notification_policy (Data Source)
@@ -14,6 +14,8 @@ Accepted Permissions
 - `Account Settings Write`
 - `Notifications Read`
 - `Notifications Write`
+- `Observability Read`
+- `Observability Write`
 - `Zero Trust: PII Read`
 
 ## Example Usage
@@ -39,8 +41,8 @@ data "cloudflare_notification_policy" "example_notification_policy" {
 ### Read-Only
 
 - `alert_interval` (String) Optional specification of how often to re-alert from the same incident, not support on all alert types.
-- `alert_type` (String) Refers to which event will trigger a Notification dispatch. You can use the endpoint to get available alert types which then will give you a list of possible values.
-Available values: "abuse_report_alert", "access_custom_certificate_expiration_type", "advanced_ddos_attack_l4_alert", "advanced_ddos_attack_l7_alert", "advanced_http_alert_error", "bgp_hijack_notification", "billing_usage_alert", "block_notification_block_removed", "block_notification_new_block", "block_notification_review_rejected", "bot_traffic_basic_alert", "brand_protection_alert", "brand_protection_digest", "clickhouse_alert_fw_anomaly", "clickhouse_alert_fw_ent_anomaly", "cloudforce_one_request_notification", "cni_maintenance_notification", "custom_analytics", "custom_bot_detection_alert", "custom_ssl_certificate_event_type", "dedicated_ssl_certificate_event_type", "device_connectivity_anomaly_alert", "dos_attack_l4", "dos_attack_l7", "expiring_service_token_alert", "failing_logpush_job_disabled_alert", "fbm_auto_advertisement", "fbm_dosd_attack", "fbm_volumetric_attack", "health_check_status_notification", "hostname_aop_custom_certificate_expiration_type", "http_alert_edge_error", "http_alert_origin_error", "image_notification", "image_resizing_notification", "incident_alert", "load_balancing_health_alert", "load_balancing_pool_enablement_alert", "logo_match_alert", "magic_tunnel_health_check_event", "magic_wan_tunnel_health", "maintenance_event_notification", "mtls_certificate_store_certificate_expiration_type", "pages_event_alert", "radar_notification", "real_origin_monitoring", "scriptmonitor_alert_new_code_change_detections", "scriptmonitor_alert_new_hosts", "scriptmonitor_alert_new_malicious_hosts", "scriptmonitor_alert_new_malicious_scripts", "scriptmonitor_alert_new_malicious_url", "scriptmonitor_alert_new_max_length_resource_url", "scriptmonitor_alert_new_resources", "secondary_dns_all_primaries_failing", "secondary_dns_primaries_failing", "secondary_dns_warning", "secondary_dns_zone_successfully_updated", "secondary_dns_zone_validation_warning", "security_insights_alert", "sentinel_alert", "stream_live_notifications", "synthetic_test_latency_alert", "synthetic_test_low_availability_alert", "traffic_anomalies_alert", "tunnel_health_event", "tunnel_update_event", "universal_ssl_event_type", "web_analytics_metrics_update", "zone_aop_custom_certificate_expiration_type".
+- `alert_type` (String) Refers to which event will trigger a Notification dispatch. You can use the endpoint to get available alert types which then will give you a list of possible values. This enum lists every alert type, not the ones a given account can create, since some types depend on entitlements or account type. To get the alert types an account can create, call `GET /accounts/{account_id}/alerting/v3/available_alerts`.
+Available values: "abuse_report_alert", "access_custom_certificate_expiration_type", "advanced_ddos_attack_l4_alert", "advanced_ddos_attack_l7_alert", "advanced_http_alert_error", "attack_lifecycle", "bgp_advertisement_change", "bgp_hijack_notification", "billing_budget_alert", "billing_usage_alert", "block_notification_block_removed", "block_notification_new_block", "block_notification_review_rejected", "bot_traffic_basic_alert", "brand_protection_alert", "brand_protection_digest", "casb_weekly_digest", "clickhouse_alert_fw_anomaly", "clickhouse_alert_fw_ent_anomaly", "closed_port_scan_alert", "cloudforce_one_request_notification", "cmd_managed_defense_notification", "cni_maintenance_notification", "containers_security_alert", "custom_analytics", "custom_bot_detection_alert", "custom_ssl_certificate_event_type", "dedicated_ssl_certificate_event_type", "device_connectivity_anomaly_alert", "dex_device_connectivity_alert", "dex_synthetic_test_availability_alert", "dex_synthetic_test_latency_alert", "dos_attack_l4", "dos_attack_l7", "executive_communications", "expiring_service_token_alert", "failing_logpush_job_disabled_alert", "fbm_auto_advertisement", "fbm_dosd_attack", "fbm_volumetric_attack", "health_check_status_notification", "hostname_aop_custom_certificate_expiration_type", "http_alert_edge_error", "http_alert_origin_error", "image_notification", "image_resizing_notification", "incident_alert", "leaked_service_token_alert", "load_balancing_health_alert", "load_balancing_pool_enablement_alert", "log_explorer_ingest_rate_limit", "log_explorer_scheduled_query_results_alert", "logo_match_alert", "magic_endpoint_healthcheck_alert", "magic_tunnel_health_check_event", "magic_wan_tunnel_health", "maintenance_event_notification", "mtls_certificate_store_certificate_expiration_type", "open_port_scan_alert", "pages_event_alert", "radar_notification", "real_origin_monitoring", "scriptmonitor_alert_new_code_change_detections", "scriptmonitor_alert_new_hosts", "scriptmonitor_alert_new_malicious_hosts", "scriptmonitor_alert_new_malicious_scripts", "scriptmonitor_alert_new_malicious_url", "scriptmonitor_alert_new_max_length_resource_url", "scriptmonitor_alert_new_resources", "secondary_dns_all_primaries_failing", "secondary_dns_primaries_failing", "secondary_dns_warning", "secondary_dns_zone_successfully_updated", "secondary_dns_zone_validation_warning", "security_insights_alert", "sentinel_alert", "stakeout_credential_leak_alert", "stakeout_saved_query_daily_digest_alert", "stakeout_saved_query_immediate_alert", "stream_live_notifications", "synthetic_test_latency_alert", "synthetic_test_low_availability_alert", "traffic_anomalies_alert", "tunnel_health_event", "tunnel_update_event", "universal_ssl_event_type", "web_analytics_metrics_update", "workers_for_platforms_security_alert", "workers_observability_alert", "workers_observability_real_time_issue", "zone_aop_custom_certificate_expiration_type".
 - `created` (String)
 - `description` (String) Optional description for the Notification policy.
 - `enabled` (Boolean) Whether or not the Notification policy is enabled.
@@ -61,12 +63,18 @@ Read-Only:
 - `affected_locations` (List of String) Used for configuring radar_notification
 - `airport_code` (List of String) Used for configuring maintenance_event_notification
 - `alert_trigger_preferences` (List of String) Usage depends on specific alert type
+- `alert_trigger_preferences_long_window` (List of String) Usage depends on specific alert type. Takes at most one value, a duration such as `4h`. custom_analytics requires it when alert_trigger_preferences is slo, zscore_spike, zscore_drop or zscore_spike_and_drop. There it must be at most 24h, and for the z-score types at least six times alert_trigger_preferences_short_window.
+- `alert_trigger_preferences_minimum_threshold` (List of String) Usage depends on specific alert type. Takes at most one value, a number as a string.
+- `alert_trigger_preferences_operator` (List of String) Used for configuring custom_analytics, which requires it. Takes exactly one value, the operator that compares the result with alert_trigger_preferences_value. It must be `<` unless alert_trigger_preferences is threshold.
+- `alert_trigger_preferences_short_window` (List of String) Usage depends on specific alert type. Takes at most one value, a duration such as `5m`. custom_analytics requires it, and it must be at least 1m there. queues_lag_alert requires it, at least 5m.
 - `alert_trigger_preferences_value` (List of String) Usage depends on specific alert type
+- `check_id` (List of String) Used for configuring magic_endpoint_healthcheck_alert. Takes one or more health check IDs, each a UUID. That alert type requires check_id together with alert_trigger_preferences set to slo, a numeric alert_trigger_preferences_value, and selectors set to failures.
 - `enabled` (List of String) Used for configuring load_balancing_pool_enablement_alert
 - `environment` (List of String) Used for configuring pages_event_alert
 - `event` (List of String) Used for configuring pages_event_alert
 - `event_source` (List of String) Used for configuring load_balancing_health_alert
 - `event_type` (List of String) Usage depends on specific alert type
+- `execution_interval` (List of String) Used for configuring custom_analytics when source is sql_api. Other sources reject it. Takes at most one value, how often the query runs, as a duration in whole seconds such as `5m`. It can't be shorter than the minimum for the query, which is 1m, or 10m for Log Explorer datasets. If it's omitted, the API sets it to that minimum.
 - `group_by` (List of String) Usage depends on specific alert type
 - `health_check_id` (List of String) Used for configuring health_check_status_notification
 - `incident_impact` (List of String) Used for configuring incident_alert
@@ -83,16 +91,19 @@ Read-Only:
 - `product` (List of String) Used for configuring billing_usage_alert
 - `project_id` (List of String) Used for configuring pages_event_alert
 - `protocol` (List of String) Used for configuring advanced_ddos_attack_l4_alert
+- `query_id` (List of String) Used for configuring stakeout_saved_query_daily_digest_alert and stakeout_saved_query_immediate_alert, which require it. Takes exactly one value, the saved query ID.
 - `query_tag` (List of String) Usage depends on specific alert type
 - `requests_per_second` (List of String) Used for configuring advanced_ddos_attack_l7_alert
 - `selectors` (List of String) Usage depends on specific alert type
 - `services` (List of String) Used for configuring clickhouse_alert_fw_ent_anomaly
 - `slo` (List of String) Usage depends on specific alert type
+- `source` (List of String) Used for configuring custom_analytics, which requires it. Takes exactly one value, the dataset the alert queries.
 - `status` (List of String) Used for configuring health_check_status_notification
 - `target_hostname` (List of String) Used for configuring advanced_ddos_attack_l7_alert
 - `target_ip` (List of String) Used for configuring advanced_ddos_attack_l4_alert
 - `target_zone_name` (List of String) Used for configuring advanced_ddos_attack_l7_alert
 - `token_id` (List of String) Access service token IDs to include for expiring_service_token_alert. Omit this property to include all current and future service tokens.
+- `total_spend_dollars` (List of String) Used for configuring billing_budget_alert. Takes exactly one value, the budget threshold in US dollars, as a string greater than zero.
 - `traffic_exclusions` (List of String) Used for configuring traffic_anomalies_alert
 - `tunnel_id` (List of String) Used for configuring tunnel_health_event
 - `tunnel_name` (List of String) Usage depends on specific alert type

@@ -49,6 +49,13 @@ func Transform(ctx context.Context, source SourceCloudflareNotificationPolicyMod
 		Enabled:     source.Enabled,
 	}
 
+	// v4 (SDKv2) stores an unset description as "". Read keeps a "" from state
+	// when the API leaves description out, so a migrated policy without a
+	// description would plan description = "" -> null once. Migrate "" to null.
+	if !source.Description.IsNull() && !source.Description.IsUnknown() && source.Description.ValueString() == "" {
+		target.Description = types.StringNull()
+	}
+
 	// Step 3: Handle new v5 fields
 	// alert_interval is new in v5, set to Null
 	target.AlertInterval = types.StringNull()

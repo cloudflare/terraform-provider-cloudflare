@@ -6,6 +6,7 @@ import (
 	"context"
 
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/schemata"
+	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -31,15 +32,24 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
 			"behaviors": schema.MapNestedAttribute{
-				Required: true,
+				Description: "Settings for each behavior to update, keyed by behavior ID.",
+				Required:    true,
 				NestedObject: schema.NestedAttributeObject{
 					Attributes: map[string]schema.Attribute{
 						"enabled": schema.BoolAttribute{
-							Required: true,
+							Description: "Whether the behavior counts toward the risk score.",
+							Required:    true,
+						},
+						"points": schema.Int64Attribute{
+							Description: "Risk score points of the behavior. A null value is the same as an omitted value.",
+							Optional:    true,
+							Validators: []validator.Int64{
+								int64validator.Between(1, 100),
+							},
 						},
 						"risk_level": schema.StringAttribute{
-							Description: `Available values: "info", "low", "medium", "high".`,
-							Required:    true,
+							Description: "Risk level of a behavior or an event.\nAvailable values: \"info\", \"low\", \"medium\", \"high\".",
+							Optional:    true,
 							Validators: []validator.String{
 								stringvalidator.OneOfCaseInsensitive(
 									"info",

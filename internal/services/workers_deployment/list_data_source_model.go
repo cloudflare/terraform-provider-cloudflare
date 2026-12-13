@@ -27,19 +27,18 @@ type WorkersDeploymentsDataSourceModel struct {
 }
 
 func (m *WorkersDeploymentsDataSourceModel) toListParams(_ context.Context) (params workers.ScriptDeploymentListParams, diags diag.Diagnostics) {
-	mSince, errs := m.Since.ValueRFC3339Time()
-	diags.Append(errs...)
-	mUntil, errs := m.Until.ValueRFC3339Time()
-	diags.Append(errs...)
-
 	params = workers.ScriptDeploymentListParams{
 		AccountID: cloudflare.F(m.AccountID.ValueString()),
 	}
 
 	if !m.Since.IsNull() {
+		mSince, errs := m.Since.ValueRFC3339Time()
+		diags.Append(errs...)
 		params.Since = cloudflare.F(mSince)
 	}
 	if !m.Until.IsNull() {
+		mUntil, errs := m.Until.ValueRFC3339Time()
+		diags.Append(errs...)
 		params.Until = cloudflare.F(mUntil)
 	}
 

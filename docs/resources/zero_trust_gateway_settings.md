@@ -2,12 +2,16 @@
 page_title: "cloudflare_zero_trust_gateway_settings Resource - Cloudflare"
 subcategory: ""
 description: |-
-  
+  Accepted Permissions
+  Zero Trust ReadZero Trust Write
 ---
 
 # cloudflare_zero_trust_gateway_settings (Resource)
 
+Accepted Permissions
 
+- `Zero Trust Read`
+- `Zero Trust Write`
 
 ## Example Usage
 
@@ -73,6 +77,16 @@ resource "cloudflare_zero_trust_gateway_settings" "example_zero_trust_gateway_se
     protocol_detection = {
       enabled = true
     }
+    regions = {
+      wnam = {
+        tls_decrypt = {
+          enabled = true
+        }
+        certificate = {
+          id = "d1b364c5-1311-466e-a194-f0e943e0799f"
+        }
+      }
+    }
     sandbox = {
       enabled = true
       fallback_action = "allow"
@@ -119,6 +133,7 @@ Optional:
 - `inspection` (Attributes) Define the proxy inspection mode. (see [below for nested schema](#nestedatt--settings--inspection))
 - `max_ttl_secs` (Number) Account-level cap on DNS response TTLs, in seconds. Gateway rewrites DNS responses so returned record TTLs do not exceed this value. Null means no cap. Each DNS location can inherit, override, or disable it through the location `max_ttl` setting.
 - `protocol_detection` (Attributes) Specify whether to detect protocols from the initial bytes of client traffic. (see [below for nested schema](#nestedatt--settings--protocol_detection))
+- `regions` (Attributes Map) Specify per-region TLS interception and certificate settings for Gateway, keyed by Data Localization Suite region key. Relies on the Zero Trust account region setting  (`GET`/`PUT /accounts/{account_id}/zerotrust/region`) - the account must select a region before Gateway applies these settings for it. (see [below for nested schema](#nestedatt--settings--regions))
 - `sandbox` (Attributes) Specify whether to enable the sandbox. (see [below for nested schema](#nestedatt--settings--sandbox))
 - `tls_decrypt` (Attributes) Specify whether to inspect encrypted HTTP traffic. (see [below for nested schema](#nestedatt--settings--tls_decrypt))
 
@@ -250,7 +265,7 @@ Optional:
 
 Optional:
 
-- `mode` (String) Define the proxy inspection mode.   1. static: Gateway applies static inspection to HTTP on TCP(80). With TLS decryption on, Gateway inspects HTTPS traffic on TCP(443) and UDP(443).   2. dynamic: Gateway applies protocol detection to inspect HTTP and HTTPS traffic on any port. TLS decryption must remain on to inspect HTTPS traffic.
+- `mode` (String) Define the proxy inspection mode. 1. static: Gateway applies static inspection to HTTP on TCP(80). With TLS decryption on, Gateway inspects HTTPS traffic on TCP(443) and UDP(443). 2. dynamic: Gateway applies protocol detection to inspect HTTP and HTTPS traffic on any port. TLS decryption must remain on to inspect HTTPS traffic.
 Available values: "static", "dynamic".
 
 
@@ -260,6 +275,31 @@ Available values: "static", "dynamic".
 Optional:
 
 - `enabled` (Boolean) Specify whether to detect protocols from the initial bytes of client traffic.
+
+
+<a id="nestedatt--settings--regions"></a>
+### Nested Schema for `settings.regions`
+
+Optional:
+
+- `certificate` (Attributes) Specify certificate settings for Gateway TLS interception. If unset, the Cloudflare Root CA handles interception. (see [below for nested schema](#nestedatt--settings--regions--certificate))
+- `tls_decrypt` (Attributes) Specify whether to inspect encrypted HTTP traffic. (see [below for nested schema](#nestedatt--settings--regions--tls_decrypt))
+
+<a id="nestedatt--settings--regions--certificate"></a>
+### Nested Schema for `settings.regions.certificate`
+
+Required:
+
+- `id` (String) Specify the UUID of the certificate used for interception. Ensure the certificate is available at the edge(previously called 'active'). A nil UUID directs Cloudflare to use the Root CA.
+
+
+<a id="nestedatt--settings--regions--tls_decrypt"></a>
+### Nested Schema for `settings.regions.tls_decrypt`
+
+Optional:
+
+- `enabled` (Boolean) Specify whether to inspect encrypted HTTP traffic.
+
 
 
 <a id="nestedatt--settings--sandbox"></a>

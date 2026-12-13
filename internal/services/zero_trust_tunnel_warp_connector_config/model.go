@@ -27,8 +27,10 @@ func (m ZeroTrustTunnelWARPConnectorConfigModel) MarshalJSON() (data []byte, err
 	return apijson.MarshalRoot(m)
 }
 
+// The PUT replaces the whole configuration, and the API refuses any key of
+// another ha_mode, even a null one, so send only the planned values.
 func (m ZeroTrustTunnelWARPConnectorConfigModel) MarshalJSONForUpdate(state ZeroTrustTunnelWARPConnectorConfigModel) (data []byte, err error) {
-	return apijson.MarshalForUpdate(m, state)
+	return apijson.MarshalRoot(m)
 }
 
 type ZeroTrustTunnelWARPConnectorConfigConfigModel struct {

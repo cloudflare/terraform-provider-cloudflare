@@ -34,13 +34,13 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 			"certificate": schema.StringAttribute{
 				Description:   "The hostname certificate.",
 				Required:      true,
-				PlanModifiers: []planmodifier.String{utils.RequiresReplaceIfNotCertificateSemantic()},
+				PlanModifiers: []planmodifier.String{utils.UseStateForCertificateSemanticEquality(), utils.RequiresReplaceIfNotCertificateSemantic()},
 			},
 			"private_key": schema.StringAttribute{
 				Description:   "The hostname certificate's private key.",
 				Required:      true,
 				Sensitive:     true,
-				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
+				PlanModifiers: []planmodifier.String{utils.RequiresReplaceUnlessStateNull()},
 			},
 			"expires_on": schema.StringAttribute{
 				Description: "The date when the certificate expires.",

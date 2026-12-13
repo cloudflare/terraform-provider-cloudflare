@@ -3,13 +3,19 @@ page_title: "cloudflare_zone_setting Data Source - Cloudflare"
 subcategory: ""
 description: |-
   Accepted Permissions
-  Zone Settings ReadZone Settings Write
+  Workers AdminWorkers Content Read-OnlyWorkers EditorWorkers Metadata Read-OnlyWorkers Routes ReadWorkers Routes WriteZone Settings ReadZone Settings Write
 ---
 
 # cloudflare_zone_setting (Data Source)
 
 Accepted Permissions
 
+- `Workers Admin`
+- `Workers Content Read-Only`
+- `Workers Editor`
+- `Workers Metadata Read-Only`
+- `Workers Routes Read`
+- `Workers Routes Write`
 - `Zone Settings Read`
 - `Zone Settings Write`
 
@@ -22,7 +28,7 @@ The following table lists all valid `setting_id` values. Some settings may requi
 
 | Setting ID | Value Type | Description |
 |---|---|---|
-| `0rtt` | `"on"` / `"off"` | 0-RTT session resumption enabled for this zone. |
+| `0rtt` | `"on"` / `"off"` | 0-RTT session resumption enabled for this zone. Changing this setting does no... |
 | `advanced_ddos` | `"on"` / `"off"` | Advanced protection from Distributed Denial of Service (DDoS) attacks on your... |
 | `aegis` | Object | Aegis provides dedicated egress IPs (from Cloudflare to your origin) for your... |
 | `always_online` | `"on"` / `"off"` | When enabled, Cloudflare serves limited copies of web pages available from th... |
@@ -63,7 +69,7 @@ The following table lists all valid `setting_id` values. Some settings may requi
 | `pre_render` | `"on"` / `"off"` | When enabled, Cloudflare serves pre-rendered HTML to eligible search and AI c... |
 | `prefetch_preload` | `"on"` / `"off"` | Cloudflare will prefetch any URLs that are included in the response headers. ... |
 | `privacy_pass` | `"on"` / `"off"` | Privacy Pass v1 was a browser extension developed by the Privacy Pass Team to... |
-| `proxy_read_timeout` | Number | Maximum time between two read operations from origin. |
+| `proxy_read_timeout` | String | Maximum time in seconds between two read operations from origin, from `"1"` to `"6000"`. |
 | `pseudo_ipv4` | `"off"`, `"add_header"`, `"overwrite_header"` | The value set for the Pseudo IPv4 setting. |
 | `redirects_for_ai_training` | `"on"` / `"off"` | When enabled, Cloudflare will redirect verified AI training crawlers to canon... |
 | `replace_insecure_js` | `"on"` / `"off"` | Automatically replace insecure JavaScript libraries with safer and faster alt... |
@@ -78,7 +84,7 @@ The following table lists all valid `setting_id` values. Some settings may requi
 | `ssl` | `"off"`, `"flexible"`, `"full"`, `"strict"` | SSL encrypts your visitor's connection and safeguards credit card numbers and... |
 | `ssl_recommender` | Uses `enabled` attr | Enrollment in the SSL/TLS Recommender service which tries to detect and recom... |
 | `tls_1_2_only` | `"on"` / `"off"` | Only allows TLS1.2. |
-| `tls_1_3` | `"on"`, `"off"`, `"zrt"` | Enables Crypto TLS 1.3 feature for a zone. |
+| `tls_1_3` | `"on"`, `"off"`, `"zrt"` | Enables Crypto TLS 1.3 feature for a zone. This setting also controls 0-RTT. ... |
 | `tls_client_auth` | `"on"` / `"off"` | TLS Client Auth requires Cloudflare to connect to your origin server using a ... |
 | `transformations` | `"on"`, `"off"`, `"open"` | Media Transformations provides on-demand resizing, conversion and optimizatio... |
 | `transformations_allowed_origins` | String | Media Transformations Allowed Origins restricts transformations for images an... |
@@ -122,7 +128,7 @@ data "cloudflare_zone_setting" "example_zone_setting" {
 For `id: aegis` or `id: origin_h2_max_streams` or `id: origin_max_http_version`: Last time this setting was modified.
 - `time_remaining` (Number) For `id: development_mode`: Value of the zone setting.
 Notes: The interval (in seconds) from when development mode expires (positive integer) or last expired (negative integer) for the domain. If development mode has never been enabled, this value is false.
-- `value` (String) For `id: 0rtt` or `id: advanced_ddos` or `id: always_online` or `id: always_use_https` or `id: automatic_https_rewrites` or `id: brotli` or `id: browser_check` or `id: cache_level` or `id: challenge_ttl` or `id: china_network_enabled` or `id: content_converter` or `id: ciphers` or `id: cname_flattening` or `id: development_mode` or `id: early_hints` or `id: edge_cache_ttl` or `id: email_obfuscation` or `id: h2_prioritization` or `id: hotlink_protection` or `id: http2` or `id: http3` or `id: image_resizing` or `id: ip_geolocation` or `id: ipv6` or `id: max_upload` or `id: min_tls_version` or `id: mirage` or `id: nel` or `id: opportunistic_encryption` or `id: opportunistic_onion` or `id: orange_to_orange` or `id: origin_error_page_pass_thru` or `id: polish` or `id: prefetch_preload` or `id: pre_render` or `id: privacy_pass` or `id: pseudo_ipv4` or `id: redirects_for_ai_training` or `id: replace_insecure_js` or `id: response_buffering` or `id: rocket_loader` or `id: automatic_platform_optimization` or `id: search_for_agents` or `id: security_header` or `id: security_level` or `id: server_side_exclude` or `id: sha1_support` or `id: sort_query_string_for_cache` or `id: ssl` or `id: tls_1_2_only` or `id: tls_1_3` or `id: tls_client_auth` or `id: transformations` or `id: true_client_ip_header` or `id: waf` or `id: webmcp_enabled` or `id: webp` or `id: avif` or `id: websockets`: Current value of the zone setting.
+- `value` (Dynamic) For `id: 0rtt` or `id: advanced_ddos` or `id: always_online` or `id: always_use_https` or `id: automatic_https_rewrites` or `id: brotli` or `id: browser_check` or `id: cache_level` or `id: challenge_ttl` or `id: china_network_enabled` or `id: content_converter` or `id: ciphers` or `id: cname_flattening` or `id: development_mode` or `id: early_hints` or `id: edge_cache_ttl` or `id: email_obfuscation` or `id: h2_prioritization` or `id: hotlink_protection` or `id: http2` or `id: http3` or `id: image_resizing` or `id: ip_geolocation` or `id: ipv6` or `id: max_upload` or `id: min_tls_version` or `id: mirage` or `id: nel` or `id: opportunistic_encryption` or `id: opportunistic_onion` or `id: orange_to_orange` or `id: origin_error_page_pass_thru` or `id: polish` or `id: prefetch_preload` or `id: pre_render` or `id: privacy_pass` or `id: pseudo_ipv4` or `id: redirects_for_ai_training` or `id: replace_insecure_js` or `id: response_buffering` or `id: rocket_loader` or `id: automatic_platform_optimization` or `id: search_for_agents` or `id: security_header` or `id: security_level` or `id: server_side_exclude` or `id: sha1_support` or `id: sort_query_string_for_cache` or `id: ssl` or `id: tls_1_2_only` or `id: tls_1_3` or `id: tls_client_auth` or `id: transformations` or `id: true_client_ip_header` or `id: waf` or `id: webmcp_enabled` or `id: webp` or `id: avif` or `id: websockets`: Current value of the zone setting.
 
 For `id: aegis`: Value of the zone setting.
 
@@ -138,7 +144,7 @@ For `id: origin_h2_max_streams`: Value of the Origin H2 Max Streams Setting.
 
 For `id: origin_max_http_version`: Value of the Origin Max HTTP Version Setting.
 
-For `id: proxy_read_timeout`: Value of the zone setting.
+For `id: proxy_read_timeout`: Value of the zone setting, in seconds.
 Notes: Value must be between 1 and 6000
 
 For `id: transformations_allowed_origins`: Comma-separated list of allowed origins.

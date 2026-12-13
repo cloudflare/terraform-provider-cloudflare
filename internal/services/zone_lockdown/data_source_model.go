@@ -39,16 +39,13 @@ func (m *ZoneLockdownDataSourceModel) toReadParams(_ context.Context) (params fi
 }
 
 func (m *ZoneLockdownDataSourceModel) toListParams(_ context.Context) (params firewall.LockdownListParams, diags diag.Diagnostics) {
-	mFilterCreatedOn, errs := m.Filter.CreatedOn.ValueRFC3339Time()
-	diags.Append(errs...)
-	mFilterModifiedOn, errs := m.Filter.ModifiedOn.ValueRFC3339Time()
-	diags.Append(errs...)
-
 	params = firewall.LockdownListParams{
 		ZoneID: cloudflare.F(m.ZoneID.ValueString()),
 	}
 
 	if !m.Filter.CreatedOn.IsNull() {
+		mFilterCreatedOn, errs := m.Filter.CreatedOn.ValueRFC3339Time()
+		diags.Append(errs...)
 		params.CreatedOn = cloudflare.F(mFilterCreatedOn)
 	}
 	if !m.Filter.Description.IsNull() {
@@ -67,6 +64,8 @@ func (m *ZoneLockdownDataSourceModel) toListParams(_ context.Context) (params fi
 		params.IPSearch = cloudflare.F(m.Filter.IPSearch.ValueString())
 	}
 	if !m.Filter.ModifiedOn.IsNull() {
+		mFilterModifiedOn, errs := m.Filter.ModifiedOn.ValueRFC3339Time()
+		diags.Append(errs...)
 		params.ModifiedOn = cloudflare.F(mFilterModifiedOn)
 	}
 	if !m.Filter.Priority.IsNull() {

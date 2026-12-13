@@ -72,6 +72,7 @@ type TargetSpectrumApplicationModel struct {
 	Protocol           types.String                                 `tfsdk:"protocol"`
 	DNS                *TargetDNSModel                              `tfsdk:"dns"`
 	OriginDirect       *[]types.String                              `tfsdk:"origin_direct"`
+	EdgeAlpnProtocols  *[]types.String                              `tfsdk:"edge_alpn_protocols"`
 	OriginDNS          *TargetOriginDNSModel                        `tfsdk:"origin_dns"`
 	OriginPort         customfield.NormalizedDynamicValue           `tfsdk:"origin_port"`
 	OriginWorkerID     types.String                                 `tfsdk:"origin_worker_id"`

@@ -66,7 +66,8 @@ func TestWorkerModifyPlanPreviewsBaseConfig(t *testing.T) {
 			model := worker.WorkerModel{
 				ID: types.StringValue("worker-id"), AccountID: types.StringValue("account-id"), Name: types.StringValue("worker"),
 				Logpush: types.BoolValue(false), PreviewsBaseConfig: tt.prior,
-				UpdatedOn: timetypes.NewRFC3339ValueMust("2026-10-08T10:00:00Z"),
+				UpdatedOn:  timetypes.NewRFC3339ValueMust("2026-10-08T10:00:00Z"),
+				DeployedOn: timetypes.NewRFC3339ValueMust("2026-10-08T09:00:00Z"),
 			}
 			schema := worker.ResourceSchema(ctx)
 			state := tfsdk.State{Schema: schema}
@@ -76,6 +77,7 @@ func TestWorkerModifyPlanPreviewsBaseConfig(t *testing.T) {
 			planned := model
 			planned.PreviewsBaseConfig = tt.plan
 			planned.UpdatedOn = timetypes.NewRFC3339Unknown()
+			planned.DeployedOn = timetypes.NewRFC3339Unknown()
 			planned.References = customfield.UnknownObject[worker.WorkerReferencesModel](ctx)
 			planned.Subdomain = customfield.UnknownObject[worker.WorkerSubdomainModel](ctx)
 			planned.Observability = customfield.UnknownObject[worker.WorkerObservabilityModel](ctx)
@@ -109,6 +111,9 @@ func TestWorkerModifyPlanPreviewsBaseConfig(t *testing.T) {
 			}
 			if result.UpdatedOn.IsUnknown() != tt.wantUpdate {
 				t.Errorf("updated_on unknown = %v, want %v", result.UpdatedOn.IsUnknown(), tt.wantUpdate)
+			}
+			if result.DeployedOn.IsUnknown() != tt.wantUpdate {
+				t.Errorf("deployed_on unknown = %v, want %v", result.DeployedOn.IsUnknown(), tt.wantUpdate)
 			}
 			if !tt.wantUpdate && !response.Plan.Raw.Equal(state.Raw) {
 				t.Error("unchanged worker still plans an update")

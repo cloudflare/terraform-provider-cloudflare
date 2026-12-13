@@ -37,11 +37,14 @@ data "cloudflare_pipeline_sink" "example_pipeline_sink" {
 - `created_at` (String)
 - `format` (Attributes) Defines the output data format of a sink. (see [below for nested schema](#nestedatt--format))
 - `id` (String) Specifies the publid ID of the sink.
+- `latest` (Number) Indicates the latest version of this sink.
 - `modified_at` (String)
 - `name` (String) Defines the name of the Sink.
 - `schema` (Attributes) Defines the schema of the events in the data stream. (see [below for nested schema](#nestedatt--schema))
 - `type` (String) Specifies the type of sink.
 Available values: "r2", "r2_data_catalog", "basin_catalog".
+- `used_by` (Attributes List) Lists the pipelines that use this sink. Omitted when no pipeline uses it. (see [below for nested schema](#nestedatt--used_by))
+- `version` (Number) Indicates the version of this sink.
 
 <a id="nestedatt--filter"></a>
 ### Nested Schema for `filter`
@@ -138,5 +141,17 @@ Read-Only:
 - `sql_name` (String)
 - `type` (String) Available values: "int32", "int64", "float32", "float64", "bool", "string", "binary", "timestamp", "json".
 - `unit` (String) Available values: "second", "millisecond", "microsecond", "nanosecond".
+
+
+
+<a id="nestedatt--used_by"></a>
+### Nested Schema for `used_by`
+
+Read-Only:
+
+- `href` (String) Indicates the API URL of the pipeline.
+- `id` (String) Indicates the unique identifier of the pipeline.
+- `type` (String) Indicates the type of resource using this sink.
+Available values: "pipeline".
 
 

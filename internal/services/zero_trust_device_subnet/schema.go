@@ -40,12 +40,13 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 				Required:      true,
 				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
+			"network": schema.StringAttribute{
+				Description:   "The private IPv4 or IPv6 range defining the subnet, in CIDR notation.",
+				Required:      true,
+				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
+			},
 			"name": schema.StringAttribute{
 				Description: "A user-friendly name for the subnet.",
-				Required:    true,
-			},
-			"network": schema.StringAttribute{
-				Description: "The private IPv4 or IPv6 range defining the subnet, in CIDR notation.",
 				Required:    true,
 			},
 			"comment": schema.StringAttribute{

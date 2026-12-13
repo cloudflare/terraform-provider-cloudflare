@@ -3,14 +3,22 @@ resource "cloudflare_zero_trust_device_default_profile" "example_zero_trust_devi
   allow_mode_switch = true
   allow_updates = true
   allowed_to_leave = true
+  always_exclude = [{
+    foo = "bar"
+  }]
+  always_include = [{
+    foo = "bar"
+  }]
   auto_connect = 0
   captive_portal = 180
+  description = "Policy for test teams."
   disable_auto_fallback = true
   dns_search_suffixes = [{
     suffix = "internal.corp"
     description = "Example internal domains"
   }]
   enable_device_credential_authentication = false
+  enable_netbt = false
   exclude = [{
     address = "192.0.2.0/24"
     description = "Exclude testing domains from the tunnel"
@@ -35,6 +43,9 @@ resource "cloudflare_zero_trust_device_default_profile" "example_zero_trust_devi
   service_mode_v2 = {
     mode = "proxy"
     port = 3000
+  }
+  speed_test_settings = {
+    foo = "bar"
   }
   support_url = "https://1.1.1.1/help"
   switch_locked = true

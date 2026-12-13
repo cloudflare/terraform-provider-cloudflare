@@ -75,6 +75,15 @@ func (v NormalizedDynamicValue) Type(context.Context) attr.Type {
 	return NormalizedDynamicType{}
 }
 
+func (v NormalizedDynamicValue) Equal(o attr.Value) bool {
+	other, ok := o.(NormalizedDynamicValue)
+	if !ok {
+		return false
+	}
+
+	return v.Dynamic.Equal(other.Dynamic)
+}
+
 func RawNormalizedDynamicValue(in types.Dynamic) NormalizedDynamicValue {
 	return NormalizedDynamicValue{in}
 }

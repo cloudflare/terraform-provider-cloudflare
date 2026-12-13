@@ -94,7 +94,7 @@ func DataSourceSchema(ctx context.Context) schema.Schema {
 				},
 			},
 			"matchers": schema.ListNestedAttribute{
-				Description: "Matching patterns to forward to your actions.",
+				Description: "Matching patterns to forward to your actions. Creating or updating a rule requires exactly one matcher.",
 				Computed:    true,
 				CustomType:  customfield.NewNestedObjectListType[EmailRoutingRuleMatchersDataSourceModel](ctx),
 				NestedObject: schema.NestedAttributeObject{
@@ -107,7 +107,7 @@ func DataSourceSchema(ctx context.Context) schema.Schema {
 							},
 						},
 						"field": schema.StringAttribute{
-							Description: "Field for type matcher.\nAvailable values: \"to\".",
+							Description: "Field for type matcher. Required for `literal` matchers, and must be `to`.\nAvailable values: \"to\".",
 							Computed:    true,
 							Validators: []validator.String{
 								stringvalidator.OneOfCaseInsensitive("to"),

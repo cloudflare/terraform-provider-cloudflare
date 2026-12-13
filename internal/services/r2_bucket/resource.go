@@ -123,6 +123,11 @@ func (r *R2BucketResource) Update(ctx context.Context, req resource.UpdateReques
 		return
 	}
 
+	if onlyForceDestroyChanged(data, state) {
+		resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
+		return
+	}
+
 	res := new(http.Response)
 	env := R2BucketResultEnvelope{*data}
 	_, err := r.client.R2.Buckets.Edit(
@@ -199,6 +204,11 @@ func (r *R2BucketResource) Delete(ctx context.Context, req resource.DeleteReques
 
 	resp.Diagnostics.Append(req.State.Get(ctx, &data)...)
 
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	resp.Diagnostics.Append(emptyBucketForDestroy(ctx, r.client, data)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}

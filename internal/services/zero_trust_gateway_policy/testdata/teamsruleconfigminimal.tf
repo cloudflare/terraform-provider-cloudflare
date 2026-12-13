@@ -5,6 +5,6 @@ resource "cloudflare_zero_trust_gateway_policy" "%[1]s" {
   filters    = ["dns"]
   traffic    = "any(dns.domains[*] == \"minimal.example.com\")"
   
-  # Explicitly set empty rule_settings to prevent API drift
+  # An empty rule_settings is kept as an empty object. Leaving it out works too.
   rule_settings = {}
 }

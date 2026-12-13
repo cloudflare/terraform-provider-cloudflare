@@ -225,11 +225,16 @@ type WorkersScriptMetadataBindingsModel struct {
 }
 
 type WorkersScriptMetadataBindingsOutboundModel struct {
-	Params *[]types.String                                   `tfsdk:"params" json:"params,optional"`
-	Worker *WorkersScriptMetadataBindingsOutboundWorkerModel `tfsdk:"worker" json:"worker,optional"`
+	Params *[]*WorkersScriptMetadataBindingsOutboundParamsModel `tfsdk:"params" json:"params,optional"`
+	Worker *WorkersScriptMetadataBindingsOutboundWorkerModel    `tfsdk:"worker" json:"worker,optional"`
+}
+
+type WorkersScriptMetadataBindingsOutboundParamsModel struct {
+	Name types.String `tfsdk:"name" json:"name,required"`
 }
 
 type WorkersScriptMetadataBindingsOutboundWorkerModel struct {
+	Entrypoint  types.String `tfsdk:"entrypoint" json:"entrypoint,optional"`
 	Environment types.String `tfsdk:"environment" json:"environment,optional"`
 	Service     types.String `tfsdk:"service" json:"service,optional"`
 }
@@ -354,11 +359,19 @@ type WorkersScriptMetadataMigrationsStepsTransferredClassesModel struct {
 }
 
 type WorkersScriptMetadataObservabilityModel struct {
-	Enabled          types.Bool                                     `tfsdk:"enabled" json:"enabled,required"`
-	HeadSamplingRate types.Float64                                  `tfsdk:"head_sampling_rate" json:"head_sampling_rate,optional"`
-	Issues           *WorkersScriptMetadataObservabilityIssuesModel `tfsdk:"issues" json:"issues,optional"`
-	Logs             *WorkersScriptMetadataObservabilityLogsModel   `tfsdk:"logs" json:"logs,optional"`
-	Traces           *WorkersScriptMetadataObservabilityTracesModel `tfsdk:"traces" json:"traces,optional"`
+	Enabled           types.Bool                                     `tfsdk:"enabled" json:"enabled,required"`
+	Agents            *WorkersScriptMetadataObservabilityAgentsModel `tfsdk:"agents" json:"agents,optional"`
+	HeadSamplingRate  types.Float64                                  `tfsdk:"head_sampling_rate" json:"head_sampling_rate,optional"`
+	Issues            *WorkersScriptMetadataObservabilityIssuesModel `tfsdk:"issues" json:"issues,optional"`
+	Logs              *WorkersScriptMetadataObservabilityLogsModel   `tfsdk:"logs" json:"logs,optional"`
+	RedactQueryString types.Bool                                     `tfsdk:"redact_query_string" json:"redact_query_string,computed_optional"`
+	Traces            *WorkersScriptMetadataObservabilityTracesModel `tfsdk:"traces" json:"traces,optional"`
+}
+
+type WorkersScriptMetadataObservabilityAgentsModel struct {
+	Enabled          types.Bool    `tfsdk:"enabled" json:"enabled,optional"`
+	HeadSamplingRate types.Float64 `tfsdk:"head_sampling_rate" json:"head_sampling_rate,optional"`
+	Persist          types.Bool    `tfsdk:"persist" json:"persist,computed_optional"`
 }
 
 type WorkersScriptMetadataObservabilityIssuesModel struct {
@@ -415,11 +428,19 @@ type WorkersScriptNamedHandlersModel struct {
 }
 
 type WorkersScriptObservabilityModel struct {
-	Enabled          types.Bool                                                      `tfsdk:"enabled" json:"enabled,computed"`
-	HeadSamplingRate types.Float64                                                   `tfsdk:"head_sampling_rate" json:"head_sampling_rate,computed"`
-	Issues           customfield.NestedObject[WorkersScriptObservabilityIssuesModel] `tfsdk:"issues" json:"issues,computed"`
-	Logs             customfield.NestedObject[WorkersScriptObservabilityLogsModel]   `tfsdk:"logs" json:"logs,computed"`
-	Traces           customfield.NestedObject[WorkersScriptObservabilityTracesModel] `tfsdk:"traces" json:"traces,computed"`
+	Enabled           types.Bool                                                      `tfsdk:"enabled" json:"enabled,computed"`
+	Agents            customfield.NestedObject[WorkersScriptObservabilityAgentsModel] `tfsdk:"agents" json:"agents,computed"`
+	HeadSamplingRate  types.Float64                                                   `tfsdk:"head_sampling_rate" json:"head_sampling_rate,computed"`
+	Issues            customfield.NestedObject[WorkersScriptObservabilityIssuesModel] `tfsdk:"issues" json:"issues,computed"`
+	Logs              customfield.NestedObject[WorkersScriptObservabilityLogsModel]   `tfsdk:"logs" json:"logs,computed"`
+	RedactQueryString types.Bool                                                      `tfsdk:"redact_query_string" json:"redact_query_string,computed"`
+	Traces            customfield.NestedObject[WorkersScriptObservabilityTracesModel] `tfsdk:"traces" json:"traces,computed"`
+}
+
+type WorkersScriptObservabilityAgentsModel struct {
+	Enabled          types.Bool    `tfsdk:"enabled" json:"enabled,computed"`
+	HeadSamplingRate types.Float64 `tfsdk:"head_sampling_rate" json:"head_sampling_rate,computed"`
+	Persist          types.Bool    `tfsdk:"persist" json:"persist,computed"`
 }
 
 type WorkersScriptObservabilityIssuesModel struct {

@@ -21,6 +21,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
+	"github.com/hashicorp/terraform-plugin-go/tftypes"
 	"github.com/tidwall/gjson"
 	"github.com/tidwall/sjson"
 )
@@ -103,6 +104,52 @@ func ReorderResponseBindingsToMatchPlan(response []byte, planBindings customfiel
 		return response, fmt.Errorf("update response JSON: %w", err)
 	}
 
+	return reorderedResponse, nil
+}
+
+// ReorderResponseBindingsToMatchState puts response bindings in the order of
+// the same-named bindings in state, with any others last, so Unmarshal merges
+// each binding into its own prior value. The API returns bindings sorted by
+// the database's collation, which can differ from the order in state.
+func ReorderResponseBindingsToMatchState(response []byte, stateBindings customfield.NestedObjectList[WorkerVersionBindingsModel]) ([]byte, error) {
+	if stateBindings.IsNull() || stateBindings.IsUnknown() {
+		return response, nil
+	}
+
+	responseBindings := gjson.GetBytes(response, "result.bindings")
+	bindings := responseBindings.Array()
+	if !responseBindings.IsArray() || len(bindings) < 2 {
+		return response, nil
+	}
+
+	position := make(map[string]int, len(stateBindings.Elements()))
+	for i, binding := range stateBindings.Elements() {
+		if name, ok := bindingName(binding, nil); ok && !name.IsNull() && !name.IsUnknown() {
+			position[name.ValueString()] = i
+		}
+	}
+	rank := func(binding gjson.Result) int {
+		if i, ok := position[binding.Get("name").String()]; ok {
+			return i
+		}
+		return len(position)
+	}
+	compare := func(a, b gjson.Result) int {
+		return rank(a) - rank(b)
+	}
+	if slices.IsSortedFunc(bindings, compare) {
+		return response, nil
+	}
+	slices.SortStableFunc(bindings, compare)
+
+	reorderedBindings := make([]string, len(bindings))
+	for i, binding := range bindings {
+		reorderedBindings[i] = binding.Raw
+	}
+	reorderedResponse, err := sjson.SetRawBytes(response, "result.bindings", []byte("["+strings.Join(reorderedBindings, ",")+"]"))
+	if err != nil {
+		return response, fmt.Errorf("update response JSON: %w", err)
+	}
 	return reorderedResponse, nil
 }
 
@@ -475,7 +522,7 @@ func RequiresReplaceIfConfiguredIgnoringSensitiveTextDiff() planmodifier.List {
 type bindingsRequiresReplaceModifier struct{}
 
 func (m *bindingsRequiresReplaceModifier) Description(_ context.Context) string {
-	return "Requires replacement if configured, ignoring null-state sensitive text diffs."
+	return "Plans API-defaulted binding environments and requires replacement if configured, ignoring null-state sensitive text diffs."
 }
 
 func (m *bindingsRequiresReplaceModifier) MarkdownDescription(ctx context.Context) string {
@@ -483,12 +530,23 @@ func (m *bindingsRequiresReplaceModifier) MarkdownDescription(ctx context.Contex
 }
 
 func (m *bindingsRequiresReplaceModifier) PlanModifyList(ctx context.Context, req planmodifier.ListRequest, resp *planmodifier.ListResponse) {
-	if req.ConfigValue.IsNull() || req.ConfigValue.IsUnknown() || req.StateValue.IsNull() {
+	if req.ConfigValue.IsNull() || req.ConfigValue.IsUnknown() || req.PlanValue.IsNull() || req.PlanValue.IsUnknown() {
+		return
+	}
+
+	planValue, diags := planBindingEnvironments(ctx, req.ConfigValue, req.PlanValue, req.StateValue)
+	resp.Diagnostics.Append(diags...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	resp.PlanValue = planValue
+
+	if req.StateValue.IsNull() {
 		return
 	}
 
 	stateElems := req.StateValue.Elements()
-	planElems := req.PlanValue.Elements()
+	planElems := planValue.Elements()
 
 	if len(stateElems) != len(planElems) {
 		resp.RequiresReplace = true
@@ -544,8 +602,9 @@ func (m *bindingsRequiresReplaceModifier) PlanModifyList(ctx context.Context, re
 }
 
 // bindingsEqualIgnoringSensitiveText compares bindings, treating null state text
-// as equal to any plan text for sensitive binding types.
-func bindingsEqualIgnoringSensitiveText(stateBinding, planBinding basetypes.ObjectValue) bool {
+// as equal to any plan text for sensitive binding types. Keys in ignored are
+// not compared.
+func bindingsEqualIgnoringSensitiveText(stateBinding, planBinding basetypes.ObjectValue, ignored ...string) bool {
 	stateAttrs := stateBinding.Attributes()
 	planAttrs := planBinding.Attributes()
 
@@ -558,6 +617,9 @@ func bindingsEqualIgnoringSensitiveText(stateBinding, planBinding basetypes.Obje
 	hasSensitiveText := bindingTypeHasSensitiveText(bindingType)
 
 	for key, stateVal := range stateAttrs {
+		if slices.Contains(ignored, key) {
+			continue
+		}
 		planVal, exists := planAttrs[key]
 		if !exists {
 			return false
@@ -572,6 +634,9 @@ func bindingsEqualIgnoringSensitiveText(stateBinding, planBinding basetypes.Obje
 	}
 
 	for key := range planAttrs {
+		if slices.Contains(ignored, key) {
+			continue
+		}
 		if _, exists := stateAttrs[key]; !exists {
 			if key == "text" && hasSensitiveText && !planAttrs[key].IsNull() {
 				continue
@@ -580,6 +645,179 @@ func bindingsEqualIgnoringSensitiveText(stateBinding, planBinding basetypes.Obje
 		}
 	}
 	return true
+}
+
+// bindingTypeDefaultsEnvironment returns true if the API can fill in
+// environment when the binding leaves it unset. Service bindings always get
+// the target Worker's environment, and Durable Object bindings to another
+// script get that script's environment.
+func bindingTypeDefaultsEnvironment(bindingType string) bool {
+	return bindingType == "service" || bindingType == "durable_object_namespace"
+}
+
+func bindingStringAttr(obj basetypes.ObjectValue, key string) (types.String, bool) {
+	value, ok := obj.Attributes()[key].(types.String)
+	return value, ok
+}
+
+func bindingObjectsByName(elems []attr.Value) map[string]basetypes.ObjectValue {
+	byName := make(map[string]basetypes.ObjectValue, len(elems))
+	for _, val := range elems {
+		obj, ok := val.(basetypes.ObjectValue)
+		if !ok || obj.IsNull() || obj.IsUnknown() {
+			continue
+		}
+		if name, ok := bindingStringAttr(obj, "name"); ok && !name.IsNull() && !name.IsUnknown() {
+			byName[name.ValueString()] = obj
+		}
+	}
+	return byName
+}
+
+// planBindingEnvironments plans environment for each binding that leaves it
+// unset. It keeps the value in state when the binding of the same name is
+// otherwise unchanged, so the API's default doesn't show as a diff. A new or
+// changed binding that the API fills in, such as a service binding with a new
+// target, is unknown until apply so the API picks the environment again. Any
+// other binding is null.
+//
+// environment is Computed and Optional, so removing an explicit environment
+// from the config keeps the value in state rather than reverting to the API's
+// default.
+func planBindingEnvironments(ctx context.Context, config, plan, state types.List) (types.List, diag.Diagnostics) {
+	var diags diag.Diagnostics
+
+	configElems := config.Elements()
+	planElems := plan.Elements()
+	if len(configElems) != len(planElems) {
+		return plan, diags
+	}
+
+	stateByName := bindingObjectsByName(state.Elements())
+
+	elems := make([]attr.Value, len(planElems))
+	for i, val := range planElems {
+		elems[i] = val
+
+		planObj, ok := val.(basetypes.ObjectValue)
+		if !ok || planObj.IsNull() || planObj.IsUnknown() {
+			continue
+		}
+		configObj, ok := configElems[i].(basetypes.ObjectValue)
+		if !ok || configObj.IsNull() || configObj.IsUnknown() {
+			continue
+		}
+		if configEnv, ok := configObj.Attributes()["environment"]; !ok || !configEnv.IsNull() {
+			continue
+		}
+
+		bindingType, ok := bindingStringAttr(planObj, "type")
+		if !ok {
+			continue
+		}
+		name, _ := bindingStringAttr(planObj, "name")
+
+		environment := types.StringNull()
+		if bindingType.IsUnknown() {
+			environment = types.StringUnknown()
+		} else if stateObj, ok := stateByName[name.ValueString()]; ok && !name.IsUnknown() && bindingsEqualIgnoringSensitiveText(stateObj, planObj, "environment") {
+			if stateEnv, ok := bindingStringAttr(stateObj, "environment"); ok {
+				environment = stateEnv
+			}
+		} else if bindingTypeDefaultsEnvironment(bindingType.ValueString()) {
+			environment = types.StringUnknown()
+		}
+
+		attrs := planObj.Attributes()
+		attrs["environment"] = environment
+		obj, d := basetypes.NewObjectValue(planObj.AttributeTypes(ctx), attrs)
+		diags.Append(d...)
+		if d.HasError() {
+			return plan, diags
+		}
+		elems[i] = obj
+	}
+
+	value, d := types.ListValue(plan.ElementType(ctx), elems)
+	diags.Append(d...)
+	if d.HasError() {
+		return plan, diags
+	}
+	return value, diags
+}
+
+// RestoreInheritBindings keeps each inherit binding from previous (the plan
+// or state) in place of the binding of the same name in refreshed. The API
+// resolves an inherit binding when it creates the version and returns the
+// inherited binding's own type and fields, which never match the config.
+// Unknown values in a restored binding become null.
+func RestoreInheritBindings[T any](
+	ctx context.Context,
+	refreshed customfield.NestedObjectList[T],
+	previous customfield.NestedObjectList[T],
+) (customfield.NestedObjectList[T], diag.Diagnostics) {
+	var diags diag.Diagnostics
+	if refreshed.IsNull() || refreshed.IsUnknown() || previous.IsNull() || previous.IsUnknown() {
+		return refreshed, diags
+	}
+
+	inheritByName := make(map[string]basetypes.ObjectValue)
+	for name, obj := range bindingObjectsByName(previous.Elements()) {
+		if bindingType, ok := bindingStringAttr(obj, "type"); ok && bindingType.ValueString() == "inherit" {
+			inheritByName[name] = obj
+		}
+	}
+	if len(inheritByName) == 0 {
+		return refreshed, diags
+	}
+
+	refreshedElems := refreshed.Elements()
+	elems := make([]attr.Value, len(refreshedElems))
+	for i, val := range refreshedElems {
+		elems[i] = val
+
+		obj, ok := val.(basetypes.ObjectValue)
+		if !ok {
+			continue
+		}
+		name, ok := bindingStringAttr(obj, "name")
+		if !ok || name.IsNull() || name.IsUnknown() {
+			continue
+		}
+		inherit, ok := inheritByName[name.ValueString()]
+		if !ok {
+			continue
+		}
+
+		attrTypes := inherit.AttributeTypes(ctx)
+		attrs := inherit.Attributes()
+		for key, value := range attrs {
+			if !value.IsUnknown() {
+				continue
+			}
+			nullValue, err := attrTypes[key].ValueFromTerraform(ctx, tftypes.NewValue(attrTypes[key].TerraformType(ctx), nil))
+			if err != nil {
+				diags.AddError("Invalid binding attribute", err.Error())
+				return refreshed, diags
+			}
+			attrs[key] = nullValue
+		}
+		restored, d := basetypes.NewObjectValue(attrTypes, attrs)
+		diags.Append(d...)
+		if d.HasError() {
+			return refreshed, diags
+		}
+		elems[i] = restored
+	}
+
+	value, d := types.ListValue(refreshed.ElementType(ctx), elems)
+	diags.Append(d...)
+	if d.HasError() {
+		return refreshed, diags
+	}
+	return customfield.NestedObjectList[T]{
+		ListValue: value,
+	}, diags
 }
 
 // RequiresReplaceIfConfiguredIgnoringComputedDiff requires replacement when

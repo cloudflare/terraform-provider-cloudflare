@@ -4,6 +4,7 @@ package pipeline_sink
 
 import (
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/apijson"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/customfield"
 	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
@@ -13,15 +14,18 @@ type PipelineSinkResultEnvelope struct {
 }
 
 type PipelineSinkModel struct {
-	ID         types.String             `tfsdk:"id" json:"id,computed"`
-	AccountID  types.String             `tfsdk:"account_id" path:"account_id,required"`
-	Name       types.String             `tfsdk:"name" json:"name,required"`
-	Type       types.String             `tfsdk:"type" json:"type,required"`
-	Config     *PipelineSinkConfigModel `tfsdk:"config" json:"config,optional"`
-	Format     *PipelineSinkFormatModel `tfsdk:"format" json:"format,optional"`
-	Schema     *PipelineSinkSchemaModel `tfsdk:"schema" json:"schema,optional"`
-	CreatedAt  timetypes.RFC3339        `tfsdk:"created_at" json:"created_at,computed" format:"date-time"`
-	ModifiedAt timetypes.RFC3339        `tfsdk:"modified_at" json:"modified_at,computed" format:"date-time"`
+	ID         types.String                                          `tfsdk:"id" json:"id,computed"`
+	AccountID  types.String                                          `tfsdk:"account_id" path:"account_id,required"`
+	Name       types.String                                          `tfsdk:"name" json:"name,required"`
+	Type       types.String                                          `tfsdk:"type" json:"type,required"`
+	Config     *PipelineSinkConfigModel                              `tfsdk:"config" json:"config,optional"`
+	Format     *PipelineSinkFormatModel                              `tfsdk:"format" json:"format,optional"`
+	Schema     *PipelineSinkSchemaModel                              `tfsdk:"schema" json:"schema,optional"`
+	CreatedAt  timetypes.RFC3339                                     `tfsdk:"created_at" json:"created_at,computed" format:"date-time"`
+	Latest     types.Int64                                           `tfsdk:"latest" json:"latest,computed"`
+	ModifiedAt timetypes.RFC3339                                     `tfsdk:"modified_at" json:"modified_at,computed" format:"date-time"`
+	Version    types.Int64                                           `tfsdk:"version" json:"version,computed"`
+	UsedBy     customfield.NestedObjectList[PipelineSinkUsedByModel] `tfsdk:"used_by" json:"used_by,computed"`
 }
 
 func (m PipelineSinkModel) MarshalJSON() (data []byte, err error) {
@@ -88,4 +92,10 @@ type PipelineSinkSchemaFieldsModel struct {
 	Required    types.Bool   `tfsdk:"required" json:"required,optional"`
 	SqlName     types.String `tfsdk:"sql_name" json:"sql_name,optional"`
 	Unit        types.String `tfsdk:"unit" json:"unit,optional"`
+}
+
+type PipelineSinkUsedByModel struct {
+	ID   types.String `tfsdk:"id" json:"id,computed"`
+	Href types.String `tfsdk:"href" json:"href,computed"`
+	Type types.String `tfsdk:"type" json:"type,computed"`
 }

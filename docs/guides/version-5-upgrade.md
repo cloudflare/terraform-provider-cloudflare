@@ -49,6 +49,19 @@ provider "cloudflare" {
 }
 ```
 
+## Provider request-policy settings
+
+v5 paces and retries API requests by default, with the v4 provider's defaults:
+4 requests per second, 4 retries and a backoff of 1 to 30 seconds. The `rps`,
+`retries`, `min_backoff` and `max_backoff` attributes override them, as do the
+`CLOUDFLARE_V5_RPS`, `CLOUDFLARE_V5_RETRIES`, `CLOUDFLARE_V5_MIN_BACKOFF` and
+`CLOUDFLARE_V5_MAX_BACKOFF` environment variables. The v4 variables
+(`CLOUDFLARE_RPS` and the rest) are ignored, so set the `CLOUDFLARE_V5_*` names
+instead. Unlike v4, a `Retry-After` from the API sets the wait, and `rps = 0`
+turns pacing off. See the [provider documentation](../index.md#request-pacing-and-retries)
+for details. The v4 framework provider could mistakenly read `min_backoff` from
+`max_backoff`; this assignment bug is not reproduced.
+
 ## Approach
 
 At a high level, there are two parts to the migration. The first is the migration of the
@@ -346,7 +359,7 @@ resource "cloudflare_zero_trust_access_policy" "example" {
 
 ## cloudflare_device_policy_certificates
 
-- Renamed to `cloudflare_zero_trust_device_certificates`
+- Renamed to `cloudflare_zero_trust_device_default_profile_certificates`
 
 ## cloudflare_device_posture_integration
 
@@ -378,7 +391,8 @@ resource "cloudflare_zero_trust_access_policy" "example" {
 
 ## cloudflare_gateway_app_types
 
-- Renamed to `cloudflare_zero_trust_gateway_app_types`
+- Data source, not a resource. Renamed to `cloudflare_zero_trust_gateway_app_types_list`.
+- The `app_types` attribute is now `result`.
 
 ## cloudflare_gre_tunnel
 
@@ -627,7 +641,7 @@ resource "cloudflare_api_token" "example" {
 
 In version 4, `cloudflare_authenticated_origin_pulls` was a single polymorphic resource that handled three different modes of Authenticated Origin Pulls (AOP) based on which optional attributes were set. In version 5, this has been split into separate resources that map to distinct API endpoints.
 
-**Migration Note:** After importing resources, you may see computed fields (like `id`, `status`, `expires_on`) refresh on the first `terraform plan`. This is expected behavior as Terraform populates these values from the API. Additionally, certificate resources require a temporary `lifecycle { ignore_changes = [private_key] }` block after import, since the API doesn't return private keys for security reasons.
+**Migration Note:** After importing resources, you may see computed fields (like `id`, `status`, `expires_on`) refresh on the first `terraform plan`. This is expected behavior as Terraform populates these values from the API. Additionally, on provider versions before the release that includes the import fix for `private_key`, certificate resources require a temporary `lifecycle { ignore_changes = [private_key] }` block after import, since the API doesn't return private keys for security reasons. Later versions don't need the block. The first `terraform apply` after import shows `private_key` as an in-place update and stores the configured key in state without an API call, and later plans show no changes. The examples below keep the block for those older versions. On a version with the fix, remove the block and run `terraform apply` once to store the configured key. While the block is kept, the configured key is never stored in state, and Terraform ignores later changes to it, including the replacement a key change would plan for `cloudflare_authenticated_origin_pulls_hostname_certificate`.
 
 **Migration paths by mode:**
 

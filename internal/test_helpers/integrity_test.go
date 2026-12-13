@@ -2,6 +2,8 @@ package test_helpers_test
 
 import (
 	"context"
+	"slices"
+	"strings"
 	"testing"
 
 	ds "github.com/hashicorp/terraform-plugin-framework/datasource/schema"
@@ -367,7 +369,9 @@ var resourceTests = map[string]struct {
 				},
 			},
 		},
-		[]string{},
+		// builtin is self-referential and the nested schemas list only a few
+		// of its fields, so the reverse walk reports the rest at each level
+		builtinUnmodelled(),
 	},
 	"basetypes": {
 		(*bstype)(nil),
@@ -418,6 +422,7 @@ var resourceTests = map[string]struct {
 			".@bstype.G",
 			".@bstype.H",
 			".@bstype.I",
+			".@bstype.J", // no schema attribute (reverse walk)
 		},
 	},
 	"customfield": {
@@ -475,8 +480,29 @@ var resourceTests = map[string]struct {
 				},
 			},
 		},
-		[]string{},
+		[]string{".@custype.D"}, // no schema attribute (reverse walk)
 	},
+}
+
+// builtinUnmodelled lists the builtin fields the resource "builtin" fixture's
+// nested schemas leave out, per nesting level.
+func builtinUnmodelled() []string {
+	all := strings.Split("ABCDEFGHIJKLM", "")
+	levels := map[string][]string{
+		".@builtin.J.@builtin.":    {"A", "B", "C"},
+		".@builtin.K.[].@builtin.": {},
+		".@builtin.L.<>.@builtin.": {"D", "E", "F"},
+		".@builtin.M.{}.@builtin.": {},
+	}
+	paths := []string{}
+	for prefix, present := range levels {
+		for _, f := range all {
+			if !slices.Contains(present, f) {
+				paths = append(paths, prefix+f)
+			}
+		}
+	}
+	return paths
 }
 
 func TestParity(t *testing.T) {

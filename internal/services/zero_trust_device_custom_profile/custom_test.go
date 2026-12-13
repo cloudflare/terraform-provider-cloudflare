@@ -4,7 +4,11 @@ import (
 	"context"
 	"testing"
 
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/apijson"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/customfield"
+	"github.com/hashicorp/terraform-plugin-framework/path"
+	"github.com/hashicorp/terraform-plugin-framework/resource"
+	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
@@ -458,5 +462,56 @@ func TestNormalizeSplitTunnelList_NoChangeWhenAllKnown(t *testing.T) {
 	// Should return the original list unchanged.
 	if !result.Equal(planList) {
 		t.Error("expected unchanged list when all attributes are known")
+	}
+}
+
+// A dashboard view response from GET /accounts/{account_id}/devices/policy/{policy_id}.
+const customProfileResponse = `{"result":{"policy_id":"f174e90a-fafe-4643-bbbc-4a0ed4fc8415","name":"some name","description":"","default":false,"enabled":true,"match":"identity.email == \"test@example.com\"","precedence":101,"profile_type":"warp","allow_mode_switch":false,"allow_updates":false,"allowed_to_leave":false,"auto_connect":0,"captive_portal":180,"disable_auto_fallback":true,"service_mode_v2":{"mode":"warp"},"gateway_unique_id":"0da42c8d2132a9ddaf714f9e7c920711","support_url":"","switch_locked":false,"exclude":[{"address":"10.0.0.0/8","description":"RFC 1918"}],"exclude_office_ips":true,"fallback_domains":[{"suffix":"intranet"}],"dns_search_suffixes":[{"suffix":"corp.example.com"}],"register_interface_ip_with_dns":true,"sccm_vpn_boundary_support":false,"enable_netbt":false,"uninstall_protection":false,"enable_device_credential_authentication":false,"tunnel_protocol":"wireguard"},"success":true,"errors":[],"messages":[]}`
+
+// gateway_unique_id is the account ID, and no write changes it, so a plan
+// must keep it from state instead of showing "(known after apply)" (GH-7456).
+func TestModifyPlanKeepsGatewayUniqueIDFromState(t *testing.T) {
+	ctx := context.Background()
+	s := ResourceSchema(ctx)
+
+	env := ZeroTrustDeviceCustomProfileResultEnvelope{}
+	if err := apijson.Unmarshal([]byte(customProfileResponse), &env); err != nil {
+		t.Fatalf("unmarshal response: %v", err)
+	}
+	stateModel := env.Result
+	stateModel.AccountID = types.StringValue("0da42c8d2132a9ddaf714f9e7c920711")
+	stateModel.ID = stateModel.PolicyID
+
+	// The framework marks every computed attribute unknown once anything in
+	// the plan differs from state.
+	planModel := stateModel
+	planModel.CaptivePortal = types.Float64Value(300)
+	planModel.GatewayUniqueID = types.StringUnknown()
+
+	state := tfsdk.State{Schema: s}
+	if diags := state.Set(ctx, &stateModel); diags.HasError() {
+		t.Fatalf("set state: %v", diags)
+	}
+	plan := tfsdk.Plan{Schema: s}
+	if diags := plan.Set(ctx, &planModel); diags.HasError() {
+		t.Fatalf("set plan: %v", diags)
+	}
+
+	resp := &resource.ModifyPlanResponse{Plan: plan}
+	(&ZeroTrustDeviceCustomProfileResource{}).ModifyPlan(ctx, resource.ModifyPlanRequest{
+		Config: tfsdk.Config{Schema: s, Raw: plan.Raw},
+		Plan:   plan,
+		State:  state,
+	}, resp)
+	if resp.Diagnostics.HasError() {
+		t.Fatalf("ModifyPlan: %v", resp.Diagnostics)
+	}
+
+	var got types.String
+	if diags := resp.Plan.GetAttribute(ctx, path.Root("gateway_unique_id"), &got); diags.HasError() {
+		t.Fatalf("get gateway_unique_id: %v", diags)
+	}
+	if got.IsUnknown() || got.ValueString() != "0da42c8d2132a9ddaf714f9e7c920711" {
+		t.Fatalf("gateway_unique_id = %s, want the state value", got)
 	}
 }

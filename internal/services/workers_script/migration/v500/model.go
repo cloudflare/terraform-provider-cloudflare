@@ -220,11 +220,16 @@ type TargetAnnotationsModel struct {
 }
 
 type TargetBindingsOutboundModel struct {
-	Params *[]types.String                    `tfsdk:"params"`
-	Worker *TargetBindingsOutboundWorkerModel `tfsdk:"worker"`
+	Params *[]*TargetBindingsOutboundParamsModel `tfsdk:"params"`
+	Worker *TargetBindingsOutboundWorkerModel    `tfsdk:"worker"`
+}
+
+type TargetBindingsOutboundParamsModel struct {
+	Name types.String `tfsdk:"name"`
 }
 
 type TargetBindingsOutboundWorkerModel struct {
+	Entrypoint  types.String `tfsdk:"entrypoint"`
 	Environment types.String `tfsdk:"environment"`
 	Service     types.String `tfsdk:"service"`
 }
@@ -318,11 +323,19 @@ type TargetMigrationsStepsModel struct {
 }
 
 type TargetObservabilityModel struct {
-	Enabled          types.Bool                      `tfsdk:"enabled"`
-	HeadSamplingRate types.Float64                   `tfsdk:"head_sampling_rate"`
-	Issues           *TargetObservabilityIssuesModel `tfsdk:"issues"`
-	Logs             *TargetObservabilityLogsModel   `tfsdk:"logs"`
-	Traces           *TargetObservabilityTracesModel `tfsdk:"traces"`
+	Enabled           types.Bool                      `tfsdk:"enabled"`
+	Agents            *TargetObservabilityAgentsModel `tfsdk:"agents"`
+	HeadSamplingRate  types.Float64                   `tfsdk:"head_sampling_rate"`
+	Issues            *TargetObservabilityIssuesModel `tfsdk:"issues"`
+	Logs              *TargetObservabilityLogsModel   `tfsdk:"logs"`
+	RedactQueryString types.Bool                      `tfsdk:"redact_query_string"`
+	Traces            *TargetObservabilityTracesModel `tfsdk:"traces"`
+}
+
+type TargetObservabilityAgentsModel struct {
+	Enabled          types.Bool    `tfsdk:"enabled"`
+	HeadSamplingRate types.Float64 `tfsdk:"head_sampling_rate"`
+	Persist          types.Bool    `tfsdk:"persist"`
 }
 
 type TargetObservabilityIssuesModel struct {

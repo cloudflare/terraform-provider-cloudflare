@@ -202,10 +202,15 @@ func (r *WorkerVersionResource) Create(ctx context.Context, req resource.CreateR
 			if bindingsList[i].DatabaseID.IsUnknown() {
 				bindingsList[i].DatabaseID = types.StringNull()
 			}
+			if bindingsList[i].Environment.IsUnknown() {
+				bindingsList[i].Environment = types.StringNull()
+			}
 		}
 		data.Bindings, diags = customfield.NewObjectList(ctx, bindingsList)
 		resp.Diagnostics.Append(diags...)
 	}
+	data.Bindings, diags = RestoreInheritBindings(ctx, data.Bindings, planBindings)
+	resp.Diagnostics.Append(diags...)
 
 	if data.Modules != nil && planModules != nil {
 		apiModuleNameMap := make(map[string]*WorkerVersionModulesModel)
@@ -267,9 +272,10 @@ func (r *WorkerVersionResource) Create(ctx context.Context, req resource.CreateR
 
 // This resource is immutable at the API level, but can be updated "in-place" if
 // the only changes are to provider-only attributes (namely the content_file
-// module attribute). Allowing "in-place" updates to these attributes makes it
-// possible to import this resource without destroying and re-creating it in the
-// process.
+// module attribute) or between equivalent placement forms (such as the short
+// form an import reads and the long form in config). Allowing "in-place"
+// updates to these attributes makes it possible to import this resource
+// without destroying and re-creating it in the process.
 func (r *WorkerVersionResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
 	var plan *WorkerVersionModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
@@ -277,9 +283,11 @@ func (r *WorkerVersionResource) Update(ctx context.Context, req resource.UpdateR
 		return
 	}
 	// Computed properties are marked as unknown in the plan and can't be copied
-	// to state. The modules attribute is the only attribute that can be updated
-	// in-place, so we only copy that attribute to state.
+	// to state. Only modules and an equivalent placement (see
+	// RequiresReplaceIfPlacementChanged) can be updated in-place, so we only
+	// copy those attributes to state.
 	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("modules"), plan.Modules)...)
+	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("placement"), plan.Placement)...)
 }
 
 func (r *WorkerVersionResource) Read(ctx context.Context, req resource.ReadRequest, resp *resource.ReadResponse) {
@@ -325,6 +333,11 @@ func (r *WorkerVersionResource) Read(ctx context.Context, req resource.ReadReque
 		return
 	}
 	bytes, _ := io.ReadAll(res.Body)
+	bytes, err = ReorderResponseBindingsToMatchState(bytes, data.Bindings)
+	if err != nil {
+		resp.Diagnostics.AddError("failed to reorder response bindings", err.Error())
+		return
+	}
 	err = apijson.Unmarshal(bytes, &env)
 	if err != nil {
 		resp.Diagnostics.AddError("failed to deserialize http request", err.Error())
@@ -392,12 +405,15 @@ func (r *WorkerVersionResource) Read(ctx context.Context, req resource.ReadReque
 		state.Bindings,
 	)
 	resp.Diagnostics.Append(diags...)
+	data.Bindings, diags = RestoreInheritBindings(ctx, data.Bindings, state.Bindings)
+	resp.Diagnostics.Append(diags...)
 	data.Bindings, diags = SortRefreshedBindingsToMatchPrevious(
 		ctx,
 		data.Bindings,
 		state.Bindings,
 	)
 	resp.Diagnostics.Append(diags...)
+	data.Placement = KeepEquivalentPlacement(state.Placement, data.Placement)
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }

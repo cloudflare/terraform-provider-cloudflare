@@ -21,10 +21,22 @@ resource "cloudflare_zero_trust_access_application" "%[1]s" {
     {
       type      = "worker"
       worker_id = cloudflare_worker.%[1]s.id
+      overrides = [
+        {
+          path_pattern = "/health/*"
+          behavior     = "public"
+        }
+      ]
     },
     {
       type      = "preview_worker"
       worker_id = cloudflare_worker.%[1]s.id
+      overrides = [
+        {
+          path_pattern = "/ready"
+          behavior     = "public"
+        }
+      ]
     }
   ]
 }

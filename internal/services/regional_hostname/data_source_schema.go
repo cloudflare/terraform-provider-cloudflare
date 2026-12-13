@@ -17,6 +17,8 @@ func DataSourceSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: schemata.Description{
 			Scopes: []string{
+				"DLS: Read",
+				"DLS: Write",
 				"DNS Read",
 				"DNS Write",
 			},

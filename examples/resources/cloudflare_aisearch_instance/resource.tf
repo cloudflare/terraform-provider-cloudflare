@@ -22,6 +22,7 @@ resource "cloudflare_ai_search_instance" "example_ai_search_instance" {
     vector = true
   }
   indexing_options = {
+    file_summary = true
     keyword_tokenizer = "porter"
     use_ocr = true
   }
@@ -69,6 +70,10 @@ resource "cloudflare_ai_search_instance" "example_ai_search_instance" {
   score_threshold = 0
   source = "source"
   source_params = {
+    d1 = {
+      query = "x"
+      template = "labelled"
+    }
     exclude_items = ["/admin/**", "/private/**", "**\\temp\\**"]
     include_items = ["/blog/**", "/docs/**/*.html", "**\\blog\\**.html"]
     prefix = "prefix"
@@ -83,6 +88,7 @@ resource "cloudflare_ai_search_instance" "example_ai_search_instance" {
         source = "all"
       }
       parse_options = {
+        browser_rendering_wait_until = "load"
         content_selector = [{
           path = "**/blog/**"
           selector = "article div.post-body"

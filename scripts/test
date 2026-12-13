@@ -7,5 +7,31 @@ cd "$(dirname "$0")/.."
 # Mark the necessary Go modules as private to avoid Go's proxy
 export GOPRIVATE="${GOPRIVATE:+$GOPRIVATE,}github.com/cloudflare/cloudflare-go,github.com/gitlab.cfdata.org/cloudflare/sdks/cloudflare-go"
 
+# Arguments that start with ./ or the module path, or contain /..., are
+# packages. ./ paths are relative to the repository root. Everything else is
+# passed to go test as a flag, and go test hands everything after -args to
+# the test binary. With no packages, every package runs. Give a flag value
+# that looks like a package with =, such as -coverprofile=./cover.out.
+module=github.com/cloudflare/terraform-provider-cloudflare
+packages=()
+flags=()
+binary_args=false
+for arg in "$@"; do
+  if [ "$binary_args" = false ]; then
+    case "$arg" in
+      -args | --args) binary_args=true ;;
+      -*) ;;
+      ./* | "$module" | "$module"/* | */...*) packages+=("$arg"); continue ;;
+    esac
+  fi
+  flags+=("$arg")
+done
+if [ "${#packages[@]}" -eq 0 ]; then
+  if [ "$#" -gt 0 ]; then
+    echo "==> No packages given, so every package runs. Start package paths with ./ to narrow the run." >&2
+  fi
+  packages=(./...)
+fi
+
 echo "==> Running tests"
-go test -v ./... "$@"
+go test -v "${packages[@]}" ${flags[@]+"${flags[@]}"}

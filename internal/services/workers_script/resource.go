@@ -17,7 +17,6 @@ import (
 	"github.com/cloudflare/cloudflare-go/v7/option"
 	"github.com/cloudflare/cloudflare-go/v7/workers"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/apijson"
-	"github.com/cloudflare/terraform-provider-cloudflare/internal/customfield"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/importpath"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/logging"
 	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
@@ -81,6 +80,10 @@ func (r *WorkersScriptResource) Create(ctx context.Context, req resource.CreateR
 	}
 
 	planMigrations := data.Migrations
+	resp.Diagnostics.Append(r.setUploadMigrations(ctx, data)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
 
 	var assets *WorkersScriptMetadataAssetsModel
 	if data.Assets != nil {
@@ -187,6 +190,10 @@ func (r *WorkersScriptResource) Update(ctx context.Context, req resource.UpdateR
 	}
 
 	planMigrations := data.Migrations
+	resp.Diagnostics.Append(r.setUploadMigrations(ctx, data)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
 
 	var assets *WorkersScriptMetadataAssetsModel
 	if data.Assets != nil {
@@ -354,6 +361,7 @@ func (r *WorkersScriptResource) Read(ctx context.Context, req resource.ReadReque
 	}
 
 	copier.CopyWithOption(&data.WorkersScriptMetadataModel, &metadata.Result, copier.Option{IgnoreEmpty: true, DeepCopy: true})
+	normalizeObservabilityDefaults(data.Observability, state.Observability)
 
 	// restore any secret_text `text` values from state since they aren't returned by the API
 	var diags diag.Diagnostics
@@ -376,18 +384,23 @@ func (r *WorkersScriptResource) Read(ctx context.Context, req resource.ReadReque
 	data.Annotations = state.Annotations
 
 	// fetch the script content
-	scriptContentRes, err := r.client.Workers.Scripts.Content.Get(
+	// Capture the raw response: Read needs status, headers, and the multipart body,
+	// independently of the SDK's generated content return type.
+	var scriptContentRes *http.Response
+	_, err = r.client.Workers.Scripts.Content.Get(
 		ctx,
 		data.ScriptName.ValueString(),
 		workers.ScriptContentGetParams{
 			AccountID: cloudflare.F(accountId),
 		},
+		option.WithResponseBodyInto(&scriptContentRes),
 		option.WithMiddleware(logging.Middleware(ctx)),
 	)
 	if err != nil {
 		resp.Diagnostics.AddError("failed to make http request", err.Error())
 		return
 	}
+	defer scriptContentRes.Body.Close()
 	switch scriptContentRes.StatusCode {
 	case http.StatusOK:
 		var content string
@@ -566,10 +579,8 @@ func (r *WorkersScriptResource) Read(ctx context.Context, req resource.ReadReque
 		return
 	}
 
-	// If the API returned an empty object for `placement`, treat it as null
-	if data.Placement.Attributes()["mode"].IsNull() {
-		data.Placement = data.Placement.NullValue(ctx).(customfield.NestedObject[WorkersScriptMetadataPlacementModel])
-	}
+	// The settings GET returns placement targets as IDs, so take placement from the services GET
+	data.Placement = placementFromService(ctx, service.Result.DefaultEnvironment.Script)
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }

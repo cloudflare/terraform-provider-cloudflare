@@ -28,6 +28,7 @@ func (m ZoneSettingModel) MarshalJSON() (data []byte, err error) {
 	return apijson.MarshalRoot(m)
 }
 
+// A few settings need the whole value on update. See custom.go.
 func (m ZoneSettingModel) MarshalJSONForUpdate(state ZoneSettingModel) (data []byte, err error) {
-	return apijson.MarshalForPatch(m, state)
+	return marshalJSONForUpdate(m, state)
 }

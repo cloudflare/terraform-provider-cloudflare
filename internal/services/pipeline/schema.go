@@ -58,6 +58,10 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 			"modified_at": schema.StringAttribute{
 				Computed: true,
 			},
+			"outdated": schema.BoolAttribute{
+				Description: "Indicates that a stream or sink has a newer version than the one this pipeline uses. Update Pipeline Tables moves the pipeline to the latest versions.",
+				Computed:    true,
+			},
 			"status": schema.StringAttribute{
 				Description: "Indicates the current status of the Pipeline.",
 				Computed:    true,

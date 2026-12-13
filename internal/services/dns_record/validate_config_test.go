@@ -24,6 +24,66 @@ func nullObject(objectType tftypes.Object, values map[string]tftypes.Value) tfty
 	return tftypes.NewValue(objectType, attrs)
 }
 
+// The API accepts "@" and relative names and stores the FQDN, so a relative
+// name gets a warning, not an error.
+func TestDNSRecordValidateConfig_RelativeNameWarning(t *testing.T) {
+	t.Parallel()
+
+	ctx := context.Background()
+	schema := dns_record.ResourceSchema(ctx)
+	configType, ok := schema.Type().TerraformType(ctx).(tftypes.Object)
+	if !ok {
+		t.Fatalf("DNS record schema type is %T, want tftypes.Object", schema.Type().TerraformType(ctx))
+	}
+	str := func(v interface{}) tftypes.Value { return tftypes.NewValue(tftypes.String, v) }
+
+	for _, tt := range []struct {
+		name        string
+		value       tftypes.Value
+		wantWarning bool
+	}{
+		{"apex_alias", str("@"), true},
+		{"empty", str(""), true},
+		{"single_label", str("www"), true},
+		{"wildcard_label", str("*"), true},
+		{"fqdn", str("www.example.com"), false},
+		{"apex_fqdn", str("example.com"), false},
+		{"fqdn_trailing_dot", str("www.example.com."), false},
+		{"unknown", str(tftypes.UnknownValue), false},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			config := tfsdk.Config{Schema: schema, Raw: nullObject(configType, map[string]tftypes.Value{
+				"zone_id": str("zone-id"),
+				"name":    tt.value,
+				"type":    str("A"),
+				"content": str("192.0.2.1"),
+				"ttl":     tftypes.NewValue(tftypes.Number, 1),
+			})}
+
+			response := &resource.ValidateConfigResponse{}
+			resourceUnderTest, ok := dns_record.NewResource().(resource.ResourceWithValidateConfig)
+			if !ok {
+				t.Fatal("DNS record resource does not implement ValidateConfig")
+			}
+			resourceUnderTest.ValidateConfig(ctx, resource.ValidateConfigRequest{Config: config}, response)
+
+			if response.Diagnostics.HasError() {
+				t.Fatalf("relative names must not be errors: %v", response.Diagnostics)
+			}
+			warnings := response.Diagnostics.Warnings()
+			if (len(warnings) > 0) != tt.wantWarning {
+				t.Fatalf("warnings = %v, want warning = %v", warnings, tt.wantWarning)
+			}
+			for _, d := range warnings {
+				withPath, ok := d.(interface{ Path() path.Path })
+				if !ok || !withPath.Path().Equal(path.Root("name")) {
+					t.Errorf("warning %q is not on name", d.Summary())
+				}
+			}
+		})
+	}
+}
+
 func TestDNSRecordValidateConfig_ContentRequired(t *testing.T) {
 	t.Parallel()
 
