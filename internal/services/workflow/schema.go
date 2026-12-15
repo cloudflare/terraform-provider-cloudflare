@@ -26,7 +26,6 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: schemata.Description{
 			Scopes: []string{
-				"Granular Workers Scripts Read",
 				"Individual Workers Admin",
 				"Individual Workers Content Read-Only",
 				"Individual Workers Editor",

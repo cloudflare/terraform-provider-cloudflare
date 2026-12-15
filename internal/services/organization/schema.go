@@ -111,6 +111,9 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 							"account_mobility": schema.StringAttribute{
 								Computed: true,
 							},
+							"enterprise_account_creation": schema.StringAttribute{
+								Computed: true,
+							},
 							"enterprise_capability": schema.StringAttribute{
 								Computed: true,
 							},

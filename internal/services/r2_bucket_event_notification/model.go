@@ -16,8 +16,8 @@ type R2BucketEventNotificationModel struct {
 	BucketName   types.String                            `tfsdk:"bucket_name" path:"bucket_name,required"`
 	QueueID      types.String                            `tfsdk:"queue_id" path:"queue_id,required"`
 	Rules        *[]*R2BucketEventNotificationRulesModel `tfsdk:"rules" json:"rules,required"`
+	Jurisdiction types.String                            `tfsdk:"jurisdiction" header:"cf-r2-jurisdiction,computed_optional"`
 	QueueName    types.String                            `tfsdk:"queue_name" json:"queueName,computed"`
-	Jurisdiction types.String                            `tfsdk:"jurisdiction" json:"-,computed_optional,no_refresh"`
 }
 
 func (m R2BucketEventNotificationModel) MarshalJSON() (data []byte, err error) {

@@ -8,10 +8,10 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/cloudflare/cloudflare-go/v7"
-	"github.com/cloudflare/cloudflare-go/v7/accounts"
-	"github.com/cloudflare/cloudflare-go/v7/option"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/apijson"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/accounts"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/option"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/importpath"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/logging"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -155,61 +155,19 @@ func (r *AccountSubscriptionResource) Read(ctx context.Context, req resource.Rea
 		return
 	}
 
-	// Store the account ID for later use
-	accountID := data.AccountID.ValueString()
 	subscriptionID := data.ID.ValueString()
-
-	res := new(http.Response)
-	// Define a custom response envelope for list response
-	type SubscriptionListResponse struct {
-		Result  []AccountSubscriptionModel `json:"result"`
-		Success bool                       `json:"success"`
-	}
-
-	listResponse := &SubscriptionListResponse{}
-	_, err := r.client.Accounts.Subscriptions.Get(
-		ctx,
-		accounts.SubscriptionGetParams{
-			AccountID: cloudflare.F(accountID),
-		},
-		option.WithResponseBodyInto(&res),
-		option.WithMiddleware(logging.Middleware(ctx)),
-	)
-	if res != nil && res.StatusCode == 404 {
-		resp.Diagnostics.AddWarning("Resource not found", "The resource was not found on the server and will be removed from state.")
-		resp.State.RemoveResource(ctx)
-		return
-	}
+	subscription, err := r.findSubscription(ctx, data.AccountID.ValueString(), subscriptionID)
 	if err != nil {
-		resp.Diagnostics.AddError("failed to make http request", err.Error())
+		resp.Diagnostics.AddError("Failed to read subscription", err.Error())
 		return
 	}
-	bytes, _ := io.ReadAll(res.Body)
-	err = apijson.Unmarshal(bytes, &listResponse)
-	if err != nil {
-		resp.Diagnostics.AddError("failed to deserialize http request", err.Error())
-		return
-	}
-	// Find the subscription with matching ID
-	found := false
-	for _, subscription := range listResponse.Result {
-		if subscription.ID.ValueString() == subscriptionID {
-			// Found the subscription, update the data
-
-			*data = subscription
-
-			// Ensure account ID is set correctly
-			data.AccountID = types.StringValue(accountID)
-
-			found = true
-			break
-		}
-	}
-
-	if !found && subscriptionID != "" {
+	if subscription == nil && subscriptionID != "" {
 		resp.Diagnostics.AddWarning("Resource not found", "The subscription with ID "+subscriptionID+" was not found and will be removed from state.")
 		resp.State.RemoveResource(ctx)
 		return
+	}
+	if subscription != nil {
+		data = subscription
 	}
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
@@ -241,8 +199,6 @@ func (r *AccountSubscriptionResource) Delete(ctx context.Context, req resource.D
 }
 
 func (r *AccountSubscriptionResource) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
-	var data = new(AccountSubscriptionModel)
-
 	path_account_id := ""
 	path_subscription_id := ""
 
@@ -257,59 +213,76 @@ func (r *AccountSubscriptionResource) ImportState(ctx context.Context, req resou
 		return
 	}
 
-	data.AccountID = types.StringValue(path_account_id)
-	data.ID = types.StringValue(path_subscription_id)
-
-	res := new(http.Response)
-	// Define a custom response envelope for list response
-	type SubscriptionListResponse struct {
-		Result  []AccountSubscriptionModel `json:"result"`
-		Success bool                       `json:"success"`
-	}
-
-	listResponse := &SubscriptionListResponse{}
-	_, err := r.client.Accounts.Subscriptions.Get(
-		ctx,
-		accounts.SubscriptionGetParams{
-			AccountID: cloudflare.F(data.AccountID.ValueString()),
-		},
-		option.WithResponseBodyInto(&res),
-		option.WithMiddleware(logging.Middleware(ctx)),
-	)
+	data, err := r.findSubscription(ctx, path_account_id, path_subscription_id)
 	if err != nil {
-		resp.Diagnostics.AddError("failed to make http request", err.Error())
+		resp.Diagnostics.AddError("Failed to read subscription for import", err.Error())
 		return
 	}
-	bytes, _ := io.ReadAll(res.Body)
-	err = apijson.Unmarshal(bytes, &listResponse)
-	if err != nil {
-		resp.Diagnostics.AddError("failed to deserialize http request", err.Error())
-		return
-	}
-	// Find the subscription with matching ID
-	found := false
-	for _, subscription := range listResponse.Result {
-		if subscription.ID.ValueString() == data.ID.ValueString() {
-			// Found the subscription, update the data
-			*data = subscription
-
-			// Ensure account ID is set correctly
-			data.AccountID = types.StringValue(path_account_id)
-
-			found = true
-			break
-		}
-	}
-
-	if !found {
+	if data == nil {
 		resp.Diagnostics.AddError(
 			"Subscription not found",
-			fmt.Sprintf("Subscription with ID %s not found in account %s", data.ID.ValueString(), data.AccountID.ValueString()),
+			fmt.Sprintf("Subscription with ID %s not found in account %s", path_subscription_id, path_account_id),
 		)
 		return
 	}
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
+}
+
+// findSubscription returns nil without an error only after exhausting the list.
+func (r *AccountSubscriptionResource) findSubscription(ctx context.Context, accountID, subscriptionID string) (*AccountSubscriptionModel, error) {
+	const perPage int64 = 50
+	var seen int64
+	for page := int64(1); ; page++ {
+		var res *http.Response
+		_, err := r.client.Accounts.Subscriptions.Get(ctx, accounts.SubscriptionGetParams{
+			AccountID: cloudflare.F(accountID),
+			Page:      cloudflare.F(page),
+			PerPage:   cloudflare.F(perPage),
+		}, option.WithResponseBodyInto(&res), option.WithMiddleware(logging.Middleware(ctx)))
+		if err != nil {
+			return nil, fmt.Errorf("fetch subscription page %d: %w", page, err)
+		}
+		body, err := io.ReadAll(res.Body)
+		res.Body.Close()
+		if err != nil {
+			return nil, fmt.Errorf("read subscription page %d: %w", page, err)
+		}
+		var result struct {
+			Result     []AccountSubscriptionModel `json:"result"`
+			Success    bool                       `json:"success"`
+			ResultInfo struct {
+				Page       int64  `json:"page"`
+				TotalCount *int64 `json:"total_count"`
+			} `json:"result_info"`
+		}
+		if err := apijson.Unmarshal(body, &result); err != nil {
+			return nil, fmt.Errorf("decode subscription page %d: %w", page, err)
+		}
+		if !result.Success {
+			return nil, fmt.Errorf("subscription page %d was unsuccessful", page)
+		}
+		if result.ResultInfo.Page != 0 && result.ResultInfo.Page != page {
+			return nil, fmt.Errorf("requested subscription page %d, received page %d", page, result.ResultInfo.Page)
+		}
+		for i := range result.Result {
+			if result.Result[i].ID.ValueString() == subscriptionID {
+				result.Result[i].AccountID = types.StringValue(accountID)
+				return &result.Result[i], nil
+			}
+		}
+		seen += int64(len(result.Result))
+		total := result.ResultInfo.TotalCount
+		if total != nil && *total >= 0 && seen >= *total {
+			return nil, nil
+		}
+		if len(result.Result) == 0 {
+			if total != nil && *total > seen {
+				return nil, fmt.Errorf("subscription page %d was empty after %d of %d results", page, seen, *total)
+			}
+			return nil, nil
+		}
+	}
 }
 
 func (r *AccountSubscriptionResource) ModifyPlan(_ context.Context, _ resource.ModifyPlanRequest, _ *resource.ModifyPlanResponse) {

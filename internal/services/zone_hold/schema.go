@@ -37,6 +37,8 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 				"DNS Write",
 				"Firewall Services Read",
 				"Firewall Services Write",
+				"Hostname Bindings Read",
+				"Hostname Bindings Write",
 				"Load Balancers Read",
 				"Load Balancers Write",
 				"Logs Read",

@@ -5,8 +5,8 @@ package ai_search_token
 import (
 	"context"
 
-	"github.com/cloudflare/cloudflare-go/v7"
-	"github.com/cloudflare/cloudflare-go/v7/ai_search"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/ai_search"
 	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"

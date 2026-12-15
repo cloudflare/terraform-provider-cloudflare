@@ -5,8 +5,8 @@ package ai_search_instance
 import (
 	"context"
 
-	"github.com/cloudflare/cloudflare-go/v7"
-	"github.com/cloudflare/cloudflare-go/v7/ai_search"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/ai_search"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/customfield"
 	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -57,6 +57,7 @@ type AISearchInstanceDataSourceModel struct {
 	Metadata             customfield.NestedObject[AISearchInstanceMetadataDataSourceModel]             `tfsdk:"metadata" json:"metadata,computed"`
 	PublicEndpointParams customfield.NestedObject[AISearchInstancePublicEndpointParamsDataSourceModel] `tfsdk:"public_endpoint_params" json:"public_endpoint_params,computed"`
 	RetrievalOptions     customfield.NestedObject[AISearchInstanceRetrievalOptionsDataSourceModel]     `tfsdk:"retrieval_options" json:"retrieval_options,computed"`
+	SearchForAgents      customfield.NestedObject[AISearchInstanceSearchForAgentsDataSourceModel]      `tfsdk:"search_for_agents" json:"search_for_agents,computed"`
 	SourceParams         customfield.NestedObject[AISearchInstanceSourceParamsDataSourceModel]         `tfsdk:"source_params" json:"source_params,computed"`
 	Filter               *AISearchInstanceFindOneByDataSourceModel                                     `tfsdk:"filter"`
 }
@@ -155,6 +156,12 @@ type AISearchInstanceRetrievalOptionsDataSourceModel struct {
 type AISearchInstanceRetrievalOptionsBoostByDataSourceModel struct {
 	Field     types.String `tfsdk:"field" json:"field,computed"`
 	Direction types.String `tfsdk:"direction" json:"direction,computed"`
+}
+
+type AISearchInstanceSearchForAgentsDataSourceModel struct {
+	Hostname types.String `tfsdk:"hostname" json:"hostname,computed"`
+	ZoneID   types.String `tfsdk:"zone_id" json:"zone_id,computed"`
+	ZoneName types.String `tfsdk:"zone_name" json:"zone_name,computed"`
 }
 
 type AISearchInstanceSourceParamsDataSourceModel struct {

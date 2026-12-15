@@ -68,6 +68,11 @@ resource "cloudflare_ai_search_instance" "example_ai_search_instance" {
   rewrite_model = "rewrite_model"
   rewrite_query = true
   score_threshold = 0
+  search_for_agents = {
+    hostname = "hostname"
+    zone_id = "zone_id"
+    zone_name = "zone_name"
+  }
   source = "source"
   source_params = {
     d1 = {

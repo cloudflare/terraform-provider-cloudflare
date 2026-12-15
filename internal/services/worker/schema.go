@@ -86,33 +86,6 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 					objectplanmodifier.UseStateForUnknown(),
 				},
 				Attributes: map[string]schema.Attribute{
-					"agents": schema.SingleNestedAttribute{
-						Description: "Agents observability settings for the Worker.",
-						Computed:    true,
-						Optional:    true,
-						CustomType:  customfield.NewNestedObjectType[WorkerObservabilityAgentsModel](ctx),
-						Attributes: map[string]schema.Attribute{
-							"enabled": schema.BoolAttribute{
-								Description: "Whether Agents observability is enabled for the Worker.",
-								Computed:    true,
-								Optional:    true,
-								Default:     booldefault.StaticBool(false),
-							},
-							"head_sampling_rate": schema.Float64Attribute{
-								Description: "The sampling rate for Agents observability. From 0 to 1 (1 = 100%, 0.1 = 10%).",
-								Computed:    true,
-								Optional:    true,
-								Default:     float64default.StaticFloat64(1),
-							},
-							"persist": schema.BoolAttribute{
-								Description: "Whether Agents observability data is persisted for the Worker.",
-								Computed:    true,
-								Optional:    true,
-								Default:     booldefault.StaticBool(true),
-							},
-						},
-						PlanModifiers: []planmodifier.Object{objectplanmodifier.UseNonNullStateForUnknown()},
-					},
 					"enabled": schema.BoolAttribute{
 						Description: "Whether observability is enabled for the Worker.",
 						Computed:    true,
@@ -339,33 +312,6 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 						Optional:    true,
 						CustomType:  customfield.NewNestedObjectType[WorkerPreviewsBaseConfigObservabilityModel](ctx),
 						Attributes: map[string]schema.Attribute{
-							"agents": schema.SingleNestedAttribute{
-								Description: "Agents observability settings for the Worker.",
-								Computed:    true,
-								Optional:    true,
-								CustomType:  customfield.NewNestedObjectType[WorkerPreviewsBaseConfigObservabilityAgentsModel](ctx),
-								Attributes: map[string]schema.Attribute{
-									"enabled": schema.BoolAttribute{
-										Description: "Whether Agents observability is enabled for the Worker.",
-										Computed:    true,
-										Optional:    true,
-										Default:     booldefault.StaticBool(false),
-									},
-									"head_sampling_rate": schema.Float64Attribute{
-										Description: "The sampling rate for Agents observability. From 0 to 1 (1 = 100%, 0.1 = 10%).",
-										Computed:    true,
-										Optional:    true,
-										Default:     float64default.StaticFloat64(1),
-									},
-									"persist": schema.BoolAttribute{
-										Description: "Whether Agents observability data is persisted for the Worker.",
-										Computed:    true,
-										Optional:    true,
-										Default:     booldefault.StaticBool(true),
-									},
-								},
-								PlanModifiers: []planmodifier.Object{objectplanmodifier.UseNonNullStateForUnknown()},
-							},
 							"enabled": schema.BoolAttribute{
 								Description: "Whether observability is enabled for the Worker.",
 								Computed:    true,

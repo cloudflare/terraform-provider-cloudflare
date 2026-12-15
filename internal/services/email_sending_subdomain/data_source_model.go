@@ -5,8 +5,8 @@ package email_sending_subdomain
 import (
 	"context"
 
-	"github.com/cloudflare/cloudflare-go/v7"
-	"github.com/cloudflare/cloudflare-go/v7/email_sending"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/email_sending"
 	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"

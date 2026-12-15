@@ -26,6 +26,20 @@ func DataSourceSchema(ctx context.Context) schema.Schema {
 				Description: "Name of the bucket.",
 				Required:    true,
 			},
+			"jurisdiction": schema.StringAttribute{
+				Description: `Available values: "default", "eu", "us", "fedramp", "fedramp-high".`,
+				Computed:    true,
+				Optional:    true,
+				Validators: []validator.String{
+					stringvalidator.OneOfCaseInsensitive(
+						"default",
+						"eu",
+						"us",
+						"fedramp",
+						"fedramp-high",
+					),
+				},
+			},
 			"rules": schema.ListNestedAttribute{
 				Computed:   true,
 				CustomType: customfield.NewNestedObjectListType[R2BucketLockRulesDataSourceModel](ctx),

@@ -8,9 +8,9 @@ import (
 	"time"
 
 	"github.com/cloudflare/cloudflare-go"
-	cloudflarev7 "github.com/cloudflare/cloudflare-go/v7"
-	"github.com/cloudflare/cloudflare-go/v7/hostnames"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/acctest"
+	cloudflarev7 "github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/hostnames"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/consts"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/utils"
 	"github.com/hashicorp/terraform-plugin-log/tflog"

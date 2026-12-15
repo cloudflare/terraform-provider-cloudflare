@@ -75,6 +75,10 @@ func DataSourceSchema(ctx context.Context) schema.Schema {
 							),
 						},
 					},
+					"search": schema.StringAttribute{
+						Description: "Search stores using a filter string, filtering across name.",
+						Optional:    true,
+					},
 				},
 			},
 		},

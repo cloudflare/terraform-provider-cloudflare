@@ -215,8 +215,24 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 						Optional:    true,
 						ElementType: types.StringType,
 					},
+					"system_extensions": schema.ListNestedAttribute{
+						Description: "System extensions that count as antivirus software. The check passes if any listed system extension is activated and enabled. macOS only, and required when the rule matches the `mac` platform.",
+						Optional:    true,
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"bundle_id": schema.StringAttribute{
+									Description: "The bundle identifier of the system extension.",
+									Required:    true,
+								},
+								"team_id": schema.StringAttribute{
+									Description: "The Apple Developer Team ID that signed the system extension.",
+									Required:    true,
+								},
+							},
+						},
+					},
 					"update_window_days": schema.Float64Attribute{
-						Description: "Number of days that the antivirus should be updated within.",
+						Description: "Number of days that the antivirus should be updated within. Windows only.",
 						Optional:    true,
 					},
 					"compliance_status": schema.StringAttribute{

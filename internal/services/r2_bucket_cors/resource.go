@@ -8,11 +8,10 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/cloudflare/cloudflare-go/v7"
-	"github.com/cloudflare/cloudflare-go/v7/option"
-	"github.com/cloudflare/cloudflare-go/v7/r2"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/apijson"
-	"github.com/cloudflare/terraform-provider-cloudflare/internal/consts"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/option"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/r2"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/logging"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 )
@@ -62,6 +61,14 @@ func (r *R2BucketCORSResource) Create(ctx context.Context, req resource.CreateRe
 		return
 	}
 
+	params := r2.BucketCORSUpdateParams{
+		AccountID: cloudflare.F(data.AccountID.ValueString()),
+	}
+
+	if !data.Jurisdiction.IsNull() && !data.Jurisdiction.IsUnknown() {
+		params.CfR2Jurisdiction = cloudflare.F(r2.BucketCORSUpdateParamsCfR2Jurisdiction(data.Jurisdiction.ValueString()))
+	}
+
 	dataBytes, err := data.MarshalJSON()
 	if err != nil {
 		resp.Diagnostics.AddError("failed to serialize http request", err.Error())
@@ -72,10 +79,7 @@ func (r *R2BucketCORSResource) Create(ctx context.Context, req resource.CreateRe
 	_, err = r.client.R2.Buckets.CORS.Update(
 		ctx,
 		data.BucketName.ValueString(),
-		r2.BucketCORSUpdateParams{
-			AccountID: cloudflare.F(data.AccountID.ValueString()),
-		},
-		option.WithHeader(consts.R2JurisdictionHTTPHeaderName, data.Jurisdiction.ValueString()),
+		params,
 		option.WithRequestBody("application/json", dataBytes),
 		option.WithResponseBodyInto(&res),
 		option.WithMiddleware(logging.Middleware(ctx)),
@@ -112,6 +116,14 @@ func (r *R2BucketCORSResource) Update(ctx context.Context, req resource.UpdateRe
 		return
 	}
 
+	params := r2.BucketCORSUpdateParams{
+		AccountID: cloudflare.F(data.AccountID.ValueString()),
+	}
+
+	if !data.Jurisdiction.IsNull() && !data.Jurisdiction.IsUnknown() {
+		params.CfR2Jurisdiction = cloudflare.F(r2.BucketCORSUpdateParamsCfR2Jurisdiction(data.Jurisdiction.ValueString()))
+	}
+
 	dataBytes, err := data.MarshalJSONForUpdate(*state)
 	if err != nil {
 		resp.Diagnostics.AddError("failed to serialize http request", err.Error())
@@ -122,10 +134,7 @@ func (r *R2BucketCORSResource) Update(ctx context.Context, req resource.UpdateRe
 	_, err = r.client.R2.Buckets.CORS.Update(
 		ctx,
 		data.BucketName.ValueString(),
-		r2.BucketCORSUpdateParams{
-			AccountID: cloudflare.F(data.AccountID.ValueString()),
-		},
-		option.WithHeader(consts.R2JurisdictionHTTPHeaderName, data.Jurisdiction.ValueString()),
+		params,
 		option.WithRequestBody("application/json", dataBytes),
 		option.WithResponseBodyInto(&res),
 		option.WithMiddleware(logging.Middleware(ctx)),
@@ -154,15 +163,20 @@ func (r *R2BucketCORSResource) Read(ctx context.Context, req resource.ReadReques
 		return
 	}
 
+	params := r2.BucketCORSGetParams{
+		AccountID: cloudflare.F(data.AccountID.ValueString()),
+	}
+
+	if !data.Jurisdiction.IsNull() && !data.Jurisdiction.IsUnknown() {
+		params.CfR2Jurisdiction = cloudflare.F(r2.BucketCORSGetParamsCfR2Jurisdiction(data.Jurisdiction.ValueString()))
+	}
+
 	res := new(http.Response)
 	env := R2BucketCORSResultEnvelope{*data}
 	_, err := r.client.R2.Buckets.CORS.Get(
 		ctx,
 		data.BucketName.ValueString(),
-		r2.BucketCORSGetParams{
-			AccountID: cloudflare.F(data.AccountID.ValueString()),
-		},
-		option.WithHeader(consts.R2JurisdictionHTTPHeaderName, data.Jurisdiction.ValueString()),
+		params,
 		option.WithResponseBodyInto(&res),
 		option.WithMiddleware(logging.Middleware(ctx)),
 	)
@@ -195,13 +209,18 @@ func (r *R2BucketCORSResource) Delete(ctx context.Context, req resource.DeleteRe
 		return
 	}
 
+	params := r2.BucketCORSDeleteParams{
+		AccountID: cloudflare.F(data.AccountID.ValueString()),
+	}
+
+	if !data.Jurisdiction.IsNull() && !data.Jurisdiction.IsUnknown() {
+		params.CfR2Jurisdiction = cloudflare.F(r2.BucketCORSDeleteParamsCfR2Jurisdiction(data.Jurisdiction.ValueString()))
+	}
+
 	_, err := r.client.R2.Buckets.CORS.Delete(
 		ctx,
 		data.BucketName.ValueString(),
-		r2.BucketCORSDeleteParams{
-			AccountID: cloudflare.F(data.AccountID.ValueString()),
-		},
-		option.WithHeader(consts.R2JurisdictionHTTPHeaderName, data.Jurisdiction.ValueString()),
+		params,
 		option.WithMiddleware(logging.Middleware(ctx)),
 	)
 	if err != nil {

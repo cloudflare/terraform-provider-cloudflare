@@ -21,8 +21,11 @@ resource "cloudflare_load_balancer_pool" "example_load_balancer_pool" {
   load_shedding = {
     default_percent = 0
     default_policy = "random"
+    mode = "dynamic"
+    scaling_factor = 1
     session_percent = 0
     session_policy = "hash"
+    target_load = 0
   }
   longitude = 0
   minimum_origins = 0

@@ -15,5 +15,10 @@ func TestZeroTrustTunnelCloudflaredConfigDataSourceModelSchemaParity(t *testing.
 	model := (*zero_trust_tunnel_cloudflared_config.ZeroTrustTunnelCloudflaredConfigDataSourceModel)(nil)
 	schema := zero_trust_tunnel_cloudflared_config.DataSourceSchema(context.TODO())
 	errs := test_helpers.ValidateDataSourceModelSchemaIntegrity(model, schema)
+	// match_sni_to_host is the custom alias of match_sn_ito_host (match_sni_to_host.go).
+	errs.Ignore(t,
+		".@ZeroTrustTunnelCloudflaredConfigDataSourceModel.config.@ZeroTrustTunnelCloudflaredConfigConfigDataSourceModel.origin_request.@ZeroTrustTunnelCloudflaredConfigConfigOriginRequestDataSourceModel.match_sni_to_host",
+		".@ZeroTrustTunnelCloudflaredConfigDataSourceModel.config.@ZeroTrustTunnelCloudflaredConfigConfigDataSourceModel.ingress.[].@ZeroTrustTunnelCloudflaredConfigConfigIngressDataSourceModel.origin_request.@ZeroTrustTunnelCloudflaredConfigConfigIngressOriginRequestDataSourceModel.match_sni_to_host",
+	)
 	errs.Report(t)
 }

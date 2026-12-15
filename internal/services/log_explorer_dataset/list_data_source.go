@@ -3,8 +3,8 @@ package log_explorer_dataset
 import (
 	"context"
 	"fmt"
-	"github.com/cloudflare/cloudflare-go/v7"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/apijson"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/customfield"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"

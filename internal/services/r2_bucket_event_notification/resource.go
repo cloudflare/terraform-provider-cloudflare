@@ -8,11 +8,10 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/cloudflare/cloudflare-go/v7"
-	"github.com/cloudflare/cloudflare-go/v7/option"
-	"github.com/cloudflare/cloudflare-go/v7/r2"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/apijson"
-	"github.com/cloudflare/terraform-provider-cloudflare/internal/consts"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/option"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/r2"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/logging"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 )
@@ -62,6 +61,14 @@ func (r *R2BucketEventNotificationResource) Create(ctx context.Context, req reso
 		return
 	}
 
+	params := r2.BucketEventNotificationUpdateParams{
+		AccountID: cloudflare.F(data.AccountID.ValueString()),
+	}
+
+	if !data.Jurisdiction.IsNull() && !data.Jurisdiction.IsUnknown() {
+		params.CfR2Jurisdiction = cloudflare.F(r2.BucketEventNotificationUpdateParamsCfR2Jurisdiction(data.Jurisdiction.ValueString()))
+	}
+
 	dataBytes, err := data.MarshalJSON()
 	if err != nil {
 		resp.Diagnostics.AddError("failed to serialize http request", err.Error())
@@ -73,10 +80,7 @@ func (r *R2BucketEventNotificationResource) Create(ctx context.Context, req reso
 		ctx,
 		data.BucketName.ValueString(),
 		data.QueueID.ValueString(),
-		r2.BucketEventNotificationUpdateParams{
-			AccountID: cloudflare.F(data.AccountID.ValueString()),
-		},
-		option.WithHeader(consts.R2JurisdictionHTTPHeaderName, data.Jurisdiction.ValueString()),
+		params,
 		option.WithRequestBody("application/json", dataBytes),
 		option.WithResponseBodyInto(&res),
 		option.WithMiddleware(logging.Middleware(ctx)),
@@ -117,6 +121,14 @@ func (r *R2BucketEventNotificationResource) Update(ctx context.Context, req reso
 		return
 	}
 
+	params := r2.BucketEventNotificationUpdateParams{
+		AccountID: cloudflare.F(data.AccountID.ValueString()),
+	}
+
+	if !data.Jurisdiction.IsNull() && !data.Jurisdiction.IsUnknown() {
+		params.CfR2Jurisdiction = cloudflare.F(r2.BucketEventNotificationUpdateParamsCfR2Jurisdiction(data.Jurisdiction.ValueString()))
+	}
+
 	if data.AccountID == state.AccountID &&
 		data.BucketName == state.BucketName &&
 		data.Jurisdiction == state.Jurisdiction &&
@@ -130,14 +142,15 @@ func (r *R2BucketEventNotificationResource) Update(ctx context.Context, req reso
 
 	// To make this compatible with R2's event notification API, the
 	// existing configuration must be deleted first before applying the plan
+	deleteParams := r2.BucketEventNotificationDeleteParams{AccountID: cloudflare.F(data.AccountID.ValueString())}
+	if !data.Jurisdiction.IsNull() && !data.Jurisdiction.IsUnknown() {
+		deleteParams.CfR2Jurisdiction = cloudflare.F(r2.BucketEventNotificationDeleteParamsCfR2Jurisdiction(data.Jurisdiction.ValueString()))
+	}
 	_, err := r.client.R2.Buckets.EventNotifications.Delete(
 		ctx,
 		data.BucketName.ValueString(),
 		data.QueueID.ValueString(),
-		r2.BucketEventNotificationDeleteParams{
-			AccountID: cloudflare.F(data.AccountID.ValueString()),
-		},
-		option.WithHeader(consts.R2JurisdictionHTTPHeaderName, data.Jurisdiction.ValueString()),
+		deleteParams,
 		option.WithMiddleware(logging.Middleware(ctx)),
 	)
 	if err != nil {
@@ -157,10 +170,7 @@ func (r *R2BucketEventNotificationResource) Update(ctx context.Context, req reso
 		ctx,
 		data.BucketName.ValueString(),
 		data.QueueID.ValueString(),
-		r2.BucketEventNotificationUpdateParams{
-			AccountID: cloudflare.F(data.AccountID.ValueString()),
-		},
-		option.WithHeader(consts.R2JurisdictionHTTPHeaderName, data.Jurisdiction.ValueString()),
+		params,
 		option.WithRequestBody("application/json", dataBytes),
 		option.WithResponseBodyInto(&res),
 		option.WithMiddleware(logging.Middleware(ctx)),
@@ -194,16 +204,21 @@ func (r *R2BucketEventNotificationResource) Read(ctx context.Context, req resour
 		return
 	}
 
+	params := r2.BucketEventNotificationGetParams{
+		AccountID: cloudflare.F(data.AccountID.ValueString()),
+	}
+
+	if !data.Jurisdiction.IsNull() && !data.Jurisdiction.IsUnknown() {
+		params.CfR2Jurisdiction = cloudflare.F(r2.BucketEventNotificationGetParamsCfR2Jurisdiction(data.Jurisdiction.ValueString()))
+	}
+
 	res := new(http.Response)
 	env := R2BucketEventNotificationResultEnvelope{*data}
 	_, err := r.client.R2.Buckets.EventNotifications.Get(
 		ctx,
 		data.BucketName.ValueString(),
 		data.QueueID.ValueString(),
-		r2.BucketEventNotificationGetParams{
-			AccountID: cloudflare.F(data.AccountID.ValueString()),
-		},
-		option.WithHeader(consts.R2JurisdictionHTTPHeaderName, data.Jurisdiction.ValueString()),
+		params,
 		option.WithResponseBodyInto(&res),
 		option.WithMiddleware(logging.Middleware(ctx)),
 	)
@@ -240,14 +255,19 @@ func (r *R2BucketEventNotificationResource) Delete(ctx context.Context, req reso
 		return
 	}
 
+	params := r2.BucketEventNotificationDeleteParams{
+		AccountID: cloudflare.F(data.AccountID.ValueString()),
+	}
+
+	if !data.Jurisdiction.IsNull() && !data.Jurisdiction.IsUnknown() {
+		params.CfR2Jurisdiction = cloudflare.F(r2.BucketEventNotificationDeleteParamsCfR2Jurisdiction(data.Jurisdiction.ValueString()))
+	}
+
 	_, err := r.client.R2.Buckets.EventNotifications.Delete(
 		ctx,
 		data.BucketName.ValueString(),
 		data.QueueID.ValueString(),
-		r2.BucketEventNotificationDeleteParams{
-			AccountID: cloudflare.F(data.AccountID.ValueString()),
-		},
-		option.WithHeader(consts.R2JurisdictionHTTPHeaderName, data.Jurisdiction.ValueString()),
+		params,
 		option.WithMiddleware(logging.Middleware(ctx)),
 	)
 	if err != nil {

@@ -398,6 +398,25 @@ func ListDataSourceSchema(ctx context.Context) schema.Schema {
 						"score_threshold": schema.Float64Attribute{
 							Computed: true,
 						},
+						"search_for_agents": schema.SingleNestedAttribute{
+							Description: "Search for Agents configuration: the zone and hostname whose agent traffic this instance answers, or null when it has none.",
+							Computed:    true,
+							CustomType:  customfield.NewNestedObjectType[AISearchInstancesSearchForAgentsDataSourceModel](ctx),
+							Attributes: map[string]schema.Attribute{
+								"hostname": schema.StringAttribute{
+									Description: "Hostname served by Search for Agents.",
+									Computed:    true,
+								},
+								"zone_id": schema.StringAttribute{
+									Description: "Zone ID of the hostname.",
+									Computed:    true,
+								},
+								"zone_name": schema.StringAttribute{
+									Description: "Name of the zone that owns the hostname.",
+									Computed:    true,
+								},
+							},
+						},
 						"source": schema.StringAttribute{
 							Computed: true,
 						},

@@ -5,8 +5,8 @@ package organization
 import (
 	"context"
 
-	"github.com/cloudflare/cloudflare-go/v7"
-	"github.com/cloudflare/cloudflare-go/v7/organizations"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/organizations"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/customfield"
 	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -110,6 +110,7 @@ type OrganizationMetaTenantFlagsDataSourceModel struct {
 	AccountDeletion                      types.String `tfsdk:"account_deletion" json:"account_deletion,computed"`
 	AccountMigration                     types.String `tfsdk:"account_migration" json:"account_migration,computed"`
 	AccountMobility                      types.String `tfsdk:"account_mobility" json:"account_mobility,computed"`
+	EnterpriseAccountCreation            types.String `tfsdk:"enterprise_account_creation" json:"enterprise_account_creation,computed"`
 	EnterpriseCapability                 types.String `tfsdk:"enterprise_capability" json:"enterprise_capability,computed"`
 	MemberManagement                     types.String `tfsdk:"member_management" json:"member_management,computed"`
 	SubOrgCreation                       types.String `tfsdk:"sub_org_creation" json:"sub_org_creation,computed"`

@@ -41,6 +41,20 @@ func DataSourceSchema(ctx context.Context) schema.Schema {
 				Description: "ID of the Cloudflare Queue that receives notifications for matching R2 object events.",
 				Required:    true,
 			},
+			"jurisdiction": schema.StringAttribute{
+				Description: `Available values: "default", "eu", "us", "fedramp", "fedramp-high".`,
+				Computed:    true,
+				Optional:    true,
+				Validators: []validator.String{
+					stringvalidator.OneOfCaseInsensitive(
+						"default",
+						"eu",
+						"us",
+						"fedramp",
+						"fedramp-high",
+					),
+				},
+			},
 			"queue_name": schema.StringAttribute{
 				Description: "Name of the queue.",
 				Computed:    true,

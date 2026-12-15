@@ -1,0 +1,69 @@
+// File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
+
+package intel
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"net/http"
+	"slices"
+
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/internal/param"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/internal/requestconfig"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/option"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/packages/pagination"
+)
+
+// AttackSurfaceReportIssueTypeService contains methods and other services that
+// help with interacting with the cloudflare API.
+//
+// Note, unlike clients, this service does not read variables from the environment
+// automatically. You should not instantiate this service directly, and instead use
+// the [NewAttackSurfaceReportIssueTypeService] method instead.
+type AttackSurfaceReportIssueTypeService struct {
+	Options []option.RequestOption
+}
+
+// NewAttackSurfaceReportIssueTypeService generates a new service that applies the
+// given options to each request. These options are applied after the parent
+// client's options (if there is one), and before any request-specific options.
+func NewAttackSurfaceReportIssueTypeService(opts ...option.RequestOption) (r *AttackSurfaceReportIssueTypeService) {
+	r = &AttackSurfaceReportIssueTypeService{}
+	r.Options = opts
+	return
+}
+
+// Lists all available issue types in Security Center, describing categories of
+// security issues.
+func (r *AttackSurfaceReportIssueTypeService) Get(ctx context.Context, query AttackSurfaceReportIssueTypeGetParams, opts ...option.RequestOption) (res *pagination.SinglePage[string], err error) {
+	var raw *http.Response
+	opts = slices.Concat(r.Options, opts)
+	opts = append([]option.RequestOption{option.WithResponseInto(&raw)}, opts...)
+	if query.AccountID.Value == "" {
+		err = errors.New("missing required account_id parameter")
+		return nil, err
+	}
+	path := fmt.Sprintf("accounts/%s/intel/attack-surface-report/issue-types", query.AccountID)
+	cfg, err := requestconfig.NewRequestConfig(ctx, http.MethodGet, path, nil, &res, opts...)
+	if err != nil {
+		return nil, err
+	}
+	err = cfg.Execute()
+	if err != nil {
+		return nil, err
+	}
+	res.SetPageConfig(cfg, raw)
+	return res, nil
+}
+
+// Lists all available issue types in Security Center, describing categories of
+// security issues.
+func (r *AttackSurfaceReportIssueTypeService) GetAutoPaging(ctx context.Context, query AttackSurfaceReportIssueTypeGetParams, opts ...option.RequestOption) *pagination.SinglePageAutoPager[string] {
+	return pagination.NewSinglePageAutoPager(r.Get(ctx, query, opts...))
+}
+
+type AttackSurfaceReportIssueTypeGetParams struct {
+	// Identifier.
+	AccountID param.Field[string] `path:"account_id" api:"required"`
+}

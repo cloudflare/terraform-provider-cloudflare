@@ -5,8 +5,8 @@ package ai_search_instance
 import (
 	"context"
 
-	"github.com/cloudflare/cloudflare-go/v7"
-	"github.com/cloudflare/cloudflare-go/v7/ai_search"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/ai_search"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/customfield"
 	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -84,6 +84,7 @@ type AISearchInstancesResultDataSourceModel struct {
 	RewriteModel                   types.String                                                                   `tfsdk:"rewrite_model" json:"rewrite_model,computed"`
 	RewriteQuery                   types.Bool                                                                     `tfsdk:"rewrite_query" json:"rewrite_query,computed"`
 	ScoreThreshold                 types.Float64                                                                  `tfsdk:"score_threshold" json:"score_threshold,computed"`
+	SearchForAgents                customfield.NestedObject[AISearchInstancesSearchForAgentsDataSourceModel]      `tfsdk:"search_for_agents" json:"search_for_agents,computed"`
 	Source                         types.String                                                                   `tfsdk:"source" json:"source,computed"`
 	SourceParams                   customfield.NestedObject[AISearchInstancesSourceParamsDataSourceModel]         `tfsdk:"source_params" json:"source_params,computed"`
 	Status                         types.String                                                                   `tfsdk:"status" json:"status,computed"`
@@ -163,6 +164,12 @@ type AISearchInstancesRetrievalOptionsBoostByDataSourceModel struct {
 	Field     types.String `tfsdk:"field" json:"field,computed"`
 	DataType  types.String `tfsdk:"data_type" json:"dataType,computed"`
 	Direction types.String `tfsdk:"direction" json:"direction,computed"`
+}
+
+type AISearchInstancesSearchForAgentsDataSourceModel struct {
+	Hostname types.String `tfsdk:"hostname" json:"hostname,computed"`
+	ZoneID   types.String `tfsdk:"zone_id" json:"zone_id,computed"`
+	ZoneName types.String `tfsdk:"zone_name" json:"zone_name,computed"`
 }
 
 type AISearchInstancesSourceParamsDataSourceModel struct {

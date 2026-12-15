@@ -5,8 +5,8 @@ package bot_management
 import (
 	"context"
 
-	"github.com/cloudflare/cloudflare-go/v7"
-	"github.com/cloudflare/cloudflare-go/v7/bot_management"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/bot_management"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/customfield"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -19,7 +19,6 @@ type BotManagementResultDataSourceEnvelope struct {
 type BotManagementDataSourceModel struct {
 	ID                           types.String                                                                 `tfsdk:"id" path:"zone_id,computed"`
 	ZoneID                       types.String                                                                 `tfsdk:"zone_id" path:"zone_id,optional"`
-	AIBotsMigrationOptOut        types.Bool                                                                   `tfsdk:"ai_bots_migration_opt_out" json:"ai_bots_migration_opt_out,computed"`
 	AIBotsProtection             types.String                                                                 `tfsdk:"ai_bots_protection" json:"ai_bots_protection,computed"`
 	AITraining                   types.String                                                                 `tfsdk:"ai_training" json:"ai_training,computed"`
 	AIUser                       types.String                                                                 `tfsdk:"ai_user" json:"ai_user,computed"`

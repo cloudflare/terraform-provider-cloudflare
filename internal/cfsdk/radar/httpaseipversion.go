@@ -1,0 +1,599 @@
+// File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
+
+package radar
+
+import (
+	"context"
+	"fmt"
+	"net/http"
+	"net/url"
+	"slices"
+	"time"
+
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/internal/apijson"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/internal/apiquery"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/internal/param"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/internal/requestconfig"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/option"
+)
+
+// HTTPAseIPVersionService contains methods and other services that help with
+// interacting with the cloudflare API.
+//
+// Note, unlike clients, this service does not read variables from the environment
+// automatically. You should not instantiate this service directly, and instead use
+// the [NewHTTPAseIPVersionService] method instead.
+type HTTPAseIPVersionService struct {
+	Options []option.RequestOption
+}
+
+// NewHTTPAseIPVersionService generates a new service that applies the given
+// options to each request. These options are applied after the parent client's
+// options (if there is one), and before any request-specific options.
+func NewHTTPAseIPVersionService(opts ...option.RequestOption) (r *HTTPAseIPVersionService) {
+	r = &HTTPAseIPVersionService{}
+	r.Options = opts
+	return
+}
+
+// Retrieves the top autonomous systems, by HTTP requests, of the requested IP
+// version.
+func (r *HTTPAseIPVersionService) Get(ctx context.Context, ipVersion HTTPAseIPVersionGetParamsIPVersion, query HTTPAseIPVersionGetParams, opts ...option.RequestOption) (res *HTTPAseIPVersionGetResponse, err error) {
+	var env HTTPAseIPVersionGetResponseEnvelope
+	opts = slices.Concat(r.Options, opts)
+	path := fmt.Sprintf("radar/http/top/ases/ip_version/%v", ipVersion)
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, query, &env, opts...)
+	if err != nil {
+		return nil, err
+	}
+	res = &env.Result
+	return res, nil
+}
+
+type HTTPAseIPVersionGetResponse struct {
+	// Metadata for the results.
+	Meta HTTPAseIPVersionGetResponseMeta   `json:"meta" api:"required"`
+	Top0 []HTTPAseIPVersionGetResponseTop0 `json:"top_0" api:"required"`
+	JSON httpAseIPVersionGetResponseJSON   `json:"-"`
+}
+
+// httpAseIPVersionGetResponseJSON contains the JSON metadata for the struct
+// [HTTPAseIPVersionGetResponse]
+type httpAseIPVersionGetResponseJSON struct {
+	Meta        apijson.Field
+	Top0        apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *HTTPAseIPVersionGetResponse) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r httpAseIPVersionGetResponseJSON) RawJSON() string {
+	return r.raw
+}
+
+// Metadata for the results.
+type HTTPAseIPVersionGetResponseMeta struct {
+	ConfidenceInfo HTTPAseIPVersionGetResponseMetaConfidenceInfo `json:"confidenceInfo" api:"required,nullable"`
+	DateRange      []HTTPAseIPVersionGetResponseMetaDateRange    `json:"dateRange" api:"required"`
+	// Timestamp of the last dataset update.
+	LastUpdated time.Time `json:"lastUpdated" api:"required" format:"date-time"`
+	// Normalization method applied to the results. Refer to
+	// [Normalization methods](https://developers.cloudflare.com/radar/concepts/normalization/).
+	Normalization HTTPAseIPVersionGetResponseMetaNormalization `json:"normalization" api:"required"`
+	// Measurement units for the results.
+	Units []HTTPAseIPVersionGetResponseMetaUnit `json:"units" api:"required"`
+	JSON  httpAseIPVersionGetResponseMetaJSON   `json:"-"`
+}
+
+// httpAseIPVersionGetResponseMetaJSON contains the JSON metadata for the struct
+// [HTTPAseIPVersionGetResponseMeta]
+type httpAseIPVersionGetResponseMetaJSON struct {
+	ConfidenceInfo apijson.Field
+	DateRange      apijson.Field
+	LastUpdated    apijson.Field
+	Normalization  apijson.Field
+	Units          apijson.Field
+	raw            string
+	ExtraFields    map[string]apijson.Field
+}
+
+func (r *HTTPAseIPVersionGetResponseMeta) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r httpAseIPVersionGetResponseMetaJSON) RawJSON() string {
+	return r.raw
+}
+
+type HTTPAseIPVersionGetResponseMetaConfidenceInfo struct {
+	Annotations []HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotation `json:"annotations" api:"required"`
+	// Provides an indication of how much confidence Cloudflare has in the data.
+	Level int64                                             `json:"level" api:"required"`
+	JSON  httpAseIPVersionGetResponseMetaConfidenceInfoJSON `json:"-"`
+}
+
+// httpAseIPVersionGetResponseMetaConfidenceInfoJSON contains the JSON metadata for
+// the struct [HTTPAseIPVersionGetResponseMetaConfidenceInfo]
+type httpAseIPVersionGetResponseMetaConfidenceInfoJSON struct {
+	Annotations apijson.Field
+	Level       apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *HTTPAseIPVersionGetResponseMetaConfidenceInfo) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r httpAseIPVersionGetResponseMetaConfidenceInfoJSON) RawJSON() string {
+	return r.raw
+}
+
+// Annotation associated with the result (e.g. outage or other type of event).
+type HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotation struct {
+	// Data source for annotations.
+	DataSource  HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSource `json:"dataSource" api:"required"`
+	Description string                                                             `json:"description" api:"required"`
+	EndDate     time.Time                                                          `json:"endDate" api:"required" format:"date-time"`
+	// Event type for annotations.
+	EventType HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsEventType `json:"eventType" api:"required"`
+	// Whether event is a single point in time or a time range.
+	IsInstantaneous bool                                                        `json:"isInstantaneous" api:"required"`
+	LinkedURL       string                                                      `json:"linkedUrl" api:"required" format:"uri"`
+	StartDate       time.Time                                                   `json:"startDate" api:"required" format:"date-time"`
+	Tags            []string                                                    `json:"tags"`
+	JSON            httpAseIPVersionGetResponseMetaConfidenceInfoAnnotationJSON `json:"-"`
+}
+
+// httpAseIPVersionGetResponseMetaConfidenceInfoAnnotationJSON contains the JSON
+// metadata for the struct
+// [HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotation]
+type httpAseIPVersionGetResponseMetaConfidenceInfoAnnotationJSON struct {
+	DataSource      apijson.Field
+	Description     apijson.Field
+	EndDate         apijson.Field
+	EventType       apijson.Field
+	IsInstantaneous apijson.Field
+	LinkedURL       apijson.Field
+	StartDate       apijson.Field
+	Tags            apijson.Field
+	raw             string
+	ExtraFields     map[string]apijson.Field
+}
+
+func (r *HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotation) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r httpAseIPVersionGetResponseMetaConfidenceInfoAnnotationJSON) RawJSON() string {
+	return r.raw
+}
+
+// Data source for annotations.
+type HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSource string
+
+const (
+	HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSourceAll                HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSource = "ALL"
+	HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSourceAIBots             HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSource = "AI_BOTS"
+	HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSourceAIGateway          HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSource = "AI_GATEWAY"
+	HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSourceBGP                HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSource = "BGP"
+	HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSourceBots               HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSource = "BOTS"
+	HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSourceConnectionAnomaly  HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSource = "CONNECTION_ANOMALY"
+	HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSourceCT                 HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSource = "CT"
+	HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSourceDNS                HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSource = "DNS"
+	HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSourceDNSMagnitude       HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSource = "DNS_MAGNITUDE"
+	HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSourceDNSAS112           HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSource = "DNS_AS112"
+	HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSourceDos                HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSource = "DOS"
+	HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSourceEmailRouting       HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSource = "EMAIL_ROUTING"
+	HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSourceEmailSecurity      HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSource = "EMAIL_SECURITY"
+	HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSourceFw                 HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSource = "FW"
+	HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSourceFwPg               HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSource = "FW_PG"
+	HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSourceHTTP               HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSource = "HTTP"
+	HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSourceHTTPControl        HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSource = "HTTP_CONTROL"
+	HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSourceHTTPCrawlerReferer HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSource = "HTTP_CRAWLER_REFERER"
+	HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSourceHTTPOrigins        HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSource = "HTTP_ORIGINS"
+	HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSourceIQI                HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSource = "IQI"
+	HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSourceLeakedCredentials  HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSource = "LEAKED_CREDENTIALS"
+	HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSourceNet                HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSource = "NET"
+	HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSourceRobotsTXT          HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSource = "ROBOTS_TXT"
+	HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSourceSpeed              HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSource = "SPEED"
+	HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSourceWorkersAI          HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSource = "WORKERS_AI"
+)
+
+func (r HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSource) IsKnown() bool {
+	switch r {
+	case HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSourceAll, HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSourceAIBots, HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSourceAIGateway, HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSourceBGP, HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSourceBots, HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSourceConnectionAnomaly, HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSourceCT, HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSourceDNS, HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSourceDNSMagnitude, HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSourceDNSAS112, HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSourceDos, HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSourceEmailRouting, HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSourceEmailSecurity, HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSourceFw, HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSourceFwPg, HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSourceHTTP, HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSourceHTTPControl, HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSourceHTTPCrawlerReferer, HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSourceHTTPOrigins, HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSourceIQI, HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSourceLeakedCredentials, HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSourceNet, HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSourceRobotsTXT, HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSourceSpeed, HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsDataSourceWorkersAI:
+		return true
+	}
+	return false
+}
+
+// Event type for annotations.
+type HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsEventType string
+
+const (
+	HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsEventTypeGeneral           HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsEventType = "GENERAL"
+	HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsEventTypeOutage            HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsEventType = "OUTAGE"
+	HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsEventTypePartialProjection HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsEventType = "PARTIAL_PROJECTION"
+	HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsEventTypePipeline          HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsEventType = "PIPELINE"
+	HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsEventTypeTrafficAnomaly    HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsEventType = "TRAFFIC_ANOMALY"
+)
+
+func (r HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsEventType) IsKnown() bool {
+	switch r {
+	case HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsEventTypeGeneral, HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsEventTypeOutage, HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsEventTypePartialProjection, HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsEventTypePipeline, HTTPAseIPVersionGetResponseMetaConfidenceInfoAnnotationsEventTypeTrafficAnomaly:
+		return true
+	}
+	return false
+}
+
+type HTTPAseIPVersionGetResponseMetaDateRange struct {
+	// Adjusted end of date range.
+	EndTime time.Time `json:"endTime" api:"required" format:"date-time"`
+	// Adjusted start of date range.
+	StartTime time.Time                                    `json:"startTime" api:"required" format:"date-time"`
+	JSON      httpAseIPVersionGetResponseMetaDateRangeJSON `json:"-"`
+}
+
+// httpAseIPVersionGetResponseMetaDateRangeJSON contains the JSON metadata for the
+// struct [HTTPAseIPVersionGetResponseMetaDateRange]
+type httpAseIPVersionGetResponseMetaDateRangeJSON struct {
+	EndTime     apijson.Field
+	StartTime   apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *HTTPAseIPVersionGetResponseMetaDateRange) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r httpAseIPVersionGetResponseMetaDateRangeJSON) RawJSON() string {
+	return r.raw
+}
+
+// Normalization method applied to the results. Refer to
+// [Normalization methods](https://developers.cloudflare.com/radar/concepts/normalization/).
+type HTTPAseIPVersionGetResponseMetaNormalization string
+
+const (
+	HTTPAseIPVersionGetResponseMetaNormalizationPercentage           HTTPAseIPVersionGetResponseMetaNormalization = "PERCENTAGE"
+	HTTPAseIPVersionGetResponseMetaNormalizationMin0Max              HTTPAseIPVersionGetResponseMetaNormalization = "MIN0_MAX"
+	HTTPAseIPVersionGetResponseMetaNormalizationMinMax               HTTPAseIPVersionGetResponseMetaNormalization = "MIN_MAX"
+	HTTPAseIPVersionGetResponseMetaNormalizationRawValues            HTTPAseIPVersionGetResponseMetaNormalization = "RAW_VALUES"
+	HTTPAseIPVersionGetResponseMetaNormalizationPercentageChange     HTTPAseIPVersionGetResponseMetaNormalization = "PERCENTAGE_CHANGE"
+	HTTPAseIPVersionGetResponseMetaNormalizationRollingAverage       HTTPAseIPVersionGetResponseMetaNormalization = "ROLLING_AVERAGE"
+	HTTPAseIPVersionGetResponseMetaNormalizationOverlappedPercentage HTTPAseIPVersionGetResponseMetaNormalization = "OVERLAPPED_PERCENTAGE"
+	HTTPAseIPVersionGetResponseMetaNormalizationRatio                HTTPAseIPVersionGetResponseMetaNormalization = "RATIO"
+)
+
+func (r HTTPAseIPVersionGetResponseMetaNormalization) IsKnown() bool {
+	switch r {
+	case HTTPAseIPVersionGetResponseMetaNormalizationPercentage, HTTPAseIPVersionGetResponseMetaNormalizationMin0Max, HTTPAseIPVersionGetResponseMetaNormalizationMinMax, HTTPAseIPVersionGetResponseMetaNormalizationRawValues, HTTPAseIPVersionGetResponseMetaNormalizationPercentageChange, HTTPAseIPVersionGetResponseMetaNormalizationRollingAverage, HTTPAseIPVersionGetResponseMetaNormalizationOverlappedPercentage, HTTPAseIPVersionGetResponseMetaNormalizationRatio:
+		return true
+	}
+	return false
+}
+
+type HTTPAseIPVersionGetResponseMetaUnit struct {
+	Name  string                                  `json:"name" api:"required"`
+	Value string                                  `json:"value" api:"required"`
+	JSON  httpAseIPVersionGetResponseMetaUnitJSON `json:"-"`
+}
+
+// httpAseIPVersionGetResponseMetaUnitJSON contains the JSON metadata for the
+// struct [HTTPAseIPVersionGetResponseMetaUnit]
+type httpAseIPVersionGetResponseMetaUnitJSON struct {
+	Name        apijson.Field
+	Value       apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *HTTPAseIPVersionGetResponseMetaUnit) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r httpAseIPVersionGetResponseMetaUnitJSON) RawJSON() string {
+	return r.raw
+}
+
+type HTTPAseIPVersionGetResponseTop0 struct {
+	ClientASN    int64  `json:"clientASN" api:"required"`
+	ClientAsName string `json:"clientASName" api:"required"`
+	// A numeric string.
+	Value string                              `json:"value" api:"required"`
+	JSON  httpAseIPVersionGetResponseTop0JSON `json:"-"`
+}
+
+// httpAseIPVersionGetResponseTop0JSON contains the JSON metadata for the struct
+// [HTTPAseIPVersionGetResponseTop0]
+type httpAseIPVersionGetResponseTop0JSON struct {
+	ClientASN    apijson.Field
+	ClientAsName apijson.Field
+	Value        apijson.Field
+	raw          string
+	ExtraFields  map[string]apijson.Field
+}
+
+func (r *HTTPAseIPVersionGetResponseTop0) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r httpAseIPVersionGetResponseTop0JSON) RawJSON() string {
+	return r.raw
+}
+
+type HTTPAseIPVersionGetParams struct {
+	// Filters results by the inferred network type of the Autonomous System:
+	// `ACCESS_ISP` (networks connecting end users, plus transit),
+	// `HOSTING_CLOUD_CONTENT` (hosting providers, clouds and CDNs), `ORGANIZATION`
+	// (enterprises, universities, governments, banks and IXP route servers), or
+	// `UNCLASSIFIED` (the AS isn't classified, or the traffic couldn't be mapped to an
+	// AS). In HTTP, only supported for date ranges starting on or after 2023-05-01.
+	AsCategory param.Field[[]HTTPAseIPVersionGetParamsAsCategory] `query:"asCategory"`
+	// Filters results by Autonomous System. Specify one or more Autonomous System
+	// Numbers (ASNs) as a comma-separated list. Prefix with `-` to exclude ASNs from
+	// results. For example, `-174, 3356` excludes results from AS174, but includes
+	// results from AS3356.
+	ASN param.Field[[]string] `query:"asn"`
+	// Filters results by bot class. Refer to
+	// [Bot classes](https://developers.cloudflare.com/radar/concepts/bot-classes/).
+	BotClass param.Field[[]HTTPAseIPVersionGetParamsBotClass] `query:"botClass"`
+	// Filters results by browser family.
+	BrowserFamily param.Field[[]HTTPAseIPVersionGetParamsBrowserFamily] `query:"browserFamily"`
+	// Filters results by continent. Specify a comma-separated list of alpha-2 codes.
+	// Prefix with `-` to exclude continents from results. For example, `-EU,NA`
+	// excludes results from EU, but includes results from NA.
+	Continent param.Field[[]string] `query:"continent"`
+	// End of the date range (inclusive). Alternative to `dateRange`; provide together
+	// with `dateStart`. When requesting comparison series, every series must resolve
+	// to the same duration as the main series. Each `dateStart`/`dateEnd` is floored
+	// to the nearest 15 minutes before evaluation, so windows whose durations match
+	// only before alignment may be rejected.
+	DateEnd param.Field[[]time.Time] `query:"dateEnd" format:"date-time"`
+	// Filters results by relative date range ending at the current time, with each
+	// value producing a separate series. Use `<n>d` for days (up to `364d`) or `<n>w`
+	// for weeks (up to `52w`). Append `control` to request the equivalent previous
+	// period for comparison: the comparison window is shifted back by the current
+	// window's length rounded up to a whole number of weeks, so it keeps the same
+	// weekday alignment and does not overlap the current window (e.g. `7dcontrol`
+	// covers days -14 to -7, `10dcontrol` covers days -24 to -14). For example, pass
+	// `7d` and `7dcontrol` to compare this week with the previous week. All series
+	// must resolve to the same duration as the main series; relative ranges (including
+	// `control`) satisfy this automatically. Use this parameter or set specific start
+	// and end dates (`dateStart` and `dateEnd` parameters).
+	DateRange param.Field[[]string] `query:"dateRange"`
+	// Start of the date range. Alternative to `dateRange`; provide together with
+	// `dateEnd`. When requesting comparison series, every series must resolve to the
+	// same duration as the main series. Each `dateStart`/`dateEnd` is floored to the
+	// nearest 15 minutes before evaluation, so windows whose durations match only
+	// before alignment may be rejected.
+	DateStart param.Field[[]time.Time] `query:"dateStart" format:"date-time"`
+	// Filters results by device type.
+	DeviceType param.Field[[]HTTPAseIPVersionGetParamsDeviceType] `query:"deviceType"`
+	// Format in which results will be returned.
+	Format param.Field[HTTPAseIPVersionGetParamsFormat] `query:"format"`
+	// Filters results by Geolocation. Specify a comma-separated list of GeoNames IDs.
+	// Prefix with `-` to exclude geoIds from results. For example, `-2267056,360689`
+	// excludes results from the 2267056 (Lisbon), but includes results from 5128638
+	// (New York).
+	GeoID param.Field[[]string] `query:"geoId"`
+	// Filters results by HTTP protocol (HTTP vs. HTTPS).
+	HTTPProtocol param.Field[[]HTTPAseIPVersionGetParamsHTTPProtocol] `query:"httpProtocol"`
+	// Filters results by HTTP version.
+	HTTPVersion param.Field[[]HTTPAseIPVersionGetParamsHTTPVersion] `query:"httpVersion"`
+	// Limits the number of objects returned in the response.
+	Limit param.Field[int64] `query:"limit"`
+	// Filters results by location. Specify a comma-separated list of alpha-2 codes.
+	// Prefix with `-` to exclude locations from results. For example, `-US,PT`
+	// excludes results from the US, but includes results from PT.
+	Location param.Field[[]string] `query:"location"`
+	// Array of names used to label the series in the response.
+	Name param.Field[[]string] `query:"name"`
+	// Filters results by operating system.
+	OS param.Field[[]HTTPAseIPVersionGetParamsOS] `query:"os"`
+	// Filters results by TLS version.
+	TLSVersion param.Field[[]HTTPAseIPVersionGetParamsTLSVersion] `query:"tlsVersion"`
+}
+
+// URLQuery serializes [HTTPAseIPVersionGetParams]'s query parameters as
+// `url.Values`.
+func (r HTTPAseIPVersionGetParams) URLQuery() (v url.Values) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatRepeat,
+		NestedFormat: apiquery.NestedQueryFormatDots,
+	})
+}
+
+// IP version.
+type HTTPAseIPVersionGetParamsIPVersion string
+
+const (
+	HTTPAseIPVersionGetParamsIPVersionIPv4 HTTPAseIPVersionGetParamsIPVersion = "IPv4"
+	HTTPAseIPVersionGetParamsIPVersionIPv6 HTTPAseIPVersionGetParamsIPVersion = "IPv6"
+)
+
+func (r HTTPAseIPVersionGetParamsIPVersion) IsKnown() bool {
+	switch r {
+	case HTTPAseIPVersionGetParamsIPVersionIPv4, HTTPAseIPVersionGetParamsIPVersionIPv6:
+		return true
+	}
+	return false
+}
+
+type HTTPAseIPVersionGetParamsAsCategory string
+
+const (
+	HTTPAseIPVersionGetParamsAsCategoryAccessISP           HTTPAseIPVersionGetParamsAsCategory = "ACCESS_ISP"
+	HTTPAseIPVersionGetParamsAsCategoryHostingCloudContent HTTPAseIPVersionGetParamsAsCategory = "HOSTING_CLOUD_CONTENT"
+	HTTPAseIPVersionGetParamsAsCategoryOrganization        HTTPAseIPVersionGetParamsAsCategory = "ORGANIZATION"
+	HTTPAseIPVersionGetParamsAsCategoryUnclassified        HTTPAseIPVersionGetParamsAsCategory = "UNCLASSIFIED"
+)
+
+func (r HTTPAseIPVersionGetParamsAsCategory) IsKnown() bool {
+	switch r {
+	case HTTPAseIPVersionGetParamsAsCategoryAccessISP, HTTPAseIPVersionGetParamsAsCategoryHostingCloudContent, HTTPAseIPVersionGetParamsAsCategoryOrganization, HTTPAseIPVersionGetParamsAsCategoryUnclassified:
+		return true
+	}
+	return false
+}
+
+type HTTPAseIPVersionGetParamsBotClass string
+
+const (
+	HTTPAseIPVersionGetParamsBotClassLikelyAutomated HTTPAseIPVersionGetParamsBotClass = "LIKELY_AUTOMATED"
+	HTTPAseIPVersionGetParamsBotClassLikelyHuman     HTTPAseIPVersionGetParamsBotClass = "LIKELY_HUMAN"
+)
+
+func (r HTTPAseIPVersionGetParamsBotClass) IsKnown() bool {
+	switch r {
+	case HTTPAseIPVersionGetParamsBotClassLikelyAutomated, HTTPAseIPVersionGetParamsBotClassLikelyHuman:
+		return true
+	}
+	return false
+}
+
+type HTTPAseIPVersionGetParamsBrowserFamily string
+
+const (
+	HTTPAseIPVersionGetParamsBrowserFamilyChrome  HTTPAseIPVersionGetParamsBrowserFamily = "CHROME"
+	HTTPAseIPVersionGetParamsBrowserFamilyEdge    HTTPAseIPVersionGetParamsBrowserFamily = "EDGE"
+	HTTPAseIPVersionGetParamsBrowserFamilyFirefox HTTPAseIPVersionGetParamsBrowserFamily = "FIREFOX"
+	HTTPAseIPVersionGetParamsBrowserFamilySafari  HTTPAseIPVersionGetParamsBrowserFamily = "SAFARI"
+)
+
+func (r HTTPAseIPVersionGetParamsBrowserFamily) IsKnown() bool {
+	switch r {
+	case HTTPAseIPVersionGetParamsBrowserFamilyChrome, HTTPAseIPVersionGetParamsBrowserFamilyEdge, HTTPAseIPVersionGetParamsBrowserFamilyFirefox, HTTPAseIPVersionGetParamsBrowserFamilySafari:
+		return true
+	}
+	return false
+}
+
+type HTTPAseIPVersionGetParamsDeviceType string
+
+const (
+	HTTPAseIPVersionGetParamsDeviceTypeDesktop HTTPAseIPVersionGetParamsDeviceType = "DESKTOP"
+	HTTPAseIPVersionGetParamsDeviceTypeMobile  HTTPAseIPVersionGetParamsDeviceType = "MOBILE"
+	HTTPAseIPVersionGetParamsDeviceTypeOther   HTTPAseIPVersionGetParamsDeviceType = "OTHER"
+)
+
+func (r HTTPAseIPVersionGetParamsDeviceType) IsKnown() bool {
+	switch r {
+	case HTTPAseIPVersionGetParamsDeviceTypeDesktop, HTTPAseIPVersionGetParamsDeviceTypeMobile, HTTPAseIPVersionGetParamsDeviceTypeOther:
+		return true
+	}
+	return false
+}
+
+// Format in which results will be returned.
+type HTTPAseIPVersionGetParamsFormat string
+
+const (
+	HTTPAseIPVersionGetParamsFormatJson HTTPAseIPVersionGetParamsFormat = "JSON"
+	HTTPAseIPVersionGetParamsFormatCsv  HTTPAseIPVersionGetParamsFormat = "CSV"
+)
+
+func (r HTTPAseIPVersionGetParamsFormat) IsKnown() bool {
+	switch r {
+	case HTTPAseIPVersionGetParamsFormatJson, HTTPAseIPVersionGetParamsFormatCsv:
+		return true
+	}
+	return false
+}
+
+type HTTPAseIPVersionGetParamsHTTPProtocol string
+
+const (
+	HTTPAseIPVersionGetParamsHTTPProtocolHTTP  HTTPAseIPVersionGetParamsHTTPProtocol = "HTTP"
+	HTTPAseIPVersionGetParamsHTTPProtocolHTTPS HTTPAseIPVersionGetParamsHTTPProtocol = "HTTPS"
+)
+
+func (r HTTPAseIPVersionGetParamsHTTPProtocol) IsKnown() bool {
+	switch r {
+	case HTTPAseIPVersionGetParamsHTTPProtocolHTTP, HTTPAseIPVersionGetParamsHTTPProtocolHTTPS:
+		return true
+	}
+	return false
+}
+
+type HTTPAseIPVersionGetParamsHTTPVersion string
+
+const (
+	HTTPAseIPVersionGetParamsHTTPVersionHttPv1 HTTPAseIPVersionGetParamsHTTPVersion = "HTTPv1"
+	HTTPAseIPVersionGetParamsHTTPVersionHttPv2 HTTPAseIPVersionGetParamsHTTPVersion = "HTTPv2"
+	HTTPAseIPVersionGetParamsHTTPVersionHttPv3 HTTPAseIPVersionGetParamsHTTPVersion = "HTTPv3"
+)
+
+func (r HTTPAseIPVersionGetParamsHTTPVersion) IsKnown() bool {
+	switch r {
+	case HTTPAseIPVersionGetParamsHTTPVersionHttPv1, HTTPAseIPVersionGetParamsHTTPVersionHttPv2, HTTPAseIPVersionGetParamsHTTPVersionHttPv3:
+		return true
+	}
+	return false
+}
+
+type HTTPAseIPVersionGetParamsOS string
+
+const (
+	HTTPAseIPVersionGetParamsOSWindows  HTTPAseIPVersionGetParamsOS = "WINDOWS"
+	HTTPAseIPVersionGetParamsOSMacosx   HTTPAseIPVersionGetParamsOS = "MACOSX"
+	HTTPAseIPVersionGetParamsOSIos      HTTPAseIPVersionGetParamsOS = "IOS"
+	HTTPAseIPVersionGetParamsOSAndroid  HTTPAseIPVersionGetParamsOS = "ANDROID"
+	HTTPAseIPVersionGetParamsOSChromeos HTTPAseIPVersionGetParamsOS = "CHROMEOS"
+	HTTPAseIPVersionGetParamsOSLinux    HTTPAseIPVersionGetParamsOS = "LINUX"
+	HTTPAseIPVersionGetParamsOSSmartTv  HTTPAseIPVersionGetParamsOS = "SMART_TV"
+)
+
+func (r HTTPAseIPVersionGetParamsOS) IsKnown() bool {
+	switch r {
+	case HTTPAseIPVersionGetParamsOSWindows, HTTPAseIPVersionGetParamsOSMacosx, HTTPAseIPVersionGetParamsOSIos, HTTPAseIPVersionGetParamsOSAndroid, HTTPAseIPVersionGetParamsOSChromeos, HTTPAseIPVersionGetParamsOSLinux, HTTPAseIPVersionGetParamsOSSmartTv:
+		return true
+	}
+	return false
+}
+
+type HTTPAseIPVersionGetParamsTLSVersion string
+
+const (
+	HTTPAseIPVersionGetParamsTLSVersionTlSv1_0  HTTPAseIPVersionGetParamsTLSVersion = "TLSv1_0"
+	HTTPAseIPVersionGetParamsTLSVersionTlSv1_1  HTTPAseIPVersionGetParamsTLSVersion = "TLSv1_1"
+	HTTPAseIPVersionGetParamsTLSVersionTlSv1_2  HTTPAseIPVersionGetParamsTLSVersion = "TLSv1_2"
+	HTTPAseIPVersionGetParamsTLSVersionTlSv1_3  HTTPAseIPVersionGetParamsTLSVersion = "TLSv1_3"
+	HTTPAseIPVersionGetParamsTLSVersionTlSvQuic HTTPAseIPVersionGetParamsTLSVersion = "TLSvQUIC"
+)
+
+func (r HTTPAseIPVersionGetParamsTLSVersion) IsKnown() bool {
+	switch r {
+	case HTTPAseIPVersionGetParamsTLSVersionTlSv1_0, HTTPAseIPVersionGetParamsTLSVersionTlSv1_1, HTTPAseIPVersionGetParamsTLSVersionTlSv1_2, HTTPAseIPVersionGetParamsTLSVersionTlSv1_3, HTTPAseIPVersionGetParamsTLSVersionTlSvQuic:
+		return true
+	}
+	return false
+}
+
+type HTTPAseIPVersionGetResponseEnvelope struct {
+	Result  HTTPAseIPVersionGetResponse             `json:"result" api:"required"`
+	Success bool                                    `json:"success" api:"required"`
+	JSON    httpAseIPVersionGetResponseEnvelopeJSON `json:"-"`
+}
+
+// httpAseIPVersionGetResponseEnvelopeJSON contains the JSON metadata for the
+// struct [HTTPAseIPVersionGetResponseEnvelope]
+type httpAseIPVersionGetResponseEnvelopeJSON struct {
+	Result      apijson.Field
+	Success     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *HTTPAseIPVersionGetResponseEnvelope) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r httpAseIPVersionGetResponseEnvelopeJSON) RawJSON() string {
+	return r.raw
+}

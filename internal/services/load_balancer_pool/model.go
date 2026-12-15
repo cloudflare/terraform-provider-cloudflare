@@ -62,10 +62,13 @@ type LoadBalancerPoolOriginsHeaderModel struct {
 }
 
 type LoadBalancerPoolLoadSheddingModel struct {
-	DefaultPercent types.Float64 `tfsdk:"default_percent" json:"default_percent,computed_optional"`
+	DefaultPercent types.Float64 `tfsdk:"default_percent" json:"default_percent,optional"`
 	DefaultPolicy  types.String  `tfsdk:"default_policy" json:"default_policy,computed_optional"`
-	SessionPercent types.Float64 `tfsdk:"session_percent" json:"session_percent,computed_optional"`
-	SessionPolicy  types.String  `tfsdk:"session_policy" json:"session_policy,computed_optional"`
+	Mode           types.String  `tfsdk:"mode" json:"mode,optional"`
+	ScalingFactor  types.Float64 `tfsdk:"scaling_factor" json:"scaling_factor,optional"`
+	SessionPercent types.Float64 `tfsdk:"session_percent" json:"session_percent,optional"`
+	SessionPolicy  types.String  `tfsdk:"session_policy" json:"session_policy,optional"`
+	TargetLoad     types.Float64 `tfsdk:"target_load" json:"target_load,optional"`
 }
 
 type LoadBalancerPoolNotificationFilterModel struct {

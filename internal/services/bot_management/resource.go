@@ -9,9 +9,9 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/cloudflare/cloudflare-go/v7"
-	"github.com/cloudflare/cloudflare-go/v7/bot_management"
-	"github.com/cloudflare/cloudflare-go/v7/option"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/bot_management"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/option"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/importpath"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/logging"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -241,14 +241,6 @@ func (r *BotManagementResource) ImportState(ctx context.Context, req resource.Im
 	// Update the state from API response
 	data.UpdateFromAPIModel(env.Result)
 	data.ID = data.ZoneID
-
-	// ai_bots_migration_opt_out is not part of the hand-maintained
-	// BotManagementAPIModel plumbing, so UpdateFromAPIModel never populates it.
-	// ImportState builds its model from a zero value with no plan phase, so
-	// without this it stays null instead of the schema's documented default.
-	if data.AIBotsMigrationOptOut.IsNull() {
-		data.AIBotsMigrationOptOut = types.BoolValue(false)
-	}
 
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }

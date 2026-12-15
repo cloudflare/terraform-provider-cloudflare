@@ -7,8 +7,8 @@ import (
 	"os"
 	"testing"
 
-	"github.com/cloudflare/cloudflare-go/v7"
-	"github.com/cloudflare/cloudflare-go/v7/zones"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/zones"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
 	"github.com/hashicorp/terraform-plugin-testing/statecheck"
@@ -79,10 +79,10 @@ func getTestZoneDomain(t *testing.T, accountID string) string {
 // Migrates domain field to name field
 func TestMigratePagesDomain_Basic(t *testing.T) {
 	testCases := []struct {
-		name                 string
-		version              string
-		projectResourceName  string
-		configFn             func(rnd, accountID, projectName, domainName, projectResourceName string) string
+		name                string
+		version             string
+		projectResourceName string
+		configFn            func(rnd, accountID, projectName, domainName, projectResourceName string) string
 	}{
 		{
 			name:                "from_v4_latest",

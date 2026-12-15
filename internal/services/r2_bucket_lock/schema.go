@@ -31,19 +31,6 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 				Required:      true,
 				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
-			"jurisdiction": schema.StringAttribute{
-				Description: "Jurisdiction of the bucket",
-				Optional:    true,
-				Computed:    true,
-				Default:     stringdefault.StaticString("default"),
-				Validators: []validator.String{
-					stringvalidator.OneOfCaseInsensitive(
-						"default",
-						"eu",
-						"fedramp",
-					),
-				},
-			},
 			"rules": schema.ListNestedAttribute{
 				Optional: true,
 				NestedObject: schema.NestedAttributeObject{
@@ -86,6 +73,21 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 						},
 					},
 				},
+			},
+			"jurisdiction": schema.StringAttribute{
+				Description: `Available values: "default", "eu", "us", "fedramp", "fedramp-high".`,
+				Computed:    true,
+				Optional:    true,
+				Validators: []validator.String{
+					stringvalidator.OneOfCaseInsensitive(
+						"default",
+						"eu",
+						"us",
+						"fedramp",
+						"fedramp-high",
+					),
+				},
+				Default: stringdefault.StaticString("default"),
 			},
 		},
 	}

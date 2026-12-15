@@ -8,10 +8,10 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/cloudflare/cloudflare-go/v7"
-	"github.com/cloudflare/cloudflare-go/v7/option"
-	"github.com/cloudflare/cloudflare-go/v7/workers"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/apijson"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/option"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/workers"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/customfield"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/importpath"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/logging"
@@ -305,8 +305,8 @@ func (r *WorkerResource) ModifyPlan(ctx context.Context, req resource.ModifyPlan
 	subdomainChanged := (!planSubdomainEnabled.IsUnknown() && !planSubdomainEnabled.Equal(stateSubdomainEnabled)) ||
 		(!planSubdomainPreviewsEnabled.IsUnknown() && !planSubdomainPreviewsEnabled.Equal(stateSubdomainPreviewsEnabled))
 
-	// Compare only the user-configurable observability attributes (agents,
-	// enabled, head_sampling_rate, redact_query_string, logs, traces). observability.issues is a
+	// Compare only the user-configurable observability attributes
+	// (enabled, head_sampling_rate, redact_query_string, logs, traces). observability.issues is a
 	// computed-only field the API does not reliably echo, so a full
 	// plan.Observability.Equal check would return false even when the user
 	// changed nothing - which previously also broke the references/subdomain
@@ -316,7 +316,6 @@ func (r *WorkerResource) ModifyPlan(ctx context.Context, req resource.ModifyPlan
 	var planObsRedactQueryString, stateObsRedactQueryString types.Bool
 	var planObsLogs, stateObsLogs customfield.NestedObject[WorkerObservabilityLogsModel]
 	var planObsTraces, stateObsTraces customfield.NestedObject[WorkerObservabilityTracesModel]
-	var planObsAgents, stateObsAgents customfield.NestedObject[WorkerObservabilityAgentsModel]
 	resp.Diagnostics.Append(req.Plan.GetAttribute(ctx, path.Root("observability").AtName("enabled"), &planObsEnabled)...)
 	resp.Diagnostics.Append(req.State.GetAttribute(ctx, path.Root("observability").AtName("enabled"), &stateObsEnabled)...)
 	resp.Diagnostics.Append(req.Plan.GetAttribute(ctx, path.Root("observability").AtName("head_sampling_rate"), &planObsHeadSamplingRate)...)
@@ -327,8 +326,6 @@ func (r *WorkerResource) ModifyPlan(ctx context.Context, req resource.ModifyPlan
 	resp.Diagnostics.Append(req.State.GetAttribute(ctx, path.Root("observability").AtName("logs"), &stateObsLogs)...)
 	resp.Diagnostics.Append(req.Plan.GetAttribute(ctx, path.Root("observability").AtName("traces"), &planObsTraces)...)
 	resp.Diagnostics.Append(req.State.GetAttribute(ctx, path.Root("observability").AtName("traces"), &stateObsTraces)...)
-	resp.Diagnostics.Append(req.Plan.GetAttribute(ctx, path.Root("observability").AtName("agents"), &planObsAgents)...)
-	resp.Diagnostics.Append(req.State.GetAttribute(ctx, path.Root("observability").AtName("agents"), &stateObsAgents)...)
 	if resp.Diagnostics.HasError() {
 		return
 	}
@@ -336,8 +333,7 @@ func (r *WorkerResource) ModifyPlan(ctx context.Context, req resource.ModifyPlan
 		(!planObsHeadSamplingRate.IsUnknown() && !planObsHeadSamplingRate.Equal(stateObsHeadSamplingRate)) ||
 		(!planObsRedactQueryString.IsUnknown() && !planObsRedactQueryString.Equal(stateObsRedactQueryString)) ||
 		(!planObsLogs.IsUnknown() && !planObsLogs.Equal(stateObsLogs)) ||
-		(!planObsTraces.IsUnknown() && !planObsTraces.Equal(stateObsTraces)) ||
-		(!planObsAgents.IsUnknown() && !planObsAgents.Equal(stateObsAgents))
+		(!planObsTraces.IsUnknown() && !planObsTraces.Equal(stateObsTraces))
 
 	var configuredPreviews customfield.NestedObject[WorkerPreviewsBaseConfigModel]
 	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, path.Root("previews_base_config"), &configuredPreviews)...)

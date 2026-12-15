@@ -5,8 +5,8 @@ package zero_trust_tunnel_cloudflared_config
 import (
 	"context"
 
-	"github.com/cloudflare/cloudflare-go/v7"
-	"github.com/cloudflare/cloudflare-go/v7/zero_trust"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/zero_trust"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/customfield"
 	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -56,6 +56,7 @@ type ZeroTrustTunnelCloudflaredConfigConfigIngressOriginRequestDataSourceModel s
 	KeepAliveConnections   types.Int64                                                                                               `tfsdk:"keep_alive_connections" json:"keepAliveConnections,computed"`
 	KeepAliveTimeout       types.Int64                                                                                               `tfsdk:"keep_alive_timeout" json:"keepAliveTimeout,computed"`
 	MatchSnItoHost         types.Bool                                                                                                `tfsdk:"match_sn_ito_host" json:"matchSNItoHost,computed"`
+	MatchSniToHost         types.Bool                                                                                                `tfsdk:"match_sni_to_host" json:"-"`
 	NoHappyEyeballs        types.Bool                                                                                                `tfsdk:"no_happy_eyeballs" json:"noHappyEyeballs,computed"`
 	NoTLSVerify            types.Bool                                                                                                `tfsdk:"no_tls_verify" json:"noTLSVerify,computed"`
 	OriginServerName       types.String                                                                                              `tfsdk:"origin_server_name" json:"originServerName,computed"`
@@ -80,6 +81,7 @@ type ZeroTrustTunnelCloudflaredConfigConfigOriginRequestDataSourceModel struct {
 	KeepAliveConnections   types.Int64                                                                                        `tfsdk:"keep_alive_connections" json:"keepAliveConnections,computed"`
 	KeepAliveTimeout       types.Int64                                                                                        `tfsdk:"keep_alive_timeout" json:"keepAliveTimeout,computed"`
 	MatchSnItoHost         types.Bool                                                                                         `tfsdk:"match_sn_ito_host" json:"matchSNItoHost,computed"`
+	MatchSniToHost         types.Bool                                                                                         `tfsdk:"match_sni_to_host" json:"-"`
 	NoHappyEyeballs        types.Bool                                                                                         `tfsdk:"no_happy_eyeballs" json:"noHappyEyeballs,computed"`
 	NoTLSVerify            types.Bool                                                                                         `tfsdk:"no_tls_verify" json:"noTLSVerify,computed"`
 	OriginServerName       types.String                                                                                       `tfsdk:"origin_server_name" json:"originServerName,computed"`

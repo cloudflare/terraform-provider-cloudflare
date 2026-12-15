@@ -5,8 +5,8 @@ package r2_bucket_lifecycle
 import (
 	"context"
 
-	"github.com/cloudflare/cloudflare-go/v7"
-	"github.com/cloudflare/cloudflare-go/v7/r2"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/r2"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/customfield"
 	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -18,14 +18,19 @@ type R2BucketLifecycleResultDataSourceEnvelope struct {
 }
 
 type R2BucketLifecycleDataSourceModel struct {
-	AccountID  types.String                                                        `tfsdk:"account_id" path:"account_id,required"`
-	BucketName types.String                                                        `tfsdk:"bucket_name" path:"bucket_name,required"`
-	Rules      customfield.NestedObjectList[R2BucketLifecycleRulesDataSourceModel] `tfsdk:"rules" json:"rules,computed"`
+	AccountID    types.String                                                        `tfsdk:"account_id" path:"account_id,required"`
+	BucketName   types.String                                                        `tfsdk:"bucket_name" path:"bucket_name,required"`
+	Jurisdiction types.String                                                        `tfsdk:"jurisdiction" header:"cf-r2-jurisdiction,computed_optional"`
+	Rules        customfield.NestedObjectList[R2BucketLifecycleRulesDataSourceModel] `tfsdk:"rules" json:"rules,computed"`
 }
 
 func (m *R2BucketLifecycleDataSourceModel) toReadParams(_ context.Context) (params r2.BucketLifecycleGetParams, diags diag.Diagnostics) {
 	params = r2.BucketLifecycleGetParams{
 		AccountID: cloudflare.F(m.AccountID.ValueString()),
+	}
+
+	if !m.Jurisdiction.IsNull() && !m.Jurisdiction.IsUnknown() {
+		params.CfR2Jurisdiction = cloudflare.F(r2.BucketLifecycleGetParamsCfR2Jurisdiction(m.Jurisdiction.ValueString()))
 	}
 
 	return

@@ -7,7 +7,6 @@ resource "cloudflare_bot_management" "example_bot_management" {
     muse = "block"
     openai_agent = "block"
   }
-  ai_bots_migration_opt_out = false
   ai_bots_protection = "block"
   aisearch = "block"
   ai_training = "disallow"

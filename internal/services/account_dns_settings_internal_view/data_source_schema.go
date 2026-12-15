@@ -102,6 +102,7 @@ func DataSourceSchema(ctx context.Context) schema.Schema {
 					},
 					"order": schema.StringAttribute{
 						Description: "Field to order DNS views by.\nAvailable values: \"name\", \"created_on\", \"modified_on\".",
+						Computed:    true,
 						Optional:    true,
 						Validators: []validator.String{
 							stringvalidator.OneOfCaseInsensitive(

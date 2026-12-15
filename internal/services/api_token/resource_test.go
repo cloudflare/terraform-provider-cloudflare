@@ -7,11 +7,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/cloudflare/cloudflare-go/v7/user"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/acctest"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/user"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/utils"
-	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
+	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/statecheck"
@@ -37,7 +37,7 @@ func testSweepCloudflareAPIToken(r string) error {
 	// List all API tokens
 	tokens, err := client.User.Tokens.List(ctx, user.TokenListParams{})
 	if err != nil {
-		tflog.Error(ctx, fmt.Sprintf("Failed to fetch API tokens: %s",err))
+		tflog.Error(ctx, fmt.Sprintf("Failed to fetch API tokens: %s", err))
 		return err
 	}
 	if len(tokens.Result) == 0 {
@@ -53,7 +53,7 @@ func testSweepCloudflareAPIToken(r string) error {
 		tflog.Info(ctx, fmt.Sprintf("Deleting API token: %s (%s)", token.Name, token.ID))
 		_, err := client.User.Tokens.Delete(ctx, token.ID)
 		if err != nil {
-			tflog.Error(ctx, fmt.Sprintf("Failed to delete API token %s (%s): %s", token.Name, token.ID,err))
+			tflog.Error(ctx, fmt.Sprintf("Failed to delete API token %s (%s): %s", token.Name, token.ID, err))
 			continue
 		}
 		tflog.Info(ctx, fmt.Sprintf("Deleted API token: %s (%s)", token.Name, token.ID))

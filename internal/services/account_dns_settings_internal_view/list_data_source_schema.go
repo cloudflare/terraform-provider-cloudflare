@@ -31,17 +31,6 @@ func ListDataSourceSchema(ctx context.Context) schema.Schema {
 				Description: "Identifier.",
 				Optional:    true,
 			},
-			"order": schema.StringAttribute{
-				Description: "Field to order DNS views by.\nAvailable values: \"name\", \"created_on\", \"modified_on\".",
-				Optional:    true,
-				Validators: []validator.String{
-					stringvalidator.OneOfCaseInsensitive(
-						"name",
-						"created_on",
-						"modified_on",
-					),
-				},
-			},
 			"zone_id": schema.StringAttribute{
 				Description: "A zone ID that exists in the zones list for the view.",
 				Optional:    true,
@@ -85,6 +74,18 @@ func ListDataSourceSchema(ctx context.Context) schema.Schema {
 				Optional:    true,
 				Validators: []validator.String{
 					stringvalidator.OneOfCaseInsensitive("any", "all"),
+				},
+			},
+			"order": schema.StringAttribute{
+				Description: "Field to order DNS views by.\nAvailable values: \"name\", \"created_on\", \"modified_on\".",
+				Computed:    true,
+				Optional:    true,
+				Validators: []validator.String{
+					stringvalidator.OneOfCaseInsensitive(
+						"name",
+						"created_on",
+						"modified_on",
+					),
 				},
 			},
 			"max_items": schema.Int64Attribute{

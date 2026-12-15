@@ -5,6 +5,7 @@ package security_insights_configuration
 import (
 	"context"
 
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/schemata"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
@@ -15,8 +16,14 @@ var _ resource.ResourceWithConfigValidators = (*SecurityInsightsConfigurationRes
 
 func ResourceSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
-		MarkdownDescription: "Account-level Security Insights configuration for enabling or disabling\nscheduled security scans.",
-		Version:             500,
+		MarkdownDescription: schemata.Description{
+			Scopes: []string{
+				"Account Security Center Insights Read",
+				"Account Security Center Insights Write",
+			},
+			MarkdownDescription: "Account-level Security Insights configuration for enabling or disabling\nscheduled security scans.",
+		}.String(),
+		Version: 500,
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				Description:   "Identifier.",

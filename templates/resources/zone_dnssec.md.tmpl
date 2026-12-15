@@ -1,0 +1,36 @@
+---
+page_title: "{{.Name}} {{.Type}} - {{.RenderedProviderName}}"
+subcategory: ""
+description: |-
+{{ .Description | plainmarkdown | trimspace | prefixlines "  " }}
+---
+
+# {{.Name}} ({{.Type}})
+
+{{ .Description | trimspace }}
+
+{{ if .HasExample -}}
+## Example Usage
+
+{{ tffile .ExampleFile }}
+{{- end }}
+
+## Status While DNSSEC Is Pending
+
+With `status = "active"`, Cloudflare reports DNSSEC as `pending` until the DS record is added at your registrar. While it is pending, the provider keeps your configured status in state, so the plan stays clean. The same applies to `status = "disabled"` while Cloudflare reports `pending-disabled`.
+
+If you upgrade from a provider version before v5.30.0, state may already hold `status = "pending"`. The first plan after the upgrade then shows `status = "pending" -> "active"` once. One `terraform apply` clears it: it sends Cloudflare only the status you configured, and records that status in state. Plans stay clean after that.
+
+{{ .SchemaMarkdown | trimspace }}
+
+## Import
+
+{{ if .HasImport -}}
+Import is supported using the following syntax:
+
+{{ codefile "shell" .ImportFile }}
+
+{{ else }}
+~> This resource does not currently support `terraform import`.
+
+{{- end }}

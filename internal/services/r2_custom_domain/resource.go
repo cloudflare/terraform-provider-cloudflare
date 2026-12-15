@@ -8,11 +8,10 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/cloudflare/cloudflare-go/v7"
-	"github.com/cloudflare/cloudflare-go/v7/option"
-	"github.com/cloudflare/cloudflare-go/v7/r2"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/apijson"
-	"github.com/cloudflare/terraform-provider-cloudflare/internal/consts"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/option"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/r2"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/logging"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 )
@@ -62,6 +61,14 @@ func (r *R2CustomDomainResource) Create(ctx context.Context, req resource.Create
 		return
 	}
 
+	params := r2.BucketDomainCustomNewParams{
+		AccountID: cloudflare.F(data.AccountID.ValueString()),
+	}
+
+	if !data.Jurisdiction.IsNull() && !data.Jurisdiction.IsUnknown() {
+		params.CfR2Jurisdiction = cloudflare.F(r2.BucketDomainCustomNewParamsCfR2Jurisdiction(data.Jurisdiction.ValueString()))
+	}
+
 	dataBytes, err := data.MarshalJSON()
 	if err != nil {
 		resp.Diagnostics.AddError("failed to serialize http request", err.Error())
@@ -72,10 +79,7 @@ func (r *R2CustomDomainResource) Create(ctx context.Context, req resource.Create
 	_, err = r.client.R2.Buckets.Domains.Custom.New(
 		ctx,
 		data.BucketName.ValueString(),
-		r2.BucketDomainCustomNewParams{
-			AccountID: cloudflare.F(data.AccountID.ValueString()),
-		},
-		option.WithHeader(consts.R2JurisdictionHTTPHeaderName, data.Jurisdiction.ValueString()),
+		params,
 		option.WithRequestBody("application/json", dataBytes),
 		option.WithResponseBodyInto(&res),
 		option.WithMiddleware(logging.Middleware(ctx)),
@@ -102,10 +106,7 @@ func (r *R2CustomDomainResource) Create(ctx context.Context, req resource.Create
 			ctx,
 			data.BucketName.ValueString(),
 			data.Domain.ValueString(),
-			r2.BucketDomainCustomGetParams{
-				AccountID: cloudflare.F(data.AccountID.ValueString()),
-			},
-			option.WithHeader(consts.R2JurisdictionHTTPHeaderName, data.Jurisdiction.ValueString()),
+			customDomainReadParams(data),
 			option.WithResponseBodyInto(&res),
 			option.WithMiddleware(logging.Middleware(ctx)),
 		)
@@ -137,6 +138,14 @@ func (r *R2CustomDomainResource) Update(ctx context.Context, req resource.Update
 		return
 	}
 
+	params := r2.BucketDomainCustomUpdateParams{
+		AccountID: cloudflare.F(data.AccountID.ValueString()),
+	}
+
+	if !data.Jurisdiction.IsNull() && !data.Jurisdiction.IsUnknown() {
+		params.CfR2Jurisdiction = cloudflare.F(r2.BucketDomainCustomUpdateParamsCfR2Jurisdiction(data.Jurisdiction.ValueString()))
+	}
+
 	dataBytes, err := data.MarshalJSONForUpdate(*state)
 	if err != nil {
 		resp.Diagnostics.AddError("failed to serialize http request", err.Error())
@@ -148,10 +157,7 @@ func (r *R2CustomDomainResource) Update(ctx context.Context, req resource.Update
 		ctx,
 		data.BucketName.ValueString(),
 		data.Domain.ValueString(),
-		r2.BucketDomainCustomUpdateParams{
-			AccountID: cloudflare.F(data.AccountID.ValueString()),
-		},
-		option.WithHeader(consts.R2JurisdictionHTTPHeaderName, data.Jurisdiction.ValueString()),
+		params,
 		option.WithRequestBody("application/json", dataBytes),
 		option.WithResponseBodyInto(&res),
 		option.WithMiddleware(logging.Middleware(ctx)),
@@ -178,10 +184,7 @@ func (r *R2CustomDomainResource) Update(ctx context.Context, req resource.Update
 			ctx,
 			data.BucketName.ValueString(),
 			data.Domain.ValueString(),
-			r2.BucketDomainCustomGetParams{
-				AccountID: cloudflare.F(data.AccountID.ValueString()),
-			},
-			option.WithHeader(consts.R2JurisdictionHTTPHeaderName, data.Jurisdiction.ValueString()),
+			customDomainReadParams(data),
 			option.WithResponseBodyInto(&res),
 			option.WithMiddleware(logging.Middleware(ctx)),
 		)
@@ -216,10 +219,7 @@ func (r *R2CustomDomainResource) Read(ctx context.Context, req resource.ReadRequ
 		ctx,
 		data.BucketName.ValueString(),
 		data.Domain.ValueString(),
-		r2.BucketDomainCustomGetParams{
-			AccountID: cloudflare.F(data.AccountID.ValueString()),
-		},
-		option.WithHeader(consts.R2JurisdictionHTTPHeaderName, data.Jurisdiction.ValueString()),
+		customDomainReadParams(data),
 		option.WithResponseBodyInto(&res),
 		option.WithMiddleware(logging.Middleware(ctx)),
 	)
@@ -248,6 +248,14 @@ func (r *R2CustomDomainResource) Read(ctx context.Context, req resource.ReadRequ
 	resp.Diagnostics.Append(resp.State.Set(ctx, &data)...)
 }
 
+func customDomainReadParams(data *R2CustomDomainModel) r2.BucketDomainCustomGetParams {
+	params := r2.BucketDomainCustomGetParams{AccountID: cloudflare.F(data.AccountID.ValueString())}
+	if !data.Jurisdiction.IsNull() && !data.Jurisdiction.IsUnknown() {
+		params.CfR2Jurisdiction = cloudflare.F(r2.BucketDomainCustomGetParamsCfR2Jurisdiction(data.Jurisdiction.ValueString()))
+	}
+	return params
+}
+
 func (r *R2CustomDomainResource) Delete(ctx context.Context, req resource.DeleteRequest, resp *resource.DeleteResponse) {
 	var data *R2CustomDomainModel
 
@@ -257,14 +265,19 @@ func (r *R2CustomDomainResource) Delete(ctx context.Context, req resource.Delete
 		return
 	}
 
+	params := r2.BucketDomainCustomDeleteParams{
+		AccountID: cloudflare.F(data.AccountID.ValueString()),
+	}
+
+	if !data.Jurisdiction.IsNull() && !data.Jurisdiction.IsUnknown() {
+		params.CfR2Jurisdiction = cloudflare.F(r2.BucketDomainCustomDeleteParamsCfR2Jurisdiction(data.Jurisdiction.ValueString()))
+	}
+
 	_, err := r.client.R2.Buckets.Domains.Custom.Delete(
 		ctx,
 		data.BucketName.ValueString(),
 		data.Domain.ValueString(),
-		r2.BucketDomainCustomDeleteParams{
-			AccountID: cloudflare.F(data.AccountID.ValueString()),
-		},
-		option.WithHeader(consts.R2JurisdictionHTTPHeaderName, data.Jurisdiction.ValueString()),
+		params,
 		option.WithMiddleware(logging.Middleware(ctx)),
 	)
 	if err != nil {

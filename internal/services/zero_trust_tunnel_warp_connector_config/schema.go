@@ -56,6 +56,10 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 					),
 				},
 			},
+			"nat_mode": schema.BoolAttribute{
+				Description: "Whether source NAT is enabled. If omitted, the existing value is left unchanged.",
+				Optional:    true,
+			},
 			"config": schema.SingleNestedAttribute{
 				Description: "Provider-specific configuration. Required shape depends on ha_mode. For `aws`, must contain `fnr_id`. For `local`, must contain `vips`. For `none` and `disabled`, must be empty or omitted.",
 				Optional:    true,

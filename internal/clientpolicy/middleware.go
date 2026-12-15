@@ -12,7 +12,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/cloudflare/cloudflare-go/v7/option"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/option"
 	"golang.org/x/time/rate"
 )
 

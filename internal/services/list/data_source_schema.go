@@ -68,8 +68,9 @@ func DataSourceSchema(ctx context.Context) schema.Schema {
 				Computed:    true,
 			},
 			"num_referencing_filters": schema.Float64Attribute{
-				Description: "The number of [filters](/api/resources/filters/) referencing the list.",
-				Computed:    true,
+				Description:        "Deprecated. Always returns 0. This field does not count Rulesets references.",
+				Computed:           true,
+				DeprecationMessage: "This attribute is deprecated.",
 			},
 			"search": schema.StringAttribute{
 				Description: " A search query to filter returned items. Its meaning depends on the list type: IP addresses must start with the provided string, hostnames and bulk redirects must contain the string, and ASNs must match the string exactly.",

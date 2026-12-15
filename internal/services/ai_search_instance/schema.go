@@ -496,6 +496,27 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 				},
 				PlanModifiers: []planmodifier.Object{objectplanmodifier.UseNonNullStateForUnknown()},
 			},
+			"search_for_agents": schema.SingleNestedAttribute{
+				Description: "Search for Agents configuration: the zone and hostname whose agent traffic this instance answers. A new or changed value needs a non-empty zone_id and hostname without colons, a non-empty zone_name, and a canonical DNS hostname (lowercase, no trailing dot) not used by another namespace of the account. Set to null to remove it; omitting it keeps the current value. A null returns error 7133 while the server's current view does not yet show a valid stored link: retry the unlink once the link is visible on read; on unrelated updates, omit search_for_agents. On update, changing it cannot include paused (even unchanged) or a tokenizer change that requires a keyword index reset (error 7134), nor be combined with a public endpoint change that restricts access or cannot be classified safely, or with any submitted custom_domains (error 7110): send those in a separate update. A concurrent update can return error 7133; retry after the Retry-After delay. A value that conflicts with another Search for Agents change in the same request returns error 7132.",
+				Computed:    true,
+				Optional:    true,
+				CustomType:  customfield.NewNestedObjectType[AISearchInstanceSearchForAgentsModel](ctx),
+				Attributes: map[string]schema.Attribute{
+					"hostname": schema.StringAttribute{
+						Description: "Canonical DNS hostname served by Search for Agents.",
+						Required:    true,
+					},
+					"zone_id": schema.StringAttribute{
+						Description: "Zone ID of the hostname.",
+						Required:    true,
+					},
+					"zone_name": schema.StringAttribute{
+						Description: "Name of the zone that owns the hostname.",
+						Required:    true,
+					},
+				},
+				PlanModifiers: []planmodifier.Object{objectplanmodifier.UseNonNullStateForUnknown()},
+			},
 			"source_params": schema.SingleNestedAttribute{
 				Computed:   true,
 				Optional:   true,
@@ -610,7 +631,7 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 								Optional: true,
 								Attributes: map[string]schema.Attribute{
 									"browser_rendering_wait_until": schema.StringAttribute{
-										Description: "Page load event Browser Rendering waits for before capturing content. Defaults to `networkidle2` when omitted. Use `load` or `domcontentloaded` for pages that keep network connections open and never reach network idle. Ignored when `use_browser_rendering` is false.\nAvailable values: \"load\", \"domcontentloaded\", \"networkidle0\", \"networkidle2\".",
+										Description: "Page load event Browser Rendering waits for before capturing content. New web-crawler instances created with `parse_options` default to `networkidle0` when this is omitted. When unset, per-page rendering uses `networkidle2` and discover-mode `/crawl` uses Browser Rendering's default. An update that omits `source_params` keeps the stored value, while one that replaces `source_params` without it clears it. Use `load` or `domcontentloaded` for pages that keep network connections open and never reach network idle. Ignored when `use_browser_rendering` is false.\nAvailable values: \"load\", \"domcontentloaded\", \"networkidle0\", \"networkidle2\".",
 										Optional:    true,
 										Validators: []validator.String{
 											stringvalidator.OneOfCaseInsensitive(

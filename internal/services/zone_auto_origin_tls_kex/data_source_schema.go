@@ -5,6 +5,7 @@ package zone_auto_origin_tls_kex
 import (
 	"context"
 
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/schemata"
 	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
@@ -14,6 +15,20 @@ var _ datasource.DataSourceWithConfigValidators = (*ZoneAutoOriginTLSKexDataSour
 
 func DataSourceSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
+		MarkdownDescription: schemata.Description{
+			Scopes: []string{
+				"SSL and Certificates Read",
+				"SSL and Certificates Write",
+				"Workers Admin",
+				"Workers Content Read-Only",
+				"Workers Editor",
+				"Workers Metadata Read-Only",
+				"Workers Routes Read",
+				"Workers Routes Write",
+				"Zone Settings Read",
+				"Zone Settings Write",
+			},
+		}.String(),
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				Computed: true,

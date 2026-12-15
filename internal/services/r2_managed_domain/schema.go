@@ -30,22 +30,24 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 				Required:      true,
 				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
+			"enabled": schema.BoolAttribute{
+				Description: "Whether to enable public bucket access at the r2.dev domain.",
+				Required:    true,
+			},
 			"jurisdiction": schema.StringAttribute{
-				Description: "Jurisdiction of the bucket",
-				Optional:    true,
+				Description: `Available values: "default", "eu", "us", "fedramp", "fedramp-high".`,
 				Computed:    true,
-				Default:     stringdefault.StaticString("default"),
+				Optional:    true,
 				Validators: []validator.String{
 					stringvalidator.OneOfCaseInsensitive(
 						"default",
 						"eu",
+						"us",
 						"fedramp",
+						"fedramp-high",
 					),
 				},
-			},
-			"enabled": schema.BoolAttribute{
-				Description: "Whether to enable public bucket access at the r2.dev domain.",
-				Required:    true,
+				Default: stringdefault.StaticString("default"),
 			},
 			"bucket_id": schema.StringAttribute{
 				Description: "Bucket ID.",

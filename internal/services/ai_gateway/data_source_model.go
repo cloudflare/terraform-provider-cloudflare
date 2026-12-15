@@ -5,8 +5,8 @@ package ai_gateway
 import (
 	"context"
 
-	"github.com/cloudflare/cloudflare-go/v7"
-	"github.com/cloudflare/cloudflare-go/v7/ai_gateway"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/ai_gateway"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/customfield"
 	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -43,6 +43,8 @@ type AIGatewayDataSourceModel struct {
 	RetryBackoff            types.String                                                  `tfsdk:"retry_backoff" json:"retry_backoff,computed"`
 	RetryDelay              types.Int64                                                   `tfsdk:"retry_delay" json:"retry_delay,computed"`
 	RetryMaxAttempts        types.Int64                                                   `tfsdk:"retry_max_attempts" json:"retry_max_attempts,computed"`
+	SecretNameFormat        types.String                                                  `tfsdk:"secret_name_format" json:"secret_name_format,computed"`
+	SecretNamePrefix        types.String                                                  `tfsdk:"secret_name_prefix" json:"secret_name_prefix,computed"`
 	StoreID                 types.String                                                  `tfsdk:"store_id" json:"store_id,computed"`
 	WorkersAIBillingMode    types.String                                                  `tfsdk:"workers_ai_billing_mode" json:"workers_ai_billing_mode,computed"`
 	Zdr                     types.Bool                                                    `tfsdk:"zdr" json:"zdr,computed"`

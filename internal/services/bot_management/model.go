@@ -16,7 +16,6 @@ type BotManagementResultEnvelope struct {
 
 // BotManagementAPIModel represents the API response/request model with pointers for problematic boolean fields
 type BotManagementAPIModel struct {
-	AIBotsMigrationOptOut        *bool                                        `json:"ai_bots_migration_opt_out,omitempty"`
 	AIBotsProtection             *string                                      `json:"ai_bots_protection,omitempty"`
 	AISearch                     *string                                      `json:"ai_search,omitempty"`
 	AITraining                   *string                                      `json:"ai_training,omitempty"`
@@ -64,7 +63,6 @@ type BotManagementStaleZoneConfigurationAPIModel struct {
 type BotManagementModel struct {
 	ID                           types.String                                                       `tfsdk:"id" json:"-,computed"`
 	ZoneID                       types.String                                                       `tfsdk:"zone_id" path:"zone_id,required"`
-	AIBotsMigrationOptOut        types.Bool                                                         `tfsdk:"ai_bots_migration_opt_out" json:"ai_bots_migration_opt_out,computed_optional"`
 	AIBotsProtection             types.String                                                       `tfsdk:"ai_bots_protection" json:"ai_bots_protection,computed_optional"`
 	AITraining                   types.String                                                       `tfsdk:"ai_training" json:"ai_training,computed_optional"`
 	AIUser                       types.String                                                       `tfsdk:"ai_user" json:"ai_user,computed_optional"`
@@ -110,7 +108,6 @@ func (m BotManagementModel) ToAPIModel() BotManagementAPIModel {
 	api := BotManagementAPIModel{}
 
 	// Convert boolean fields to pointers
-	setBoolField(m.AIBotsMigrationOptOut, &api.AIBotsMigrationOptOut)
 	setBoolField(m.AutoUpdateModel, &api.AutoUpdateModel)
 	setBoolField(m.BmCookieEnabled, &api.BmCookieEnabled)
 	setBoolField(m.BotPreferenceSyncEnabled, &api.BotPreferenceSyncEnabled)
@@ -213,7 +210,6 @@ func updateAIAgents(aiAgents *BotManagementAIAgentsModel, api *BotManagementAIAg
 // UpdateFromAPIModel updates the Terraform state model from API response, preserving existing values for missing fields
 func (m *BotManagementModel) UpdateFromAPIModel(api BotManagementAPIModel) {
 	// Update boolean fields
-	updateBoolField(&m.AIBotsMigrationOptOut, api.AIBotsMigrationOptOut)
 	updateBoolField(&m.AutoUpdateModel, api.AutoUpdateModel)
 	updateBoolField(&m.BmCookieEnabled, api.BmCookieEnabled)
 	updateBoolField(&m.BotPreferenceSyncEnabled, api.BotPreferenceSyncEnabled)

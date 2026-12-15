@@ -75,8 +75,9 @@ func ListDataSourceSchema(ctx context.Context) schema.Schema {
 							Computed:    true,
 						},
 						"num_referencing_filters": schema.Float64Attribute{
-							Description: "The number of [filters](/api/resources/filters/) referencing the list.",
-							Computed:    true,
+							Description:        "Deprecated. Always returns 0. This field does not count Rulesets references.",
+							Computed:           true,
+							DeprecationMessage: "This attribute is deprecated.",
 						},
 						"description": schema.StringAttribute{
 							Description: "An informative summary of the list.",

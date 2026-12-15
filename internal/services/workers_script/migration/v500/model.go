@@ -324,18 +324,11 @@ type TargetMigrationsStepsModel struct {
 
 type TargetObservabilityModel struct {
 	Enabled           types.Bool                      `tfsdk:"enabled"`
-	Agents            *TargetObservabilityAgentsModel `tfsdk:"agents"`
 	HeadSamplingRate  types.Float64                   `tfsdk:"head_sampling_rate"`
 	Issues            *TargetObservabilityIssuesModel `tfsdk:"issues"`
 	Logs              *TargetObservabilityLogsModel   `tfsdk:"logs"`
 	RedactQueryString types.Bool                      `tfsdk:"redact_query_string"`
 	Traces            *TargetObservabilityTracesModel `tfsdk:"traces"`
-}
-
-type TargetObservabilityAgentsModel struct {
-	Enabled          types.Bool    `tfsdk:"enabled"`
-	HeadSamplingRate types.Float64 `tfsdk:"head_sampling_rate"`
-	Persist          types.Bool    `tfsdk:"persist"`
 }
 
 type TargetObservabilityIssuesModel struct {

@@ -30,6 +30,28 @@ func ListDataSourceSchema(ctx context.Context) schema.Schema {
 				Description: "Specify the Cloudflare account identifier.",
 				Optional:    true,
 			},
+			"key_type": schema.StringAttribute{
+				Description: "Return only certificates whose `key_type` matches this value. Certificates without a key type never match.\nAvailable values: \"rsa\", \"ecdsa\", \"mldsa\".",
+				Optional:    true,
+				Validators: []validator.String{
+					stringvalidator.OneOfCaseInsensitive(
+						"rsa",
+						"ecdsa",
+						"mldsa",
+					),
+				},
+			},
+			"key_type_ne": schema.StringAttribute{
+				Description: "Return only certificates whose `key_type` does not match this value. Certificates without a key type are included.\nAvailable values: \"rsa\", \"ecdsa\", \"mldsa\".",
+				Optional:    true,
+				Validators: []validator.String{
+					stringvalidator.OneOfCaseInsensitive(
+						"rsa",
+						"ecdsa",
+						"mldsa",
+					),
+				},
+			},
 			"max_items": schema.Int64Attribute{
 				Description: "Max items to fetch, default: 1000",
 				Optional:    true,
@@ -86,6 +108,17 @@ func ListDataSourceSchema(ctx context.Context) schema.Schema {
 						"issuer_raw": schema.StringAttribute{
 							Description: "Provide the entire issuer field of the certificate (read-only).",
 							Computed:    true,
+						},
+						"key_type": schema.StringAttribute{
+							Description: "Indicate the read-only public key algorithm of the certificate authority. Omitted for certificates without recorded key metadata.\nAvailable values: \"rsa\", \"ecdsa\", \"mldsa\".",
+							Computed:    true,
+							Validators: []validator.String{
+								stringvalidator.OneOfCaseInsensitive(
+									"rsa",
+									"ecdsa",
+									"mldsa",
+								),
+							},
 						},
 						"region": schema.StringAttribute{
 							Description: "Indicate the read-only Data Localization Suite region the certificate authority's key material is pinned to. This corresponds to one of the regions selected for the account via the account region setting (`GET`/`PUT /accounts/{account_id}/zerotrust/region`). Omitted for certificates that were created without a region.",

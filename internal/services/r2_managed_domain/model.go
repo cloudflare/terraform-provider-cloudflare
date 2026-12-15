@@ -14,8 +14,8 @@ type R2ManagedDomainResultEnvelope struct {
 type R2ManagedDomainModel struct {
 	AccountID    types.String `tfsdk:"account_id" path:"account_id,required"`
 	BucketName   types.String `tfsdk:"bucket_name" path:"bucket_name,required"`
-	Jurisdiction types.String `tfsdk:"jurisdiction" json:"-,computed_optional,no_refresh"`
 	Enabled      types.Bool   `tfsdk:"enabled" json:"enabled,required"`
+	Jurisdiction types.String `tfsdk:"jurisdiction" header:"cf-r2-jurisdiction,computed_optional"`
 	BucketID     types.String `tfsdk:"bucket_id" json:"bucketId,computed"`
 	Domain       types.String `tfsdk:"domain" json:"domain,computed"`
 }

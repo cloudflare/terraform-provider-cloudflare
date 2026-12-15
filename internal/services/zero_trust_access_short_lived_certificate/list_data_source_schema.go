@@ -25,8 +25,6 @@ func ListDataSourceSchema(ctx context.Context) schema.Schema {
 				"Access: Apps Write",
 				"Access: Apps and Policies Read",
 				"Access: Apps and Policies Write",
-				"Individual Access App Admin",
-				"Individual Access App Read",
 				"Zero Trust Read",
 				"Zero Trust Write",
 			},

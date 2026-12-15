@@ -5,8 +5,8 @@ package account_dns_settings_internal_view
 import (
 	"context"
 
-	"github.com/cloudflare/cloudflare-go/v7"
-	"github.com/cloudflare/cloudflare-go/v7/dns"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/dns"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/customfield"
 	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -80,7 +80,7 @@ type AccountDNSSettingsInternalViewFindOneByDataSourceModel struct {
 	Direction types.String                                        `tfsdk:"direction" query:"direction,computed_optional"`
 	Match     types.String                                        `tfsdk:"match" query:"match,computed_optional"`
 	Name      *AccountDNSSettingsInternalViewsNameDataSourceModel `tfsdk:"name" query:"name,optional"`
-	Order     types.String                                        `tfsdk:"order" query:"order,optional"`
+	Order     types.String                                        `tfsdk:"order" query:"order,computed_optional"`
 	ZoneID    types.String                                        `tfsdk:"zone_id" query:"zone_id,optional"`
 	ZoneName  types.String                                        `tfsdk:"zone_name" query:"zone_name,optional"`
 }

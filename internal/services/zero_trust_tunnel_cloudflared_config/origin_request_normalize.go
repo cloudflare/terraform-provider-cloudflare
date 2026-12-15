@@ -8,14 +8,18 @@ package zero_trust_tunnel_cloudflared_config
 // does the same after each API response, but only where the previous value
 // (plan or state) had no origin_request, so an explicit `origin_request = {}`
 // in config is kept.
+//
+// It also carries which name the previous value used for matchSNItoHost
+// (match_sni_to_host.go), so normalize puts the API's value back under it.
 
 type originRequestPresence struct {
-	topWasNil     bool
-	ingressWasNil []bool
+	topWasNil      bool
+	ingressWasNil  []bool
+	matchSNIToHost matchSNIToHostSpellings
 }
 
 func captureOriginRequestPresence(m *ZeroTrustTunnelCloudflaredConfigModel) originRequestPresence {
-	p := originRequestPresence{topWasNil: true}
+	p := originRequestPresence{topWasNil: true, matchSNIToHost: captureMatchSNIToHostSpellings(m)}
 	if m == nil || m.Config == nil {
 		return p
 	}
@@ -29,6 +33,7 @@ func captureOriginRequestPresence(m *ZeroTrustTunnelCloudflaredConfigModel) orig
 }
 
 func (p originRequestPresence) normalize(m *ZeroTrustTunnelCloudflaredConfigModel) {
+	p.matchSNIToHost.apply(m)
 	if m == nil || m.Config == nil {
 		return
 	}
@@ -58,6 +63,7 @@ func configOriginRequestAllNull(o *ZeroTrustTunnelCloudflaredConfigConfigOriginR
 		o.KeepAliveConnections.IsNull() &&
 		o.KeepAliveTimeout.IsNull() &&
 		o.MatchSnItoHost.IsNull() &&
+		o.MatchSniToHost.IsNull() &&
 		o.NoHappyEyeballs.IsNull() &&
 		o.NoTLSVerify.IsNull() &&
 		o.OriginServerName.IsNull() &&
@@ -76,6 +82,7 @@ func ingressOriginRequestAllNull(o *ZeroTrustTunnelCloudflaredConfigConfigIngres
 		o.KeepAliveConnections.IsNull() &&
 		o.KeepAliveTimeout.IsNull() &&
 		o.MatchSnItoHost.IsNull() &&
+		o.MatchSniToHost.IsNull() &&
 		o.NoHappyEyeballs.IsNull() &&
 		o.NoTLSVerify.IsNull() &&
 		o.OriginServerName.IsNull() &&

@@ -199,22 +199,20 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 				Default:     stringdefault.StaticString(""),
 			},
 			"load_shedding": schema.SingleNestedAttribute{
-				Description: "Configures load shedding policies and percentages for the pool.",
+				Description: "Configures load shedding policies and percentages for the pool. When mode is omitted, default_percent and session_percent set a fixed percentage of traffic to shed, and target_load and scaling_factor cannot be set. When mode is dynamic, traffic is shed based on load reported by the pool's origins, using target_load and scaling_factor. In that case default_percent and session_percent must be 0 or omitted, session_policy cannot be set, and default_policy must be random or omitted.",
 				Computed:    true,
 				Optional:    true,
 				CustomType:  customfield.NewNestedObjectType[LoadBalancerPoolLoadSheddingModel](ctx),
 				Attributes: map[string]schema.Attribute{
 					"default_percent": schema.Float64Attribute{
-						Description: "The percent of traffic to shed from the pool, according to the default policy. Applies to new sessions and traffic without session affinity.",
-						Computed:    true,
+						Description: "The percent of traffic to shed from the pool, according to the default policy. Applies to new sessions and traffic without session affinity. Must be 0 or omitted when mode is dynamic.",
 						Optional:    true,
 						Validators: []validator.Float64{
 							float64validator.Between(0, 100),
 						},
-						Default: float64default.StaticFloat64(0),
 					},
 					"default_policy": schema.StringAttribute{
-						Description: "The default policy to use when load shedding. A random policy randomly sheds a given percent of requests. A hash policy computes a hash over the CF-Connecting-IP address and sheds all requests originating from a percent of IPs.\nAvailable values: \"random\", \"hash\".",
+						Description: "The default policy to use when load shedding. A random policy randomly sheds a given percent of requests. A hash policy computes a hash over the CF-Connecting-IP address and sheds all requests originating from a percent of IPs. When mode is dynamic, only random is supported.\nAvailable values: \"random\", \"hash\".",
 						Computed:    true,
 						Optional:    true,
 						Validators: []validator.String{
@@ -222,23 +220,40 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 						},
 						Default: stringdefault.StaticString("random"),
 					},
+					"mode": schema.StringAttribute{
+						Description: "How the amount of traffic to shed is determined. Omit to shed a fixed percentage of traffic set by default_percent and session_percent. Set to dynamic to shed traffic automatically when the load reported by the pool's origins exceeds target_load. Dynamic load shedding only applies to new sessions and traffic without session affinity. Dynamic load shedding is currently in beta.\nAvailable values: \"dynamic\".",
+						Optional:    true,
+						Validators: []validator.String{
+							stringvalidator.OneOfCaseInsensitive("dynamic"),
+						},
+					},
+					"scaling_factor": schema.Float64Attribute{
+						Description: "Controls how aggressively traffic is shed once the pool load exceeds target_load. Higher values shed more traffic for the same amount of excess load. Must be greater than 0. Required when mode is dynamic, and cannot be set otherwise.",
+						Optional:    true,
+						Validators: []validator.Float64{
+							float64validator.AtLeast(0),
+						},
+					},
 					"session_percent": schema.Float64Attribute{
-						Description: "The percent of existing sessions to shed from the pool, according to the session policy.",
-						Computed:    true,
+						Description: "The percent of existing sessions to shed from the pool, according to the session policy. Must be 0 or omitted when mode is dynamic.",
 						Optional:    true,
 						Validators: []validator.Float64{
 							float64validator.Between(0, 100),
 						},
-						Default: float64default.StaticFloat64(0),
 					},
 					"session_policy": schema.StringAttribute{
-						Description: "Only the hash policy is supported for existing sessions (to avoid exponential decay).\nAvailable values: \"hash\".",
-						Computed:    true,
+						Description: "Only the hash policy is supported for existing sessions (to avoid exponential decay). If omitted, hash is used when session_percent is greater than 0. Cannot be set when mode is dynamic.\nAvailable values: \"hash\".",
 						Optional:    true,
 						Validators: []validator.String{
 							stringvalidator.OneOfCaseInsensitive("hash"),
 						},
-						Default: stringdefault.StaticString("hash"),
+					},
+					"target_load": schema.Float64Attribute{
+						Description: "The load threshold for the pool. Only used in dynamic mode, and cannot be set otherwise. Defaults to 0 if omitted, which sheds traffic as soon as the pool load is above 0, so set it explicitly. Origins report their load as a non-negative number in the CF-Origin-Load-Factor header of their responses to HTTP and HTTPS health monitor requests. Cloudflare smooths these values over time into a pool load and starts shedding traffic when the pool load exceeds target_load. Use the same units your origins report in the header.",
+						Optional:    true,
+						Validators: []validator.Float64{
+							float64validator.AtLeast(0),
+						},
 					},
 				},
 				PlanModifiers: []planmodifier.Object{objectplanmodifier.UseNonNullStateForUnknown()},

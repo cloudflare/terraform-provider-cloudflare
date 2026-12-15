@@ -37,19 +37,6 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 				Required:      true,
 				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
-			"jurisdiction": schema.StringAttribute{
-				Description: "Jurisdiction of the bucket",
-				Optional:    true,
-				Computed:    true,
-				Default:     stringdefault.StaticString("default"),
-				Validators: []validator.String{
-					stringvalidator.OneOfCaseInsensitive(
-						"default",
-						"eu",
-						"fedramp",
-					),
-				},
-			},
 			"destination": schema.SingleNestedAttribute{
 				Description: "R2 bucket to copy objects to.",
 				Optional:    true,
@@ -81,7 +68,7 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 						Optional:    true,
 					},
 					"bucket": schema.StringAttribute{
-						Description: "For `r2_bucket_sippy_provider: aws`: Name of the AWS S3 bucket.\n\nFor `r2_bucket_sippy_provider: gcs`: Name of the GCS bucket.",
+						Description: "For `r2_bucket_sippy_provider: aws`: Name of the AWS S3 bucket. 3-255 characters of letters, digits, `.`, `_` and `-`, starting and ending with a letter or digit, with no adjacent periods.\n\nFor `r2_bucket_sippy_provider: gcs`: Name of the GCS bucket. Lowercase letters, digits, `.`, `_` and `-`, starting and ending with a letter or digit, with no adjacent periods; at least 3 and at most 63 characters, or 222 characters for dot-separated names with labels of at most 63 characters.",
 						Optional:    true,
 					},
 					"cloud_provider": schema.StringAttribute{
@@ -97,7 +84,7 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 						},
 					},
 					"region": schema.StringAttribute{
-						Description: "For `r2_bucket_sippy_provider: aws`: AWS region containing the source S3 bucket.",
+						Description: "For `r2_bucket_sippy_provider: aws`: AWS region containing the source S3 bucket, in AWS region format (for example `us-east-1`).",
 						Optional:    true,
 					},
 					"secret_access_key": schema.StringAttribute{
@@ -115,7 +102,7 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 						Sensitive:   true,
 					},
 					"bucket_url": schema.StringAttribute{
-						Description: "For `r2_bucket_sippy_provider: s3`: URL to the S3-compatible API of the bucket.",
+						Description: "For `r2_bucket_sippy_provider: s3`: URL to the S3-compatible API of the bucket.\nMust be an `https://` URL. It must not contain credentials, a\nquery string or a fragment, and its hostname must not be an R2\nor Cloudflare-internal host, `localhost`, a\n`.local`/`.localdomain`/`.internal`/`.arpa` name, a\nsingle-label name, or a\nprivate, loopback, link-local or reserved IP address literal.\nA URL containing `cloudflarestorage.com` anywhere is also\nrejected. Hostnames are not resolved during validation.\nRedirects from the source are only followed to URLs that meet\nthe same rules.",
 						Optional:    true,
 					},
 					"account_key": schema.StringAttribute{
@@ -124,11 +111,11 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 						Sensitive:   true,
 					},
 					"account_name": schema.StringAttribute{
-						Description: "For `r2_bucket_sippy_provider: azure`: Name of the Azure Storage account.",
+						Description: "For `r2_bucket_sippy_provider: azure`: Name of the Azure Storage account. 3-24 lowercase letters and digits.",
 						Optional:    true,
 					},
 					"container": schema.StringAttribute{
-						Description: "For `r2_bucket_sippy_provider: azure`: Name of the Azure Blob Storage container.",
+						Description: "For `r2_bucket_sippy_provider: azure`: Name of the Azure Blob Storage container. 3-63 lowercase letters, digits and single hyphens, starting and ending with a letter or digit, or one of `$root`, `$web`, `$logs`.",
 						Optional:    true,
 					},
 					"sas_token": schema.StringAttribute{
@@ -137,6 +124,21 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 						Sensitive:   true,
 					},
 				},
+			},
+			"jurisdiction": schema.StringAttribute{
+				Description: `Available values: "default", "eu", "us", "fedramp", "fedramp-high".`,
+				Computed:    true,
+				Optional:    true,
+				Validators: []validator.String{
+					stringvalidator.OneOfCaseInsensitive(
+						"default",
+						"eu",
+						"us",
+						"fedramp",
+						"fedramp-high",
+					),
+				},
+				Default: stringdefault.StaticString("default"),
 			},
 			"enabled": schema.BoolAttribute{
 				Description: "State of Sippy for this bucket.",

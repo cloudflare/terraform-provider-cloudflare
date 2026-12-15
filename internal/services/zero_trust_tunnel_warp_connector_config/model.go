@@ -17,6 +17,7 @@ type ZeroTrustTunnelWARPConnectorConfigModel struct {
 	TunnelID             types.String                                   `tfsdk:"tunnel_id" path:"tunnel_id,required"`
 	AccountID            types.String                                   `tfsdk:"account_id" path:"account_id,required"`
 	HaMode               types.String                                   `tfsdk:"ha_mode" json:"ha_mode,required"`
+	NatMode              types.Bool                                     `tfsdk:"nat_mode" json:"nat_mode,optional"`
 	Config               *ZeroTrustTunnelWARPConnectorConfigConfigModel `tfsdk:"config" json:"config,optional"`
 	ConfigurationVersion types.Int64                                    `tfsdk:"configuration_version" json:"configuration_version,computed"`
 	CreatedAt            timetypes.RFC3339                              `tfsdk:"created_at" json:"created_at,computed" format:"date-time"`

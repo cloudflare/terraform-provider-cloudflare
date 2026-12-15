@@ -3,11 +3,6 @@ resource "cloudflare_worker" "example_worker" {
   name = "my-worker"
   logpush = true
   observability = {
-    agents = {
-      enabled = true
-      head_sampling_rate = 1
-      persist = true
-    }
     enabled = true
     head_sampling_rate = 1
     issues = {
@@ -45,11 +40,6 @@ resource "cloudflare_worker" "example_worker" {
     }
     logpush = true
     observability = {
-      agents = {
-        enabled = true
-        head_sampling_rate = 1
-        persist = true
-      }
       enabled = true
       head_sampling_rate = 1
       issues = {

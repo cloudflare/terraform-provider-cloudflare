@@ -1,0 +1,258 @@
+// File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
+
+package accounts
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"net/http"
+	"net/url"
+	"slices"
+
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/internal/apijson"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/internal/apiquery"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/internal/param"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/internal/requestconfig"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/option"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/packages/pagination"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/shared"
+)
+
+// RoleService contains methods and other services that help with interacting with
+// the cloudflare API.
+//
+// Note, unlike clients, this service does not read variables from the environment
+// automatically. You should not instantiate this service directly, and instead use
+// the [NewRoleService] method instead.
+//
+// Deprecated: Use the
+// [github.com/cloudflare/cloudflare-go/v7/iam.PermissionGroupService] instead
+type RoleService struct {
+	Options []option.RequestOption
+}
+
+// NewRoleService generates a new service that applies the given options to each
+// request. These options are applied after the parent client's options (if there
+// is one), and before any request-specific options.
+func NewRoleService(opts ...option.RequestOption) (r *RoleService) {
+	r = &RoleService{}
+	r.Options = opts
+	return
+}
+
+// Get all available roles for an account.
+//
+// Deprecated: Use /accounts/{account_id}/iam/permission_groups instead.
+func (r *RoleService) List(ctx context.Context, params RoleListParams, opts ...option.RequestOption) (res *pagination.V4PagePaginationArray[shared.Role], err error) {
+	var raw *http.Response
+	opts = slices.Concat(r.Options, opts)
+	opts = append([]option.RequestOption{option.WithResponseInto(&raw)}, opts...)
+	if params.AccountID.Value == "" {
+		err = errors.New("missing required account_id parameter")
+		return nil, err
+	}
+	path := fmt.Sprintf("accounts/%s/roles", params.AccountID)
+	cfg, err := requestconfig.NewRequestConfig(ctx, http.MethodGet, path, params, &res, opts...)
+	if err != nil {
+		return nil, err
+	}
+	err = cfg.Execute()
+	if err != nil {
+		return nil, err
+	}
+	res.SetPageConfig(cfg, raw)
+	return res, nil
+}
+
+// Get all available roles for an account.
+//
+// Deprecated: Use /accounts/{account_id}/iam/permission_groups instead.
+func (r *RoleService) ListAutoPaging(ctx context.Context, params RoleListParams, opts ...option.RequestOption) *pagination.V4PagePaginationArrayAutoPager[shared.Role] {
+	return pagination.NewV4PagePaginationArrayAutoPager(r.List(ctx, params, opts...))
+}
+
+// Get information about a specific role for an account.
+//
+// Deprecated: Use
+// /accounts/{account_id}/iam/permission_groups/{permission_group_id} instead.
+func (r *RoleService) Get(ctx context.Context, roleID string, query RoleGetParams, opts ...option.RequestOption) (res *shared.Role, err error) {
+	var env RoleGetResponseEnvelope
+	opts = slices.Concat(r.Options, opts)
+	if query.AccountID.Value == "" {
+		err = errors.New("missing required account_id parameter")
+		return nil, err
+	}
+	if roleID == "" {
+		err = errors.New("missing required role_id parameter")
+		return nil, err
+	}
+	path := fmt.Sprintf("accounts/%s/roles/%s", query.AccountID, roleID)
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, nil, &env, opts...)
+	if err != nil {
+		return nil, err
+	}
+	res = &env.Result
+	return res, nil
+}
+
+type RoleListParams struct {
+	// Account identifier tag.
+	AccountID param.Field[string] `path:"account_id" api:"required"`
+	// Page number of paginated results.
+	Page param.Field[float64] `query:"page"`
+	// Number of roles per page.
+	PerPage param.Field[float64] `query:"per_page"`
+}
+
+// URLQuery serializes [RoleListParams]'s query parameters as `url.Values`.
+func (r RoleListParams) URLQuery() (v url.Values) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatRepeat,
+		NestedFormat: apiquery.NestedQueryFormatDots,
+	})
+}
+
+type RoleGetParams struct {
+	// Account identifier tag.
+	AccountID param.Field[string] `path:"account_id" api:"required"`
+}
+
+type RoleGetResponseEnvelope struct {
+	Errors   []RoleGetResponseEnvelopeErrors   `json:"errors" api:"required"`
+	Messages []RoleGetResponseEnvelopeMessages `json:"messages" api:"required"`
+	// Whether the API call was successful.
+	Success RoleGetResponseEnvelopeSuccess `json:"success" api:"required"`
+	Result  shared.Role                    `json:"result"`
+	JSON    roleGetResponseEnvelopeJSON    `json:"-"`
+}
+
+// roleGetResponseEnvelopeJSON contains the JSON metadata for the struct
+// [RoleGetResponseEnvelope]
+type roleGetResponseEnvelopeJSON struct {
+	Errors      apijson.Field
+	Messages    apijson.Field
+	Success     apijson.Field
+	Result      apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *RoleGetResponseEnvelope) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r roleGetResponseEnvelopeJSON) RawJSON() string {
+	return r.raw
+}
+
+type RoleGetResponseEnvelopeErrors struct {
+	Code             int64                               `json:"code" api:"required"`
+	Message          string                              `json:"message" api:"required"`
+	DocumentationURL string                              `json:"documentation_url"`
+	Source           RoleGetResponseEnvelopeErrorsSource `json:"source"`
+	JSON             roleGetResponseEnvelopeErrorsJSON   `json:"-"`
+}
+
+// roleGetResponseEnvelopeErrorsJSON contains the JSON metadata for the struct
+// [RoleGetResponseEnvelopeErrors]
+type roleGetResponseEnvelopeErrorsJSON struct {
+	Code             apijson.Field
+	Message          apijson.Field
+	DocumentationURL apijson.Field
+	Source           apijson.Field
+	raw              string
+	ExtraFields      map[string]apijson.Field
+}
+
+func (r *RoleGetResponseEnvelopeErrors) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r roleGetResponseEnvelopeErrorsJSON) RawJSON() string {
+	return r.raw
+}
+
+type RoleGetResponseEnvelopeErrorsSource struct {
+	Pointer string                                  `json:"pointer"`
+	JSON    roleGetResponseEnvelopeErrorsSourceJSON `json:"-"`
+}
+
+// roleGetResponseEnvelopeErrorsSourceJSON contains the JSON metadata for the
+// struct [RoleGetResponseEnvelopeErrorsSource]
+type roleGetResponseEnvelopeErrorsSourceJSON struct {
+	Pointer     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *RoleGetResponseEnvelopeErrorsSource) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r roleGetResponseEnvelopeErrorsSourceJSON) RawJSON() string {
+	return r.raw
+}
+
+type RoleGetResponseEnvelopeMessages struct {
+	Code             int64                                 `json:"code" api:"required"`
+	Message          string                                `json:"message" api:"required"`
+	DocumentationURL string                                `json:"documentation_url"`
+	Source           RoleGetResponseEnvelopeMessagesSource `json:"source"`
+	JSON             roleGetResponseEnvelopeMessagesJSON   `json:"-"`
+}
+
+// roleGetResponseEnvelopeMessagesJSON contains the JSON metadata for the struct
+// [RoleGetResponseEnvelopeMessages]
+type roleGetResponseEnvelopeMessagesJSON struct {
+	Code             apijson.Field
+	Message          apijson.Field
+	DocumentationURL apijson.Field
+	Source           apijson.Field
+	raw              string
+	ExtraFields      map[string]apijson.Field
+}
+
+func (r *RoleGetResponseEnvelopeMessages) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r roleGetResponseEnvelopeMessagesJSON) RawJSON() string {
+	return r.raw
+}
+
+type RoleGetResponseEnvelopeMessagesSource struct {
+	Pointer string                                    `json:"pointer"`
+	JSON    roleGetResponseEnvelopeMessagesSourceJSON `json:"-"`
+}
+
+// roleGetResponseEnvelopeMessagesSourceJSON contains the JSON metadata for the
+// struct [RoleGetResponseEnvelopeMessagesSource]
+type roleGetResponseEnvelopeMessagesSourceJSON struct {
+	Pointer     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *RoleGetResponseEnvelopeMessagesSource) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r roleGetResponseEnvelopeMessagesSourceJSON) RawJSON() string {
+	return r.raw
+}
+
+// Whether the API call was successful.
+type RoleGetResponseEnvelopeSuccess bool
+
+const (
+	RoleGetResponseEnvelopeSuccessTrue RoleGetResponseEnvelopeSuccess = true
+)
+
+func (r RoleGetResponseEnvelopeSuccess) IsKnown() bool {
+	switch r {
+	case RoleGetResponseEnvelopeSuccessTrue:
+		return true
+	}
+	return false
+}

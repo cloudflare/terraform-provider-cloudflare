@@ -7,9 +7,11 @@ import (
 
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/schemata"
 	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
+	"github.com/hashicorp/terraform-plugin-framework-validators/datasourcevalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 )
 
@@ -30,7 +32,7 @@ func DataSourceSchema(ctx context.Context) schema.Schema {
 			},
 			"certificate_id": schema.StringAttribute{
 				Description: "Identify the certificate with a UUID.",
-				Required:    true,
+				Optional:    true,
 			},
 			"account_id": schema.StringAttribute{
 				Description: "Specify the Cloudflare account identifier.",
@@ -76,6 +78,17 @@ func DataSourceSchema(ctx context.Context) schema.Schema {
 				Description: "Provide the entire issuer field of the certificate (read-only).",
 				Computed:    true,
 			},
+			"key_type": schema.StringAttribute{
+				Description: "Indicate the read-only public key algorithm of the certificate authority. Omitted for certificates without recorded key metadata.\nAvailable values: \"rsa\", \"ecdsa\", \"mldsa\".",
+				Computed:    true,
+				Validators: []validator.String{
+					stringvalidator.OneOfCaseInsensitive(
+						"rsa",
+						"ecdsa",
+						"mldsa",
+					),
+				},
+			},
 			"region": schema.StringAttribute{
 				Description: "Indicate the read-only Data Localization Suite region the certificate authority's key material is pinned to. This corresponds to one of the regions selected for the account via the account region setting (`GET`/`PUT /accounts/{account_id}/zerotrust/region`). Omitted for certificates that were created without a region.",
 				Computed:    true,
@@ -95,6 +108,33 @@ func DataSourceSchema(ctx context.Context) schema.Schema {
 				Computed:   true,
 				CustomType: timetypes.RFC3339Type{},
 			},
+			"filter": schema.SingleNestedAttribute{
+				Optional: true,
+				Attributes: map[string]schema.Attribute{
+					"key_type": schema.StringAttribute{
+						Description: "Return only certificates whose `key_type` matches this value. Certificates without a key type never match.\nAvailable values: \"rsa\", \"ecdsa\", \"mldsa\".",
+						Optional:    true,
+						Validators: []validator.String{
+							stringvalidator.OneOfCaseInsensitive(
+								"rsa",
+								"ecdsa",
+								"mldsa",
+							),
+						},
+					},
+					"key_type_ne": schema.StringAttribute{
+						Description: "Return only certificates whose `key_type` does not match this value. Certificates without a key type are included.\nAvailable values: \"rsa\", \"ecdsa\", \"mldsa\".",
+						Optional:    true,
+						Validators: []validator.String{
+							stringvalidator.OneOfCaseInsensitive(
+								"rsa",
+								"ecdsa",
+								"mldsa",
+							),
+						},
+					},
+				},
+			},
 		},
 	}
 }
@@ -104,5 +144,7 @@ func (d *ZeroTrustGatewayCertificateDataSource) Schema(ctx context.Context, req 
 }
 
 func (d *ZeroTrustGatewayCertificateDataSource) ConfigValidators(_ context.Context) []datasource.ConfigValidator {
-	return []datasource.ConfigValidator{}
+	return []datasource.ConfigValidator{
+		datasourcevalidator.ExactlyOneOf(path.MatchRoot("certificate_id"), path.MatchRoot("filter")),
+	}
 }

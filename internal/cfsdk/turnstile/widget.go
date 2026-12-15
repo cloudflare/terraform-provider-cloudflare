@@ -1,0 +1,907 @@
+// File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
+
+package turnstile
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"net/http"
+	"net/url"
+	"slices"
+	"time"
+
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/internal/apijson"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/internal/apiquery"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/internal/param"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/internal/requestconfig"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/option"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/packages/pagination"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/shared"
+)
+
+// WidgetService contains methods and other services that help with interacting
+// with the cloudflare API.
+//
+// Note, unlike clients, this service does not read variables from the environment
+// automatically. You should not instantiate this service directly, and instead use
+// the [NewWidgetService] method instead.
+type WidgetService struct {
+	Options []option.RequestOption
+}
+
+// NewWidgetService generates a new service that applies the given options to each
+// request. These options are applied after the parent client's options (if there
+// is one), and before any request-specific options.
+func NewWidgetService(opts ...option.RequestOption) (r *WidgetService) {
+	r = &WidgetService{}
+	r.Options = opts
+	return
+}
+
+// Creates a Turnstile widget for an account.
+func (r *WidgetService) New(ctx context.Context, params WidgetNewParams, opts ...option.RequestOption) (res *Widget, err error) {
+	var env WidgetNewResponseEnvelope
+	opts = slices.Concat(r.Options, opts)
+	if params.AccountID.Value == "" {
+		err = errors.New("missing required account_id parameter")
+		return nil, err
+	}
+	path := fmt.Sprintf("accounts/%s/challenges/widgets", params.AccountID)
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, params, &env, opts...)
+	if err != nil {
+		return nil, err
+	}
+	res = &env.Result
+	return res, nil
+}
+
+// Updates the configuration of a Turnstile widget.
+func (r *WidgetService) Update(ctx context.Context, sitekey string, params WidgetUpdateParams, opts ...option.RequestOption) (res *Widget, err error) {
+	var env WidgetUpdateResponseEnvelope
+	opts = slices.Concat(r.Options, opts)
+	if params.AccountID.Value == "" {
+		err = errors.New("missing required account_id parameter")
+		return nil, err
+	}
+	if sitekey == "" {
+		err = errors.New("missing required sitekey parameter")
+		return nil, err
+	}
+	path := fmt.Sprintf("accounts/%s/challenges/widgets/%s", params.AccountID, sitekey)
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPut, path, params, &env, opts...)
+	if err != nil {
+		return nil, err
+	}
+	res = &env.Result
+	return res, nil
+}
+
+// Lists Turnstile widgets for an account.
+func (r *WidgetService) List(ctx context.Context, params WidgetListParams, opts ...option.RequestOption) (res *pagination.V4PagePaginationArray[WidgetListResponse], err error) {
+	var raw *http.Response
+	opts = slices.Concat(r.Options, opts)
+	opts = append([]option.RequestOption{option.WithResponseInto(&raw)}, opts...)
+	if params.AccountID.Value == "" {
+		err = errors.New("missing required account_id parameter")
+		return nil, err
+	}
+	path := fmt.Sprintf("accounts/%s/challenges/widgets", params.AccountID)
+	cfg, err := requestconfig.NewRequestConfig(ctx, http.MethodGet, path, params, &res, opts...)
+	if err != nil {
+		return nil, err
+	}
+	err = cfg.Execute()
+	if err != nil {
+		return nil, err
+	}
+	res.SetPageConfig(cfg, raw)
+	return res, nil
+}
+
+// Lists Turnstile widgets for an account.
+func (r *WidgetService) ListAutoPaging(ctx context.Context, params WidgetListParams, opts ...option.RequestOption) *pagination.V4PagePaginationArrayAutoPager[WidgetListResponse] {
+	return pagination.NewV4PagePaginationArrayAutoPager(r.List(ctx, params, opts...))
+}
+
+// Deletes a Turnstile widget from an account.
+func (r *WidgetService) Delete(ctx context.Context, sitekey string, body WidgetDeleteParams, opts ...option.RequestOption) (res *Widget, err error) {
+	var env WidgetDeleteResponseEnvelope
+	opts = slices.Concat(r.Options, opts)
+	if body.AccountID.Value == "" {
+		err = errors.New("missing required account_id parameter")
+		return nil, err
+	}
+	if sitekey == "" {
+		err = errors.New("missing required sitekey parameter")
+		return nil, err
+	}
+	path := fmt.Sprintf("accounts/%s/challenges/widgets/%s", body.AccountID, sitekey)
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodDelete, path, nil, &env, opts...)
+	if err != nil {
+		return nil, err
+	}
+	res = &env.Result
+	return res, nil
+}
+
+// Returns the configuration of a Turnstile widget.
+func (r *WidgetService) Get(ctx context.Context, sitekey string, query WidgetGetParams, opts ...option.RequestOption) (res *Widget, err error) {
+	var env WidgetGetResponseEnvelope
+	opts = slices.Concat(r.Options, opts)
+	if query.AccountID.Value == "" {
+		err = errors.New("missing required account_id parameter")
+		return nil, err
+	}
+	if sitekey == "" {
+		err = errors.New("missing required sitekey parameter")
+		return nil, err
+	}
+	path := fmt.Sprintf("accounts/%s/challenges/widgets/%s", query.AccountID, sitekey)
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodGet, path, nil, &env, opts...)
+	if err != nil {
+		return nil, err
+	}
+	res = &env.Result
+	return res, nil
+}
+
+// Generates a new secret key for this widget. If `invalidate_immediately` is set
+// to `false`, the previous secret remains valid for 2 hours.
+//
+// Note that secrets cannot be rotated again during the grace period.
+func (r *WidgetService) RotateSecret(ctx context.Context, sitekey string, params WidgetRotateSecretParams, opts ...option.RequestOption) (res *Widget, err error) {
+	var env WidgetRotateSecretResponseEnvelope
+	opts = slices.Concat(r.Options, opts)
+	if params.AccountID.Value == "" {
+		err = errors.New("missing required account_id parameter")
+		return nil, err
+	}
+	if sitekey == "" {
+		err = errors.New("missing required sitekey parameter")
+		return nil, err
+	}
+	path := fmt.Sprintf("accounts/%s/challenges/widgets/%s/rotate_secret", params.AccountID, sitekey)
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, params, &env, opts...)
+	if err != nil {
+		return nil, err
+	}
+	res = &env.Result
+	return res, nil
+}
+
+// A Turnstile widget's detailed configuration
+type Widget struct {
+	// If bot_fight_mode is set to `true`, Cloudflare issues computationally expensive
+	// challenges in response to malicious bots (ENT only).
+	BotFightMode bool `json:"bot_fight_mode" api:"required"`
+	// If Turnstile is embedded on a Cloudflare site and the widget should grant
+	// challenge clearance, this setting can determine the clearance level to be set
+	ClearanceLevel WidgetClearanceLevel `json:"clearance_level" api:"required"`
+	// When the widget was created.
+	CreatedOn time.Time      `json:"created_on" api:"required" format:"date-time"`
+	Domains   []WidgetDomain `json:"domains" api:"required"`
+	// Return the Ephemeral ID in /siteverify (ENT only).
+	EphemeralID bool `json:"ephemeral_id" api:"required"`
+	// Widget Mode
+	Mode WidgetMode `json:"mode" api:"required"`
+	// When the widget was modified.
+	ModifiedOn time.Time `json:"modified_on" api:"required" format:"date-time"`
+	// Human readable widget name. Not unique. Cloudflare suggests that you set this to
+	// a meaningful string to make it easier to identify your widget, and where it is
+	// used.
+	Name string `json:"name" api:"required"`
+	// Do not show any Cloudflare branding on the widget (ENT only).
+	Offlabel bool `json:"offlabel" api:"required"`
+	// Region where this widget can be used. This cannot be changed after creation.
+	Region WidgetRegion `json:"region" api:"required"`
+	// Secret key for this widget.
+	Secret string `json:"secret" api:"required"`
+	// Unique identifier for a Turnstile widget.
+	Sitekey string `json:"sitekey" api:"required"`
+	// Origin that created this widget, recorded at creation time and immutable
+	// afterward. Server-derived from the create request; not client-settable. Omitted
+	// from the response for widgets created before this field existed.
+	DeployedVia WidgetDeployedVia `json:"deployed_via"`
+	// Origin of the most recent mutation (create, update, delete, or secret rotation).
+	// Server-derived; not client-settable. Omitted for widgets last mutated before
+	// this field existed.
+	LastModifiedVia WidgetLastModifiedVia `json:"last_modified_via"`
+	JSON            widgetJSON            `json:"-"`
+}
+
+// widgetJSON contains the JSON metadata for the struct [Widget]
+type widgetJSON struct {
+	BotFightMode    apijson.Field
+	ClearanceLevel  apijson.Field
+	CreatedOn       apijson.Field
+	Domains         apijson.Field
+	EphemeralID     apijson.Field
+	Mode            apijson.Field
+	ModifiedOn      apijson.Field
+	Name            apijson.Field
+	Offlabel        apijson.Field
+	Region          apijson.Field
+	Secret          apijson.Field
+	Sitekey         apijson.Field
+	DeployedVia     apijson.Field
+	LastModifiedVia apijson.Field
+	raw             string
+	ExtraFields     map[string]apijson.Field
+}
+
+func (r *Widget) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r widgetJSON) RawJSON() string {
+	return r.raw
+}
+
+// If Turnstile is embedded on a Cloudflare site and the widget should grant
+// challenge clearance, this setting can determine the clearance level to be set
+type WidgetClearanceLevel string
+
+const (
+	WidgetClearanceLevelNoClearance WidgetClearanceLevel = "no_clearance"
+	WidgetClearanceLevelJschallenge WidgetClearanceLevel = "jschallenge"
+	WidgetClearanceLevelManaged     WidgetClearanceLevel = "managed"
+	WidgetClearanceLevelInteractive WidgetClearanceLevel = "interactive"
+)
+
+func (r WidgetClearanceLevel) IsKnown() bool {
+	switch r {
+	case WidgetClearanceLevelNoClearance, WidgetClearanceLevelJschallenge, WidgetClearanceLevelManaged, WidgetClearanceLevelInteractive:
+		return true
+	}
+	return false
+}
+
+// Widget Mode
+type WidgetMode string
+
+const (
+	WidgetModeNonInteractive WidgetMode = "non-interactive"
+	WidgetModeInvisible      WidgetMode = "invisible"
+	WidgetModeManaged        WidgetMode = "managed"
+)
+
+func (r WidgetMode) IsKnown() bool {
+	switch r {
+	case WidgetModeNonInteractive, WidgetModeInvisible, WidgetModeManaged:
+		return true
+	}
+	return false
+}
+
+// Region where this widget can be used. This cannot be changed after creation.
+type WidgetRegion string
+
+const (
+	WidgetRegionWorld WidgetRegion = "world"
+	WidgetRegionChina WidgetRegion = "china"
+)
+
+func (r WidgetRegion) IsKnown() bool {
+	switch r {
+	case WidgetRegionWorld, WidgetRegionChina:
+		return true
+	}
+	return false
+}
+
+// Origin that created this widget, recorded at creation time and immutable
+// afterward. Server-derived from the create request; not client-settable. Omitted
+// from the response for widgets created before this field existed.
+type WidgetDeployedVia string
+
+const (
+	WidgetDeployedViaWrangler  WidgetDeployedVia = "wrangler"
+	WidgetDeployedViaDashboard WidgetDeployedVia = "dashboard"
+	WidgetDeployedViaSpin      WidgetDeployedVia = "spin"
+	WidgetDeployedViaAPI       WidgetDeployedVia = "api"
+	WidgetDeployedViaUnknown   WidgetDeployedVia = "unknown"
+)
+
+func (r WidgetDeployedVia) IsKnown() bool {
+	switch r {
+	case WidgetDeployedViaWrangler, WidgetDeployedViaDashboard, WidgetDeployedViaSpin, WidgetDeployedViaAPI, WidgetDeployedViaUnknown:
+		return true
+	}
+	return false
+}
+
+// Origin of the most recent mutation (create, update, delete, or secret rotation).
+// Server-derived; not client-settable. Omitted for widgets last mutated before
+// this field existed.
+type WidgetLastModifiedVia string
+
+const (
+	WidgetLastModifiedViaWrangler  WidgetLastModifiedVia = "wrangler"
+	WidgetLastModifiedViaDashboard WidgetLastModifiedVia = "dashboard"
+	WidgetLastModifiedViaSpin      WidgetLastModifiedVia = "spin"
+	WidgetLastModifiedViaAPI       WidgetLastModifiedVia = "api"
+	WidgetLastModifiedViaUnknown   WidgetLastModifiedVia = "unknown"
+)
+
+func (r WidgetLastModifiedVia) IsKnown() bool {
+	switch r {
+	case WidgetLastModifiedViaWrangler, WidgetLastModifiedViaDashboard, WidgetLastModifiedViaSpin, WidgetLastModifiedViaAPI, WidgetLastModifiedViaUnknown:
+		return true
+	}
+	return false
+}
+
+type WidgetDomain = string
+
+type WidgetDomainParam = string
+
+// A Turnstile Widgets configuration as it appears in listings
+type WidgetListResponse struct {
+	// If bot_fight_mode is set to `true`, Cloudflare issues computationally expensive
+	// challenges in response to malicious bots (ENT only).
+	BotFightMode bool `json:"bot_fight_mode" api:"required"`
+	// If Turnstile is embedded on a Cloudflare site and the widget should grant
+	// challenge clearance, this setting can determine the clearance level to be set
+	ClearanceLevel WidgetListResponseClearanceLevel `json:"clearance_level" api:"required"`
+	// When the widget was created.
+	CreatedOn time.Time      `json:"created_on" api:"required" format:"date-time"`
+	Domains   []WidgetDomain `json:"domains" api:"required"`
+	// Return the Ephemeral ID in /siteverify (ENT only).
+	EphemeralID bool `json:"ephemeral_id" api:"required"`
+	// Widget Mode
+	Mode WidgetListResponseMode `json:"mode" api:"required"`
+	// When the widget was modified.
+	ModifiedOn time.Time `json:"modified_on" api:"required" format:"date-time"`
+	// Human readable widget name. Not unique. Cloudflare suggests that you set this to
+	// a meaningful string to make it easier to identify your widget, and where it is
+	// used.
+	Name string `json:"name" api:"required"`
+	// Do not show any Cloudflare branding on the widget (ENT only).
+	Offlabel bool `json:"offlabel" api:"required"`
+	// Region where this widget can be used. This cannot be changed after creation.
+	Region WidgetListResponseRegion `json:"region" api:"required"`
+	// Unique identifier for a Turnstile widget.
+	Sitekey string `json:"sitekey" api:"required"`
+	// Origin that created this widget, recorded at creation time and immutable
+	// afterward. Server-derived from the create request; not client-settable. Omitted
+	// from the response for widgets created before this field existed.
+	DeployedVia WidgetListResponseDeployedVia `json:"deployed_via"`
+	// Origin of the most recent mutation (create, update, delete, or secret rotation).
+	// Server-derived; not client-settable. Omitted for widgets last mutated before
+	// this field existed.
+	LastModifiedVia WidgetListResponseLastModifiedVia `json:"last_modified_via"`
+	JSON            widgetListResponseJSON            `json:"-"`
+}
+
+// widgetListResponseJSON contains the JSON metadata for the struct
+// [WidgetListResponse]
+type widgetListResponseJSON struct {
+	BotFightMode    apijson.Field
+	ClearanceLevel  apijson.Field
+	CreatedOn       apijson.Field
+	Domains         apijson.Field
+	EphemeralID     apijson.Field
+	Mode            apijson.Field
+	ModifiedOn      apijson.Field
+	Name            apijson.Field
+	Offlabel        apijson.Field
+	Region          apijson.Field
+	Sitekey         apijson.Field
+	DeployedVia     apijson.Field
+	LastModifiedVia apijson.Field
+	raw             string
+	ExtraFields     map[string]apijson.Field
+}
+
+func (r *WidgetListResponse) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r widgetListResponseJSON) RawJSON() string {
+	return r.raw
+}
+
+// If Turnstile is embedded on a Cloudflare site and the widget should grant
+// challenge clearance, this setting can determine the clearance level to be set
+type WidgetListResponseClearanceLevel string
+
+const (
+	WidgetListResponseClearanceLevelNoClearance WidgetListResponseClearanceLevel = "no_clearance"
+	WidgetListResponseClearanceLevelJschallenge WidgetListResponseClearanceLevel = "jschallenge"
+	WidgetListResponseClearanceLevelManaged     WidgetListResponseClearanceLevel = "managed"
+	WidgetListResponseClearanceLevelInteractive WidgetListResponseClearanceLevel = "interactive"
+)
+
+func (r WidgetListResponseClearanceLevel) IsKnown() bool {
+	switch r {
+	case WidgetListResponseClearanceLevelNoClearance, WidgetListResponseClearanceLevelJschallenge, WidgetListResponseClearanceLevelManaged, WidgetListResponseClearanceLevelInteractive:
+		return true
+	}
+	return false
+}
+
+// Widget Mode
+type WidgetListResponseMode string
+
+const (
+	WidgetListResponseModeNonInteractive WidgetListResponseMode = "non-interactive"
+	WidgetListResponseModeInvisible      WidgetListResponseMode = "invisible"
+	WidgetListResponseModeManaged        WidgetListResponseMode = "managed"
+)
+
+func (r WidgetListResponseMode) IsKnown() bool {
+	switch r {
+	case WidgetListResponseModeNonInteractive, WidgetListResponseModeInvisible, WidgetListResponseModeManaged:
+		return true
+	}
+	return false
+}
+
+// Region where this widget can be used. This cannot be changed after creation.
+type WidgetListResponseRegion string
+
+const (
+	WidgetListResponseRegionWorld WidgetListResponseRegion = "world"
+	WidgetListResponseRegionChina WidgetListResponseRegion = "china"
+)
+
+func (r WidgetListResponseRegion) IsKnown() bool {
+	switch r {
+	case WidgetListResponseRegionWorld, WidgetListResponseRegionChina:
+		return true
+	}
+	return false
+}
+
+// Origin that created this widget, recorded at creation time and immutable
+// afterward. Server-derived from the create request; not client-settable. Omitted
+// from the response for widgets created before this field existed.
+type WidgetListResponseDeployedVia string
+
+const (
+	WidgetListResponseDeployedViaWrangler  WidgetListResponseDeployedVia = "wrangler"
+	WidgetListResponseDeployedViaDashboard WidgetListResponseDeployedVia = "dashboard"
+	WidgetListResponseDeployedViaSpin      WidgetListResponseDeployedVia = "spin"
+	WidgetListResponseDeployedViaAPI       WidgetListResponseDeployedVia = "api"
+	WidgetListResponseDeployedViaUnknown   WidgetListResponseDeployedVia = "unknown"
+)
+
+func (r WidgetListResponseDeployedVia) IsKnown() bool {
+	switch r {
+	case WidgetListResponseDeployedViaWrangler, WidgetListResponseDeployedViaDashboard, WidgetListResponseDeployedViaSpin, WidgetListResponseDeployedViaAPI, WidgetListResponseDeployedViaUnknown:
+		return true
+	}
+	return false
+}
+
+// Origin of the most recent mutation (create, update, delete, or secret rotation).
+// Server-derived; not client-settable. Omitted for widgets last mutated before
+// this field existed.
+type WidgetListResponseLastModifiedVia string
+
+const (
+	WidgetListResponseLastModifiedViaWrangler  WidgetListResponseLastModifiedVia = "wrangler"
+	WidgetListResponseLastModifiedViaDashboard WidgetListResponseLastModifiedVia = "dashboard"
+	WidgetListResponseLastModifiedViaSpin      WidgetListResponseLastModifiedVia = "spin"
+	WidgetListResponseLastModifiedViaAPI       WidgetListResponseLastModifiedVia = "api"
+	WidgetListResponseLastModifiedViaUnknown   WidgetListResponseLastModifiedVia = "unknown"
+)
+
+func (r WidgetListResponseLastModifiedVia) IsKnown() bool {
+	switch r {
+	case WidgetListResponseLastModifiedViaWrangler, WidgetListResponseLastModifiedViaDashboard, WidgetListResponseLastModifiedViaSpin, WidgetListResponseLastModifiedViaAPI, WidgetListResponseLastModifiedViaUnknown:
+		return true
+	}
+	return false
+}
+
+type WidgetNewParams struct {
+	// Identifier
+	AccountID param.Field[string]              `path:"account_id" api:"required"`
+	Domains   param.Field[[]WidgetDomainParam] `json:"domains" api:"required"`
+	// Widget Mode
+	Mode param.Field[WidgetNewParamsMode] `json:"mode" api:"required"`
+	// Human readable widget name. Not unique. Cloudflare suggests that you set this to
+	// a meaningful string to make it easier to identify your widget, and where it is
+	// used.
+	Name param.Field[string] `json:"name" api:"required"`
+	// If bot_fight_mode is set to `true`, Cloudflare issues computationally expensive
+	// challenges in response to malicious bots (ENT only).
+	BotFightMode param.Field[bool] `json:"bot_fight_mode"`
+	// If Turnstile is embedded on a Cloudflare site and the widget should grant
+	// challenge clearance, this setting can determine the clearance level to be set
+	ClearanceLevel param.Field[WidgetNewParamsClearanceLevel] `json:"clearance_level"`
+	// Return the Ephemeral ID in /siteverify (ENT only).
+	EphemeralID param.Field[bool] `json:"ephemeral_id"`
+	// Do not show any Cloudflare branding on the widget (ENT only).
+	Offlabel param.Field[bool] `json:"offlabel"`
+	// Region where this widget can be used. This cannot be changed after creation.
+	Region param.Field[WidgetNewParamsRegion] `json:"region"`
+}
+
+func (r WidgetNewParams) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
+// Widget Mode
+type WidgetNewParamsMode string
+
+const (
+	WidgetNewParamsModeNonInteractive WidgetNewParamsMode = "non-interactive"
+	WidgetNewParamsModeInvisible      WidgetNewParamsMode = "invisible"
+	WidgetNewParamsModeManaged        WidgetNewParamsMode = "managed"
+)
+
+func (r WidgetNewParamsMode) IsKnown() bool {
+	switch r {
+	case WidgetNewParamsModeNonInteractive, WidgetNewParamsModeInvisible, WidgetNewParamsModeManaged:
+		return true
+	}
+	return false
+}
+
+// If Turnstile is embedded on a Cloudflare site and the widget should grant
+// challenge clearance, this setting can determine the clearance level to be set
+type WidgetNewParamsClearanceLevel string
+
+const (
+	WidgetNewParamsClearanceLevelNoClearance WidgetNewParamsClearanceLevel = "no_clearance"
+	WidgetNewParamsClearanceLevelJschallenge WidgetNewParamsClearanceLevel = "jschallenge"
+	WidgetNewParamsClearanceLevelManaged     WidgetNewParamsClearanceLevel = "managed"
+	WidgetNewParamsClearanceLevelInteractive WidgetNewParamsClearanceLevel = "interactive"
+)
+
+func (r WidgetNewParamsClearanceLevel) IsKnown() bool {
+	switch r {
+	case WidgetNewParamsClearanceLevelNoClearance, WidgetNewParamsClearanceLevelJschallenge, WidgetNewParamsClearanceLevelManaged, WidgetNewParamsClearanceLevelInteractive:
+		return true
+	}
+	return false
+}
+
+// Region where this widget can be used. This cannot be changed after creation.
+type WidgetNewParamsRegion string
+
+const (
+	WidgetNewParamsRegionWorld WidgetNewParamsRegion = "world"
+	WidgetNewParamsRegionChina WidgetNewParamsRegion = "china"
+)
+
+func (r WidgetNewParamsRegion) IsKnown() bool {
+	switch r {
+	case WidgetNewParamsRegionWorld, WidgetNewParamsRegionChina:
+		return true
+	}
+	return false
+}
+
+type WidgetNewResponseEnvelope struct {
+	Errors   []shared.ResponseInfo `json:"errors" api:"required"`
+	Messages []shared.ResponseInfo `json:"messages" api:"required"`
+	// Whether the API call was successful
+	Success bool `json:"success" api:"required"`
+	// A Turnstile widget's detailed configuration
+	Result     Widget                              `json:"result"`
+	ResultInfo WidgetNewResponseEnvelopeResultInfo `json:"result_info"`
+	JSON       widgetNewResponseEnvelopeJSON       `json:"-"`
+}
+
+// widgetNewResponseEnvelopeJSON contains the JSON metadata for the struct
+// [WidgetNewResponseEnvelope]
+type widgetNewResponseEnvelopeJSON struct {
+	Errors      apijson.Field
+	Messages    apijson.Field
+	Success     apijson.Field
+	Result      apijson.Field
+	ResultInfo  apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *WidgetNewResponseEnvelope) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r widgetNewResponseEnvelopeJSON) RawJSON() string {
+	return r.raw
+}
+
+type WidgetNewResponseEnvelopeResultInfo struct {
+	// Total number of results for the requested service
+	Count float64 `json:"count" api:"required"`
+	// Current page within paginated list of results
+	Page float64 `json:"page" api:"required"`
+	// Number of results per page of results
+	PerPage float64 `json:"per_page" api:"required"`
+	// Total results available without any search parameters
+	TotalCount float64                                 `json:"total_count" api:"required"`
+	JSON       widgetNewResponseEnvelopeResultInfoJSON `json:"-"`
+}
+
+// widgetNewResponseEnvelopeResultInfoJSON contains the JSON metadata for the
+// struct [WidgetNewResponseEnvelopeResultInfo]
+type widgetNewResponseEnvelopeResultInfoJSON struct {
+	Count       apijson.Field
+	Page        apijson.Field
+	PerPage     apijson.Field
+	TotalCount  apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *WidgetNewResponseEnvelopeResultInfo) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r widgetNewResponseEnvelopeResultInfoJSON) RawJSON() string {
+	return r.raw
+}
+
+type WidgetUpdateParams struct {
+	// Identifier
+	AccountID param.Field[string]              `path:"account_id" api:"required"`
+	Domains   param.Field[[]WidgetDomainParam] `json:"domains" api:"required"`
+	// Widget Mode
+	Mode param.Field[WidgetUpdateParamsMode] `json:"mode" api:"required"`
+	// Human readable widget name. Not unique. Cloudflare suggests that you set this to
+	// a meaningful string to make it easier to identify your widget, and where it is
+	// used.
+	Name param.Field[string] `json:"name" api:"required"`
+	// If bot_fight_mode is set to `true`, Cloudflare issues computationally expensive
+	// challenges in response to malicious bots (ENT only).
+	BotFightMode param.Field[bool] `json:"bot_fight_mode"`
+	// If Turnstile is embedded on a Cloudflare site and the widget should grant
+	// challenge clearance, this setting can determine the clearance level to be set
+	ClearanceLevel param.Field[WidgetUpdateParamsClearanceLevel] `json:"clearance_level"`
+	// Return the Ephemeral ID in /siteverify (ENT only).
+	EphemeralID param.Field[bool] `json:"ephemeral_id"`
+	// Do not show any Cloudflare branding on the widget (ENT only).
+	Offlabel param.Field[bool] `json:"offlabel"`
+}
+
+func (r WidgetUpdateParams) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
+// Widget Mode
+type WidgetUpdateParamsMode string
+
+const (
+	WidgetUpdateParamsModeNonInteractive WidgetUpdateParamsMode = "non-interactive"
+	WidgetUpdateParamsModeInvisible      WidgetUpdateParamsMode = "invisible"
+	WidgetUpdateParamsModeManaged        WidgetUpdateParamsMode = "managed"
+)
+
+func (r WidgetUpdateParamsMode) IsKnown() bool {
+	switch r {
+	case WidgetUpdateParamsModeNonInteractive, WidgetUpdateParamsModeInvisible, WidgetUpdateParamsModeManaged:
+		return true
+	}
+	return false
+}
+
+// If Turnstile is embedded on a Cloudflare site and the widget should grant
+// challenge clearance, this setting can determine the clearance level to be set
+type WidgetUpdateParamsClearanceLevel string
+
+const (
+	WidgetUpdateParamsClearanceLevelNoClearance WidgetUpdateParamsClearanceLevel = "no_clearance"
+	WidgetUpdateParamsClearanceLevelJschallenge WidgetUpdateParamsClearanceLevel = "jschallenge"
+	WidgetUpdateParamsClearanceLevelManaged     WidgetUpdateParamsClearanceLevel = "managed"
+	WidgetUpdateParamsClearanceLevelInteractive WidgetUpdateParamsClearanceLevel = "interactive"
+)
+
+func (r WidgetUpdateParamsClearanceLevel) IsKnown() bool {
+	switch r {
+	case WidgetUpdateParamsClearanceLevelNoClearance, WidgetUpdateParamsClearanceLevelJschallenge, WidgetUpdateParamsClearanceLevelManaged, WidgetUpdateParamsClearanceLevelInteractive:
+		return true
+	}
+	return false
+}
+
+type WidgetUpdateResponseEnvelope struct {
+	Errors   []shared.ResponseInfo `json:"errors" api:"required"`
+	Messages []shared.ResponseInfo `json:"messages" api:"required"`
+	// Whether the API call was successful
+	Success bool `json:"success" api:"required"`
+	// A Turnstile widget's detailed configuration
+	Result Widget                           `json:"result"`
+	JSON   widgetUpdateResponseEnvelopeJSON `json:"-"`
+}
+
+// widgetUpdateResponseEnvelopeJSON contains the JSON metadata for the struct
+// [WidgetUpdateResponseEnvelope]
+type widgetUpdateResponseEnvelopeJSON struct {
+	Errors      apijson.Field
+	Messages    apijson.Field
+	Success     apijson.Field
+	Result      apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *WidgetUpdateResponseEnvelope) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r widgetUpdateResponseEnvelopeJSON) RawJSON() string {
+	return r.raw
+}
+
+type WidgetListParams struct {
+	// Identifier
+	AccountID param.Field[string] `path:"account_id" api:"required"`
+	// Direction to order widgets.
+	Direction param.Field[WidgetListParamsDirection] `query:"direction"`
+	// Filter widgets by field. The `name` field uses case-insensitive substring
+	// matching; `sitekey` uses exact matching. Format: `field:value`
+	//
+	// Supported fields:
+	//
+	// - `name` - Filter by widget name (e.g., `filter=name:login-form`)
+	// - `sitekey` - Filter by sitekey (e.g., `filter=sitekey:0x4AAA`)
+	//
+	// Returns 400 Bad Request if the field is unsupported or format is invalid. An
+	// empty filter value returns all results.
+	Filter param.Field[string] `query:"filter"`
+	// Field to order widgets by.
+	Order param.Field[WidgetListParamsOrder] `query:"order"`
+	// Page number of paginated results.
+	Page param.Field[float64] `query:"page"`
+	// Number of items per page.
+	PerPage param.Field[float64] `query:"per_page"`
+}
+
+// URLQuery serializes [WidgetListParams]'s query parameters as `url.Values`.
+func (r WidgetListParams) URLQuery() (v url.Values) {
+	return apiquery.MarshalWithSettings(r, apiquery.QuerySettings{
+		ArrayFormat:  apiquery.ArrayQueryFormatRepeat,
+		NestedFormat: apiquery.NestedQueryFormatDots,
+	})
+}
+
+// Direction to order widgets.
+type WidgetListParamsDirection string
+
+const (
+	WidgetListParamsDirectionAsc  WidgetListParamsDirection = "asc"
+	WidgetListParamsDirectionDesc WidgetListParamsDirection = "desc"
+)
+
+func (r WidgetListParamsDirection) IsKnown() bool {
+	switch r {
+	case WidgetListParamsDirectionAsc, WidgetListParamsDirectionDesc:
+		return true
+	}
+	return false
+}
+
+// Field to order widgets by.
+type WidgetListParamsOrder string
+
+const (
+	WidgetListParamsOrderID         WidgetListParamsOrder = "id"
+	WidgetListParamsOrderSitekey    WidgetListParamsOrder = "sitekey"
+	WidgetListParamsOrderName       WidgetListParamsOrder = "name"
+	WidgetListParamsOrderCreatedOn  WidgetListParamsOrder = "created_on"
+	WidgetListParamsOrderModifiedOn WidgetListParamsOrder = "modified_on"
+)
+
+func (r WidgetListParamsOrder) IsKnown() bool {
+	switch r {
+	case WidgetListParamsOrderID, WidgetListParamsOrderSitekey, WidgetListParamsOrderName, WidgetListParamsOrderCreatedOn, WidgetListParamsOrderModifiedOn:
+		return true
+	}
+	return false
+}
+
+type WidgetDeleteParams struct {
+	// Identifier
+	AccountID param.Field[string] `path:"account_id" api:"required"`
+}
+
+type WidgetDeleteResponseEnvelope struct {
+	Errors   []shared.ResponseInfo `json:"errors" api:"required"`
+	Messages []shared.ResponseInfo `json:"messages" api:"required"`
+	// Whether the API call was successful
+	Success bool `json:"success" api:"required"`
+	// A Turnstile widget's detailed configuration
+	Result Widget                           `json:"result"`
+	JSON   widgetDeleteResponseEnvelopeJSON `json:"-"`
+}
+
+// widgetDeleteResponseEnvelopeJSON contains the JSON metadata for the struct
+// [WidgetDeleteResponseEnvelope]
+type widgetDeleteResponseEnvelopeJSON struct {
+	Errors      apijson.Field
+	Messages    apijson.Field
+	Success     apijson.Field
+	Result      apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *WidgetDeleteResponseEnvelope) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r widgetDeleteResponseEnvelopeJSON) RawJSON() string {
+	return r.raw
+}
+
+type WidgetGetParams struct {
+	// Identifier
+	AccountID param.Field[string] `path:"account_id" api:"required"`
+}
+
+type WidgetGetResponseEnvelope struct {
+	Errors   []shared.ResponseInfo `json:"errors" api:"required"`
+	Messages []shared.ResponseInfo `json:"messages" api:"required"`
+	// Whether the API call was successful
+	Success bool `json:"success" api:"required"`
+	// A Turnstile widget's detailed configuration
+	Result Widget                        `json:"result"`
+	JSON   widgetGetResponseEnvelopeJSON `json:"-"`
+}
+
+// widgetGetResponseEnvelopeJSON contains the JSON metadata for the struct
+// [WidgetGetResponseEnvelope]
+type widgetGetResponseEnvelopeJSON struct {
+	Errors      apijson.Field
+	Messages    apijson.Field
+	Success     apijson.Field
+	Result      apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *WidgetGetResponseEnvelope) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r widgetGetResponseEnvelopeJSON) RawJSON() string {
+	return r.raw
+}
+
+type WidgetRotateSecretParams struct {
+	// Identifier
+	AccountID param.Field[string] `path:"account_id" api:"required"`
+	// If `invalidate_immediately` is set to `false`, the previous secret will remain
+	// valid for two hours. Otherwise, the secret is immediately invalidated, and
+	// requests using it will be rejected.
+	InvalidateImmediately param.Field[bool] `json:"invalidate_immediately"`
+}
+
+func (r WidgetRotateSecretParams) MarshalJSON() (data []byte, err error) {
+	return apijson.MarshalRoot(r)
+}
+
+type WidgetRotateSecretResponseEnvelope struct {
+	Errors   []shared.ResponseInfo `json:"errors" api:"required"`
+	Messages []shared.ResponseInfo `json:"messages" api:"required"`
+	// Whether the API call was successful
+	Success bool `json:"success" api:"required"`
+	// A Turnstile widget's detailed configuration
+	Result Widget                                 `json:"result"`
+	JSON   widgetRotateSecretResponseEnvelopeJSON `json:"-"`
+}
+
+// widgetRotateSecretResponseEnvelopeJSON contains the JSON metadata for the struct
+// [WidgetRotateSecretResponseEnvelope]
+type widgetRotateSecretResponseEnvelopeJSON struct {
+	Errors      apijson.Field
+	Messages    apijson.Field
+	Success     apijson.Field
+	Result      apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *WidgetRotateSecretResponseEnvelope) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r widgetRotateSecretResponseEnvelopeJSON) RawJSON() string {
+	return r.raw
+}

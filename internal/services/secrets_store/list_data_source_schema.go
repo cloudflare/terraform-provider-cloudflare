@@ -30,6 +30,10 @@ func ListDataSourceSchema(ctx context.Context) schema.Schema {
 				Description: "Account Identifier.",
 				Required:    true,
 			},
+			"search": schema.StringAttribute{
+				Description: "Search stores using a filter string, filtering across name.",
+				Optional:    true,
+			},
 			"direction": schema.StringAttribute{
 				Description: "Direction to sort objects.\nAvailable values: \"asc\", \"desc\".",
 				Computed:    true,

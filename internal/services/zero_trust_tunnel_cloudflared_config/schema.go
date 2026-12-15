@@ -7,7 +7,9 @@ import (
 
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/schemata"
 	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
+	"github.com/hashicorp/terraform-plugin-framework-validators/boolvalidator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
+	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
@@ -118,8 +120,16 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 											Optional:    true,
 										},
 										"match_sn_ito_host": schema.BoolAttribute{
+											Description:        "Auto configure the Hostname on the origin server certificate. Deprecated: use `match_sni_to_host` instead.",
+											Optional:           true,
+											DeprecationMessage: "Use `match_sni_to_host` instead.",
+										},
+										"match_sni_to_host": schema.BoolAttribute{
 											Description: "Auto configure the Hostname on the origin server certificate.",
 											Optional:    true,
+											Validators: []validator.Bool{
+												boolvalidator.ConflictsWith(path.MatchRelative().AtParent().AtName("match_sn_ito_host")),
+											},
 										},
 										"no_happy_eyeballs": schema.BoolAttribute{
 											Description: "Disable the “happy eyeballs” algorithm for IPv4/IPv6 fallback if your local network has misconfigured one of the protocols.",
@@ -205,8 +215,16 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 								Optional:    true,
 							},
 							"match_sn_ito_host": schema.BoolAttribute{
+								Description:        "Auto configure the Hostname on the origin server certificate. Deprecated: use `match_sni_to_host` instead.",
+								Optional:           true,
+								DeprecationMessage: "Use `match_sni_to_host` instead.",
+							},
+							"match_sni_to_host": schema.BoolAttribute{
 								Description: "Auto configure the Hostname on the origin server certificate.",
 								Optional:    true,
+								Validators: []validator.Bool{
+									boolvalidator.ConflictsWith(path.MatchRelative().AtParent().AtName("match_sn_ito_host")),
+								},
 							},
 							"no_happy_eyeballs": schema.BoolAttribute{
 								Description: "Disable the “happy eyeballs” algorithm for IPv4/IPv6 fallback if your local network has misconfigured one of the protocols.",

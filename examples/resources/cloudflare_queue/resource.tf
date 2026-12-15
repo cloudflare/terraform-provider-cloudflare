@@ -4,6 +4,7 @@ resource "cloudflare_queue" "example_queue" {
   jurisdiction = "eu"
   settings = {
     delivery_delay = 5
-    message_retention_period = 3600
+    delivery_paused = false
+    message_retention_period = 345600
   }
 }

@@ -50,6 +50,7 @@ type AISearchInstanceModel struct {
 	IndexingOptions                customfield.NestedObject[AISearchInstanceIndexingOptionsModel]      `tfsdk:"indexing_options" json:"indexing_options,computed_optional"`
 	PublicEndpointParams           customfield.NestedObject[AISearchInstancePublicEndpointParamsModel] `tfsdk:"public_endpoint_params" json:"public_endpoint_params,computed_optional"`
 	RetrievalOptions               customfield.NestedObject[AISearchInstanceRetrievalOptionsModel]     `tfsdk:"retrieval_options" json:"retrieval_options,computed_optional"`
+	SearchForAgents                customfield.NestedObject[AISearchInstanceSearchForAgentsModel]      `tfsdk:"search_for_agents" json:"search_for_agents,computed_optional"`
 	SourceParams                   customfield.NestedObject[AISearchInstanceSourceParamsModel]         `tfsdk:"source_params" json:"source_params,computed_optional"`
 	CreatedAt                      timetypes.RFC3339                                                   `tfsdk:"created_at" json:"created_at,computed" format:"date-time"`
 	CreatedBy                      types.String                                                        `tfsdk:"created_by" json:"created_by,computed"`
@@ -135,6 +136,12 @@ type AISearchInstanceRetrievalOptionsModel struct {
 type AISearchInstanceRetrievalOptionsBoostByModel struct {
 	Field     types.String `tfsdk:"field" json:"field,required"`
 	Direction types.String `tfsdk:"direction" json:"direction,computed_optional"`
+}
+
+type AISearchInstanceSearchForAgentsModel struct {
+	Hostname types.String `tfsdk:"hostname" json:"hostname,required"`
+	ZoneID   types.String `tfsdk:"zone_id" json:"zone_id,required"`
+	ZoneName types.String `tfsdk:"zone_name" json:"zone_name,required"`
 }
 
 type AISearchInstanceSourceParamsModel struct {

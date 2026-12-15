@@ -5,8 +5,8 @@ package ai_gateway
 import (
 	"context"
 
-	"github.com/cloudflare/cloudflare-go/v7"
-	"github.com/cloudflare/cloudflare-go/v7/ai_gateway"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/ai_gateway"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/customfield"
 	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -46,6 +46,7 @@ type AIGatewaysResultDataSourceModel struct {
 	ModifiedAt              timetypes.RFC3339                                              `tfsdk:"modified_at" json:"modified_at,computed" format:"date-time"`
 	RateLimitingInterval    types.Int64                                                    `tfsdk:"rate_limiting_interval" json:"rate_limiting_interval,computed"`
 	RateLimitingLimit       types.Int64                                                    `tfsdk:"rate_limiting_limit" json:"rate_limiting_limit,computed"`
+	SecretNameFormat        types.String                                                   `tfsdk:"secret_name_format" json:"secret_name_format,computed"`
 	Authentication          types.Bool                                                     `tfsdk:"authentication" json:"authentication,computed"`
 	ByokOnly                types.Bool                                                     `tfsdk:"byok_only" json:"byok_only,computed"`
 	DLP                     customfield.NestedObject[AIGatewaysDLPDataSourceModel]         `tfsdk:"dlp" json:"dlp,computed"`
@@ -64,6 +65,7 @@ type AIGatewaysResultDataSourceModel struct {
 	RetryBackoff            types.String                                                   `tfsdk:"retry_backoff" json:"retry_backoff,computed"`
 	RetryDelay              types.Int64                                                    `tfsdk:"retry_delay" json:"retry_delay,computed"`
 	RetryMaxAttempts        types.Int64                                                    `tfsdk:"retry_max_attempts" json:"retry_max_attempts,computed"`
+	SecretNamePrefix        types.String                                                   `tfsdk:"secret_name_prefix" json:"secret_name_prefix,computed"`
 	SpendLimits             customfield.NestedObject[AIGatewaysSpendLimitsDataSourceModel] `tfsdk:"spend_limits" json:"spend_limits,computed"`
 	StoreID                 types.String                                                   `tfsdk:"store_id" json:"store_id,computed"`
 	Stripe                  customfield.NestedObject[AIGatewaysStripeDataSourceModel]      `tfsdk:"stripe" json:"stripe,computed"`

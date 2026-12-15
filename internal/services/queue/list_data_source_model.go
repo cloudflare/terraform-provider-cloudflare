@@ -5,8 +5,8 @@ package queue
 import (
 	"context"
 
-	"github.com/cloudflare/cloudflare-go/v7"
-	"github.com/cloudflare/cloudflare-go/v7/queues"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/queues"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/customfield"
 	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -19,13 +19,22 @@ type QueuesResultListDataSourceEnvelope struct {
 
 type QueuesDataSourceModel struct {
 	AccountID types.String                                              `tfsdk:"account_id" path:"account_id,optional"`
+	Name      *[]types.String                                           `tfsdk:"name" query:"name,optional"`
 	MaxItems  types.Int64                                               `tfsdk:"max_items"`
 	Result    customfield.NestedObjectList[QueuesResultDataSourceModel] `tfsdk:"result"`
 }
 
 func (m *QueuesDataSourceModel) toListParams(_ context.Context) (params queues.QueueListParams, diags diag.Diagnostics) {
+	mName := []string{}
+	if m.Name != nil {
+		for _, item := range *m.Name {
+			mName = append(mName, item.ValueString())
+		}
+	}
+
 	params = queues.QueueListParams{
 		AccountID: cloudflare.F(m.AccountID.ValueString()),
+		Name:      cloudflare.F(mName),
 	}
 
 	return
@@ -71,7 +80,7 @@ type QueuesProducersDataSourceModel struct {
 }
 
 type QueuesSettingsDataSourceModel struct {
-	DeliveryDelay          types.Float64 `tfsdk:"delivery_delay" json:"delivery_delay,computed"`
-	DeliveryPaused         types.Bool    `tfsdk:"delivery_paused" json:"delivery_paused,computed"`
-	MessageRetentionPeriod types.Float64 `tfsdk:"message_retention_period" json:"message_retention_period,computed"`
+	DeliveryDelay          types.Int64 `tfsdk:"delivery_delay" json:"delivery_delay,computed"`
+	DeliveryPaused         types.Bool  `tfsdk:"delivery_paused" json:"delivery_paused,computed"`
+	MessageRetentionPeriod types.Int64 `tfsdk:"message_retention_period" json:"message_retention_period,computed"`
 }

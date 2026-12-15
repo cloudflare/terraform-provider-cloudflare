@@ -1,0 +1,99 @@
+// File generated from our OpenAPI spec by Stainless. See CONTRIBUTING.md for details.
+
+package ai
+
+import (
+	"bytes"
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"mime/multipart"
+	"net/http"
+	"slices"
+
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/internal/apiform"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/internal/apijson"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/internal/param"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/internal/requestconfig"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/option"
+)
+
+// FinetuneAssetService contains methods and other services that help with
+// interacting with the cloudflare API.
+//
+// Note, unlike clients, this service does not read variables from the environment
+// automatically. You should not instantiate this service directly, and instead use
+// the [NewFinetuneAssetService] method instead.
+type FinetuneAssetService struct {
+	Options []option.RequestOption
+}
+
+// NewFinetuneAssetService generates a new service that applies the given options
+// to each request. These options are applied after the parent client's options (if
+// there is one), and before any request-specific options.
+func NewFinetuneAssetService(opts ...option.RequestOption) (r *FinetuneAssetService) {
+	r = &FinetuneAssetService{}
+	r.Options = opts
+	return
+}
+
+// Uploads training data assets for a Workers AI fine-tuning job.
+func (r *FinetuneAssetService) New(ctx context.Context, finetuneID string, params FinetuneAssetNewParams, opts ...option.RequestOption) (res *FinetuneAssetNewResponse, err error) {
+	opts = slices.Concat(r.Options, opts)
+	if params.AccountID.Value == "" {
+		err = errors.New("missing required account_id parameter")
+		return nil, err
+	}
+	if finetuneID == "" {
+		err = errors.New("missing required finetune_id parameter")
+		return nil, err
+	}
+	path := fmt.Sprintf("accounts/%s/ai/finetunes/%s/finetune-assets", params.AccountID, finetuneID)
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, params, &res, opts...)
+	return res, err
+}
+
+type FinetuneAssetNewResponse struct {
+	Success bool                         `json:"success" api:"required"`
+	JSON    finetuneAssetNewResponseJSON `json:"-"`
+}
+
+// finetuneAssetNewResponseJSON contains the JSON metadata for the struct
+// [FinetuneAssetNewResponse]
+type finetuneAssetNewResponseJSON struct {
+	Success     apijson.Field
+	raw         string
+	ExtraFields map[string]apijson.Field
+}
+
+func (r *FinetuneAssetNewResponse) UnmarshalJSON(data []byte) (err error) {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func (r finetuneAssetNewResponseJSON) RawJSON() string {
+	return r.raw
+}
+
+type FinetuneAssetNewParams struct {
+	AccountID param.Field[string] `path:"account_id" api:"required"`
+	// File to upload.
+	File param.Field[io.Reader] `json:"file" api:"required" format:"binary"`
+	// Name of the file (adapter_config.json or adapter_model.safetensors).
+	FileName param.Field[string] `json:"file_name" api:"required"`
+}
+
+func (r FinetuneAssetNewParams) MarshalMultipart() (data []byte, contentType string, err error) {
+	buf := bytes.NewBuffer(nil)
+	writer := multipart.NewWriter(buf)
+	err = apiform.MarshalRoot(r, writer)
+	if err != nil {
+		writer.Close()
+		return nil, "", err
+	}
+	err = writer.Close()
+	if err != nil {
+		return nil, "", err
+	}
+	return buf.Bytes(), writer.FormDataContentType(), nil
+}

@@ -40,6 +40,20 @@ func DataSourceSchema(ctx context.Context) schema.Schema {
 				Description: "Name of the custom domain.",
 				Required:    true,
 			},
+			"jurisdiction": schema.StringAttribute{
+				Description: `Available values: "default", "eu", "us", "fedramp", "fedramp-high".`,
+				Computed:    true,
+				Optional:    true,
+				Validators: []validator.String{
+					stringvalidator.OneOfCaseInsensitive(
+						"default",
+						"eu",
+						"us",
+						"fedramp",
+						"fedramp-high",
+					),
+				},
+			},
 			"enabled": schema.BoolAttribute{
 				Description: "Whether this bucket is publicly accessible at the specified custom domain.",
 				Computed:    true,

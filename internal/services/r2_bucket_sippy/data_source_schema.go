@@ -25,6 +25,20 @@ func DataSourceSchema(ctx context.Context) schema.Schema {
 				Description: "Name of the bucket.",
 				Required:    true,
 			},
+			"jurisdiction": schema.StringAttribute{
+				Description: `Available values: "default", "eu", "us", "fedramp", "fedramp-high".`,
+				Computed:    true,
+				Optional:    true,
+				Validators: []validator.String{
+					stringvalidator.OneOfCaseInsensitive(
+						"default",
+						"eu",
+						"us",
+						"fedramp",
+						"fedramp-high",
+					),
+				},
+			},
 			"enabled": schema.BoolAttribute{
 				Description: "State of Sippy for this bucket.",
 				Computed:    true,

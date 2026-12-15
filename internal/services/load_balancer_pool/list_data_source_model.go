@@ -5,8 +5,8 @@ package load_balancer_pool
 import (
 	"context"
 
-	"github.com/cloudflare/cloudflare-go/v7"
-	"github.com/cloudflare/cloudflare-go/v7/load_balancers"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/load_balancers"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/customfield"
 	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -62,8 +62,11 @@ type LoadBalancerPoolsResultDataSourceModel struct {
 type LoadBalancerPoolsLoadSheddingDataSourceModel struct {
 	DefaultPercent types.Float64 `tfsdk:"default_percent" json:"default_percent,computed"`
 	DefaultPolicy  types.String  `tfsdk:"default_policy" json:"default_policy,computed"`
+	Mode           types.String  `tfsdk:"mode" json:"mode,computed"`
+	ScalingFactor  types.Float64 `tfsdk:"scaling_factor" json:"scaling_factor,computed"`
 	SessionPercent types.Float64 `tfsdk:"session_percent" json:"session_percent,computed"`
 	SessionPolicy  types.String  `tfsdk:"session_policy" json:"session_policy,computed"`
+	TargetLoad     types.Float64 `tfsdk:"target_load" json:"target_load,computed"`
 }
 
 type LoadBalancerPoolsNotificationFilterDataSourceModel struct {

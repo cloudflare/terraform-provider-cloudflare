@@ -142,6 +142,7 @@ func isV5OriginRequestAllNull(or *TargetV5OriginRequestModel) bool {
 		or.KeepAliveConnections.IsNull() &&
 		or.KeepAliveTimeout.IsNull() &&
 		or.MatchSnItoHost.IsNull() &&
+		or.MatchSniToHost.IsNull() &&
 		or.NoHappyEyeballs.IsNull() &&
 		or.NoTLSVerify.IsNull() &&
 		(or.OriginServerName.IsNull() || or.OriginServerName.ValueString() == "") &&
@@ -161,6 +162,7 @@ func isV5IngressOriginRequestAllNull(or *TargetV5IngressOriginRequestModel) bool
 		or.KeepAliveConnections.IsNull() &&
 		or.KeepAliveTimeout.IsNull() &&
 		or.MatchSnItoHost.IsNull() &&
+		or.MatchSniToHost.IsNull() &&
 		or.NoHappyEyeballs.IsNull() &&
 		or.NoTLSVerify.IsNull() &&
 		(or.OriginServerName.IsNull() || or.OriginServerName.ValueString() == "") &&

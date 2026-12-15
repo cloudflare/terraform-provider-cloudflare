@@ -42,19 +42,6 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 				Required:      true,
 				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
-			"jurisdiction": schema.StringAttribute{
-				Description: "Jurisdiction of the bucket",
-				Optional:    true,
-				Computed:    true,
-				Default:     stringdefault.StaticString("default"),
-				Validators: []validator.String{
-					stringvalidator.OneOfCaseInsensitive(
-						"default",
-						"eu",
-						"fedramp",
-					),
-				},
-			},
 			"domain": schema.StringAttribute{
 				Description:   "Name of the custom domain to be added.",
 				Required:      true,
@@ -85,6 +72,21 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 				Description: "An allowlist of ciphers for TLS termination. These ciphers must be in the BoringSSL format.",
 				Optional:    true,
 				ElementType: types.StringType,
+			},
+			"jurisdiction": schema.StringAttribute{
+				Description: `Available values: "default", "eu", "us", "fedramp", "fedramp-high".`,
+				Computed:    true,
+				Optional:    true,
+				Validators: []validator.String{
+					stringvalidator.OneOfCaseInsensitive(
+						"default",
+						"eu",
+						"us",
+						"fedramp",
+						"fedramp-high",
+					),
+				},
+				Default: stringdefault.StaticString("default"),
 			},
 			"zone_name": schema.StringAttribute{
 				Description: "Zone that the custom domain resides in.",

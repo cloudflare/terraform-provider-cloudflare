@@ -6,9 +6,9 @@ import (
 	"os"
 	"testing"
 
-	"github.com/cloudflare/cloudflare-go/v7"
-	"github.com/cloudflare/cloudflare-go/v7/zero_trust"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/acctest"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/zero_trust"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/consts"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/utils"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
@@ -389,7 +389,7 @@ func TestAccCloudflareDeviceDexTest_HTTPTargeted(t *testing.T) {
 		resource.TestCheckResourceAttr(name, "data.method", "GET"),
 		resource.TestCheckResourceAttr(name, "targeted", "true"),
 		resource.TestCheckResourceAttr(name, "target_policies.#", "1"),
-    resource.TestCheckResourceAttrSet(name, "target_policies.0.id"),
+		resource.TestCheckResourceAttrSet(name, "target_policies.0.id"),
 	}
 
 	resource.Test(t, resource.TestCase{
@@ -481,5 +481,3 @@ func testAccCloudflareDeviceDexTestsHttpTargeted(accountID, rnd, host, descripti
 func testAccCloudflareDeviceDexTestsTracerouteTargeted(accountID, rnd, target, description, ruleName, match, ruleDescription string) string {
 	return acctest.LoadTestCase("devicedexteststraceroutetargeted.tf", rnd, accountID, target, description, ruleName, match, ruleDescription)
 }
-
-

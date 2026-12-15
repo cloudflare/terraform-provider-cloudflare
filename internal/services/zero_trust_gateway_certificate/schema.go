@@ -98,6 +98,17 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 				Description: "Provide the entire issuer field of the certificate (read-only).",
 				Computed:    true,
 			},
+			"key_type": schema.StringAttribute{
+				Description: "Indicate the read-only public key algorithm of the certificate authority. Omitted for certificates without recorded key metadata.\nAvailable values: \"rsa\", \"ecdsa\", \"mldsa\".",
+				Computed:    true,
+				Validators: []validator.String{
+					stringvalidator.OneOfCaseInsensitive(
+						"rsa",
+						"ecdsa",
+						"mldsa",
+					),
+				},
+			},
 			"type": schema.StringAttribute{
 				Description: "Indicate the read-only certificate type, BYO-PKI (custom) or Gateway-managed.\nAvailable values: \"custom\", \"gateway_managed\".",
 				Computed:    true,

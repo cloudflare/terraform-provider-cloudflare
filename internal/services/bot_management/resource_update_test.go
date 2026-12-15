@@ -7,8 +7,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/cloudflare/cloudflare-go/v7"
-	"github.com/cloudflare/cloudflare-go/v7/option"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/option"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/customfield"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/services/bot_management"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -36,7 +36,6 @@ func TestBotManagementUpdateKeepsPlannedValueTheAPIOmits(t *testing.T) {
 	priorModel := bot_management.BotManagementModel{
 		ID:                       types.StringValue(testBotManagementZoneID),
 		ZoneID:                   types.StringValue(testBotManagementZoneID),
-		AIBotsMigrationOptOut:    types.BoolValue(false),
 		BotPreferenceSyncEnabled: types.BoolValue(false),
 		CfRobotsVariant:          types.StringNull(),
 		IsRobotsTXTManaged:       types.BoolValue(false),
@@ -58,7 +57,6 @@ func TestBotManagementUpdateKeepsPlannedValueTheAPIOmits(t *testing.T) {
 			"errors":   []any{},
 			"messages": []any{},
 			"result": map[string]any{
-				"ai_bots_migration_opt_out":   false,
 				"bot_preference_sync_enabled": true,
 				"is_robots_txt_managed":       false,
 				"using_latest_model":          true,

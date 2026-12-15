@@ -56,6 +56,10 @@ func DataSourceSchema(ctx context.Context) schema.Schema {
 					),
 				},
 			},
+			"nat_mode": schema.BoolAttribute{
+				Description: "Whether source NAT is enabled.",
+				Computed:    true,
+			},
 			"updated_at": schema.StringAttribute{
 				Description: "Timestamp of the last update. Null if never updated.",
 				Computed:    true,

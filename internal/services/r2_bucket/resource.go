@@ -8,10 +8,10 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/cloudflare/cloudflare-go/v7"
-	"github.com/cloudflare/cloudflare-go/v7/option"
-	"github.com/cloudflare/cloudflare-go/v7/r2"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/apijson"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/option"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/r2"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/consts"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/importpath"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/logging"
@@ -65,6 +65,14 @@ func (r *R2BucketResource) Create(ctx context.Context, req resource.CreateReques
 		return
 	}
 
+	params := r2.BucketNewParams{
+		AccountID: cloudflare.F(data.AccountID.ValueString()),
+	}
+
+	if !data.Jurisdiction.IsNull() && !data.Jurisdiction.IsUnknown() {
+		params.CfR2Jurisdiction = cloudflare.F(r2.BucketNewParamsCfR2Jurisdiction(data.Jurisdiction.ValueString()))
+	}
+
 	var state *CreateR2BucketModel
 
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &state)...)
@@ -82,10 +90,7 @@ func (r *R2BucketResource) Create(ctx context.Context, req resource.CreateReques
 	env := R2BucketResultEnvelope{*data}
 	_, err = r.client.R2.Buckets.New(
 		ctx,
-		r2.BucketNewParams{
-			AccountID: cloudflare.F(data.AccountID.ValueString()),
-		},
-		option.WithHeader(consts.R2JurisdictionHTTPHeaderName, data.Jurisdiction.ValueString()),
+		params,
 		option.WithRequestBody("application/json", dataBytes),
 		option.WithResponseBodyInto(&res),
 		option.WithMiddleware(logging.Middleware(ctx)),
@@ -128,15 +133,20 @@ func (r *R2BucketResource) Update(ctx context.Context, req resource.UpdateReques
 		return
 	}
 
+	params := r2.BucketEditParams{
+		AccountID: cloudflare.F(data.AccountID.ValueString()),
+	}
+
+	if !data.Jurisdiction.IsNull() && !data.Jurisdiction.IsUnknown() {
+		params.CfR2Jurisdiction = cloudflare.F(r2.BucketEditParamsCfR2Jurisdiction(data.Jurisdiction.ValueString()))
+	}
+
 	res := new(http.Response)
 	env := R2BucketResultEnvelope{*data}
 	_, err := r.client.R2.Buckets.Edit(
 		ctx,
 		data.Name.ValueString(),
-		r2.BucketEditParams{
-			AccountID: cloudflare.F(data.AccountID.ValueString()),
-		},
-		option.WithHeader(consts.R2JurisdictionHTTPHeaderName, data.Jurisdiction.ValueString()),
+		params,
 		option.WithHeader(consts.R2StorageClassHTTPHeaderName, data.StorageClass.ValueString()),
 		option.WithResponseBodyInto(&res),
 		option.WithMiddleware(logging.Middleware(ctx)),
@@ -166,15 +176,20 @@ func (r *R2BucketResource) Read(ctx context.Context, req resource.ReadRequest, r
 		return
 	}
 
+	params := r2.BucketGetParams{
+		AccountID: cloudflare.F(data.AccountID.ValueString()),
+	}
+
+	if !data.Jurisdiction.IsNull() && !data.Jurisdiction.IsUnknown() {
+		params.CfR2Jurisdiction = cloudflare.F(r2.BucketGetParamsCfR2Jurisdiction(data.Jurisdiction.ValueString()))
+	}
+
 	res := new(http.Response)
 	env := R2BucketResultEnvelope{*data}
 	_, err := r.client.R2.Buckets.Get(
 		ctx,
 		data.Name.ValueString(),
-		r2.BucketGetParams{
-			AccountID: cloudflare.F(data.AccountID.ValueString()),
-		},
-		option.WithHeader(consts.R2JurisdictionHTTPHeaderName, data.Jurisdiction.ValueString()),
+		params,
 		option.WithResponseBodyInto(&res),
 		option.WithMiddleware(logging.Middleware(ctx)),
 	)
@@ -213,13 +228,18 @@ func (r *R2BucketResource) Delete(ctx context.Context, req resource.DeleteReques
 		return
 	}
 
+	params := r2.BucketDeleteParams{
+		AccountID: cloudflare.F(data.AccountID.ValueString()),
+	}
+
+	if !data.Jurisdiction.IsNull() && !data.Jurisdiction.IsUnknown() {
+		params.CfR2Jurisdiction = cloudflare.F(r2.BucketDeleteParamsCfR2Jurisdiction(data.Jurisdiction.ValueString()))
+	}
+
 	_, err := r.client.R2.Buckets.Delete(
 		ctx,
 		data.Name.ValueString(),
-		r2.BucketDeleteParams{
-			AccountID: cloudflare.F(data.AccountID.ValueString()),
-		},
-		option.WithHeader(consts.R2JurisdictionHTTPHeaderName, data.Jurisdiction.ValueString()),
+		params,
 		option.WithMiddleware(logging.Middleware(ctx)),
 	)
 	if err != nil {
@@ -264,9 +284,9 @@ func (r *R2BucketResource) ImportState(ctx context.Context, req resource.ImportS
 		ctx,
 		path_bucket_name,
 		r2.BucketGetParams{
-			AccountID: cloudflare.F(path_account_id),
+			AccountID:        cloudflare.F(path_account_id),
+			CfR2Jurisdiction: cloudflare.F(r2.BucketGetParamsCfR2Jurisdiction(data.Jurisdiction.ValueString())),
 		},
-		option.WithHeader(consts.R2JurisdictionHTTPHeaderName, data.Jurisdiction.ValueString()),
 		option.WithResponseBodyInto(&res),
 		option.WithMiddleware(logging.Middleware(ctx)),
 	)

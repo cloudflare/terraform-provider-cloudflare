@@ -28,13 +28,10 @@ func DataSourceSchema(ctx context.Context) schema.Schema {
 				Description: "Cloudflare account ID that owns the R2 resource.",
 				Optional:    true,
 			},
-			"creation_date": schema.StringAttribute{
-				Description: "Creation timestamp.",
-				Computed:    true,
-			},
 			"jurisdiction": schema.StringAttribute{
-				Description: "Jurisdiction where objects in this bucket are guaranteed to be stored.\nAvailable values: \"default\", \"eu\", \"us\", \"fedramp\", \"fedramp-high\".",
+				Description: `Available values: "default", "eu", "us", "fedramp", "fedramp-high".`,
 				Computed:    true,
+				Optional:    true,
 				Validators: []validator.String{
 					stringvalidator.OneOfCaseInsensitive(
 						"default",
@@ -44,6 +41,10 @@ func DataSourceSchema(ctx context.Context) schema.Schema {
 						"fedramp-high",
 					),
 				},
+			},
+			"creation_date": schema.StringAttribute{
+				Description: "Creation timestamp.",
+				Computed:    true,
 			},
 			"location": schema.StringAttribute{
 				Description: "Location of the bucket.\nAvailable values: \"apac\", \"eeur\", \"enam\", \"weur\", \"wnam\", \"oc\".",

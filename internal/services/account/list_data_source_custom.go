@@ -5,8 +5,8 @@ package account
 import (
 	"encoding/json"
 
-	"github.com/cloudflare/cloudflare-go/v7/accounts"
-	"github.com/cloudflare/cloudflare-go/v7/packages/pagination"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/accounts"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/packages/pagination"
 )
 
 type accountsPage = pagination.V4PagePaginationArray[accounts.Account]

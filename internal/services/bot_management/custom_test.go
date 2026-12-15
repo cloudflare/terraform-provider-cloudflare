@@ -7,8 +7,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/cloudflare/cloudflare-go/v7"
-	"github.com/cloudflare/cloudflare-go/v7/option"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/option"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/customfield"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/services/bot_management"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -109,7 +109,6 @@ func TestBotManagementUpdateSendsAICrawlerPoliciesOnlyWhenConfigured(t *testing.
 			priorModel := bot_management.BotManagementModel{
 				ID:                     types.StringValue(testBotManagementZoneID),
 				ZoneID:                 types.StringValue(testBotManagementZoneID),
-				AIBotsMigrationOptOut:  types.BoolValue(false),
 				AIBotsProtection:       types.StringValue("block"),
 				AITraining:             types.StringValue("disallow"),
 				AIUser:                 types.StringValue("disabled"),
@@ -145,13 +144,12 @@ func TestBotManagementUpdateSendsAICrawlerPoliciesOnlyWhenConfigured(t *testing.
 			}
 
 			zone := map[string]any{
-				"ai_bots_migration_opt_out": false,
-				"ai_bots_protection":        "block",
-				"ai_training":               "disabled",
-				"ai_user":                   "disabled",
-				"ai_search":                 "disabled",
-				"enable_js":                 true,
-				"using_latest_model":        true,
+				"ai_bots_protection": "block",
+				"ai_training":        "disabled",
+				"ai_user":            "disabled",
+				"ai_search":          "disabled",
+				"enable_js":          true,
+				"using_latest_model": true,
 			}
 			var body map[string]any
 			server := botManagementAPI(t, zone, &body)
@@ -268,7 +266,6 @@ func TestBotManagementChangingAIBotsProtectionKeepsAITrainingConsistent(t *testi
 			priorModel := bot_management.BotManagementModel{
 				ID:                     types.StringValue(testBotManagementZoneID),
 				ZoneID:                 types.StringValue(testBotManagementZoneID),
-				AIBotsMigrationOptOut:  types.BoolValue(false),
 				AIBotsProtection:       types.StringValue(tc.priorAIBP),
 				AITraining:             types.StringValue(reported(tc.priorAIBP, tc.storedAIT)),
 				AIUser:                 types.StringValue("disabled"),
@@ -296,13 +293,12 @@ func TestBotManagementChangingAIBotsProtectionKeepsAITrainingConsistent(t *testi
 			}
 
 			zone := map[string]any{
-				"ai_bots_migration_opt_out": false,
-				"ai_bots_protection":        tc.priorAIBP,
-				"ai_training":               tc.storedAIT,
-				"ai_user":                   "disabled",
-				"ai_search":                 "disabled",
-				"enable_js":                 true,
-				"using_latest_model":        true,
+				"ai_bots_protection": tc.priorAIBP,
+				"ai_training":        tc.storedAIT,
+				"ai_user":            "disabled",
+				"ai_search":          "disabled",
+				"enable_js":          true,
+				"using_latest_model": true,
 			}
 			var body map[string]any
 			server := botManagementAPI(t, zone, &body)

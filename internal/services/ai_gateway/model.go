@@ -47,6 +47,8 @@ type AIGatewayModel struct {
 	InternalID              types.String                                        `tfsdk:"internal_id" json:"internal_id,computed"`
 	IsDefault               types.Bool                                          `tfsdk:"is_default" json:"is_default,computed"`
 	ModifiedAt              timetypes.RFC3339                                   `tfsdk:"modified_at" json:"modified_at,computed" format:"date-time"`
+	SecretNameFormat        types.String                                        `tfsdk:"secret_name_format" json:"secret_name_format,computed"`
+	SecretNamePrefix        types.String                                        `tfsdk:"secret_name_prefix" json:"secret_name_prefix,computed"`
 }
 
 func (m AIGatewayModel) MarshalJSON() (data []byte, err error) {

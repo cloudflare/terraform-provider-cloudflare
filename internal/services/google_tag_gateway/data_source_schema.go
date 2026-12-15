@@ -38,8 +38,12 @@ func DataSourceSchema(ctx context.Context) schema.Schema {
 				Description: "Specifies the endpoint path for proxying Google Tag Manager requests. Use an absolute path starting with '/', with no nested paths and alphanumeric characters only (e.g. /metrics).",
 				Computed:    true,
 			},
+			"forward_client_ip_headers": schema.BoolAttribute{
+				Description: "Requests forwarding of client IP-related headers when enabled. Forwarding occurs only when the deployed Google Tag Gateway worker supports this setting; otherwise, the headers are stripped. When disabled, client IP-related headers are stripped. If omitted, the previously stored value is kept; new configurations default to true.",
+				Computed:    true,
+			},
 			"hide_original_ip": schema.BoolAttribute{
-				Description:        "Deprecated. This value is stored but has no effect on traffic. Optional in requests: if omitted, the previously stored value is kept. Responses always include it.",
+				Description:        "Deprecated. This value is stored but has no effect on traffic. Use `forwardClientIpHeaders` to request forwarding of client IP-related headers to Google. Optional in requests: if omitted, the previously stored value is kept. Responses always include it.",
 				Computed:           true,
 				DeprecationMessage: "This attribute is deprecated.",
 			},

@@ -5,4 +5,5 @@ resource "cloudflare_zero_trust_tunnel_warp_connector_config" "example_zero_trus
   config = {
     fnr_id = "eni-0123456789abcdef0"
   }
+  nat_mode = true
 }

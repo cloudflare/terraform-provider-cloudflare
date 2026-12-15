@@ -8,8 +8,8 @@ import (
 	"os"
 	"regexp"
 
-	"github.com/cloudflare/cloudflare-go/v7"
-	"github.com/cloudflare/cloudflare-go/v7/option"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/option"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/consts"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/customvalidator"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/services/access_rule"
@@ -25,6 +25,7 @@ import (
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/services/address_map"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/services/ai_gateway"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/services/ai_gateway_dynamic_routing"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/services/ai_gateway_policy"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/services/ai_search_instance"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/services/ai_search_namespace"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/services/ai_search_token"
@@ -297,6 +298,7 @@ import (
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/services/zero_trust_gateway_logging"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/services/zero_trust_gateway_pacfile"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/services/zero_trust_gateway_policy"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/services/zero_trust_gateway_profile"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/services/zero_trust_gateway_proxy_endpoint"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/services/zero_trust_gateway_settings"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/services/zero_trust_list"
@@ -735,6 +737,7 @@ func (p *CloudflareProvider) Resources(ctx context.Context) []func() resource.Re
 		zero_trust_list.NewResource,
 		zero_trust_dns_location.NewResource,
 		zero_trust_gateway_logging.NewResource,
+		zero_trust_gateway_profile.NewResource,
 		zero_trust_gateway_proxy_endpoint.NewResource,
 		zero_trust_gateway_policy.NewResource,
 		zero_trust_gateway_certificate.NewResource,
@@ -772,6 +775,7 @@ func (p *CloudflareProvider) Resources(ctx context.Context) []func() resource.Re
 		cloudforce_one_request_asset.NewResource,
 		ai_gateway.NewResource,
 		ai_gateway_dynamic_routing.NewResource,
+		ai_gateway_policy.NewResource,
 		flagship_app.NewResource,
 		flagship_flag.NewResource,
 		user_group.NewResource,
@@ -1185,6 +1189,8 @@ func (p *CloudflareProvider) DataSources(ctx context.Context) []func() datasourc
 		zero_trust_dns_location.NewZeroTrustDNSLocationDataSource,
 		zero_trust_dns_location.NewZeroTrustDNSLocationsDataSource,
 		zero_trust_gateway_logging.NewZeroTrustGatewayLoggingDataSource,
+		zero_trust_gateway_profile.NewZeroTrustGatewayProfileDataSource,
+		zero_trust_gateway_profile.NewZeroTrustGatewayProfilesDataSource,
 		zero_trust_gateway_proxy_endpoint.NewZeroTrustGatewayProxyEndpointDataSource,
 		zero_trust_gateway_proxy_endpoint.NewZeroTrustGatewayProxyEndpointsDataSource,
 		zero_trust_gateway_policy.NewZeroTrustGatewayPolicyDataSource,
@@ -1250,6 +1256,8 @@ func (p *CloudflareProvider) DataSources(ctx context.Context) []func() datasourc
 		ai_gateway.NewAIGatewayDataSource,
 		ai_gateway.NewAIGatewaysDataSource,
 		ai_gateway_dynamic_routing.NewAIGatewayDynamicRoutingDataSource,
+		ai_gateway_policy.NewAIGatewayPolicyDataSource,
+		ai_gateway_policy.NewAIGatewayPoliciesDataSource,
 		flagship_app.NewFlagshipAppDataSource,
 		flagship_app.NewFlagshipAppsDataSource,
 		flagship_flag.NewFlagshipFlagDataSource,

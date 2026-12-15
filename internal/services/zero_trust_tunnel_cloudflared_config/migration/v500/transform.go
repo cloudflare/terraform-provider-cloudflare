@@ -134,6 +134,7 @@ func transformConfigOriginRequest(ctx context.Context, source SourceV4OriginRequ
 
 	// v5-only field: set to null
 	target.MatchSnItoHost = types.BoolNull()
+	target.MatchSniToHost = types.BoolNull()
 
 	// Dropped: bastion_mode, proxy_address, proxy_port, ip_rules (not copied)
 
@@ -174,6 +175,7 @@ func transformIngressOriginRequest(ctx context.Context, source SourceV4OriginReq
 
 	// v5-only field: set to null
 	target.MatchSnItoHost = types.BoolNull()
+	target.MatchSniToHost = types.BoolNull()
 
 	// Dropped: bastion_mode, proxy_address, proxy_port, ip_rules (not copied)
 

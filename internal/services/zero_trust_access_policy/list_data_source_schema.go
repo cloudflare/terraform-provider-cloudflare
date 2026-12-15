@@ -28,8 +28,6 @@ func ListDataSourceSchema(ctx context.Context) schema.Schema {
 				"Access: Apps and Policies Write",
 				"Access: Policies Read",
 				"Access: Policies Write",
-				"Individual Access Policy Admin",
-				"Individual Access Policy Read",
 				"Zero Trust Read",
 				"Zero Trust Write",
 			},

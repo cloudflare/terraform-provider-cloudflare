@@ -8,10 +8,9 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/cloudflare/cloudflare-go/v7"
-	"github.com/cloudflare/cloudflare-go/v7/option"
-	"github.com/cloudflare/cloudflare-go/v7/r2"
-	"github.com/cloudflare/terraform-provider-cloudflare/internal/consts"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/option"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/r2"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/logging"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 )
@@ -61,6 +60,14 @@ func (r *R2BucketLockResource) Create(ctx context.Context, req resource.CreateRe
 		return
 	}
 
+	params := r2.BucketLockUpdateParams{
+		AccountID: cloudflare.F(data.AccountID.ValueString()),
+	}
+
+	if !data.Jurisdiction.IsNull() && !data.Jurisdiction.IsUnknown() {
+		params.CfR2Jurisdiction = cloudflare.F(r2.BucketLockUpdateParamsCfR2Jurisdiction(data.Jurisdiction.ValueString()))
+	}
+
 	dataBytes, err := data.MarshalJSON()
 	if err != nil {
 		resp.Diagnostics.AddError("failed to serialize http request", err.Error())
@@ -71,10 +78,7 @@ func (r *R2BucketLockResource) Create(ctx context.Context, req resource.CreateRe
 	_, err = r.client.R2.Buckets.Locks.Update(
 		ctx,
 		data.BucketName.ValueString(),
-		r2.BucketLockUpdateParams{
-			AccountID: cloudflare.F(data.AccountID.ValueString()),
-		},
-		option.WithHeader(consts.R2JurisdictionHTTPHeaderName, data.Jurisdiction.ValueString()),
+		params,
 		option.WithRequestBody("application/json", dataBytes),
 		option.WithResponseBodyInto(&res),
 		option.WithMiddleware(logging.Middleware(ctx)),
@@ -111,6 +115,14 @@ func (r *R2BucketLockResource) Update(ctx context.Context, req resource.UpdateRe
 		return
 	}
 
+	params := r2.BucketLockUpdateParams{
+		AccountID: cloudflare.F(data.AccountID.ValueString()),
+	}
+
+	if !data.Jurisdiction.IsNull() && !data.Jurisdiction.IsUnknown() {
+		params.CfR2Jurisdiction = cloudflare.F(r2.BucketLockUpdateParamsCfR2Jurisdiction(data.Jurisdiction.ValueString()))
+	}
+
 	dataBytes, err := data.MarshalJSONForUpdate(*state)
 	if err != nil {
 		resp.Diagnostics.AddError("failed to serialize http request", err.Error())
@@ -121,10 +133,7 @@ func (r *R2BucketLockResource) Update(ctx context.Context, req resource.UpdateRe
 	_, err = r.client.R2.Buckets.Locks.Update(
 		ctx,
 		data.BucketName.ValueString(),
-		r2.BucketLockUpdateParams{
-			AccountID: cloudflare.F(data.AccountID.ValueString()),
-		},
-		option.WithHeader(consts.R2JurisdictionHTTPHeaderName, data.Jurisdiction.ValueString()),
+		params,
 		option.WithRequestBody("application/json", dataBytes),
 		option.WithResponseBodyInto(&res),
 		option.WithMiddleware(logging.Middleware(ctx)),
@@ -153,15 +162,20 @@ func (r *R2BucketLockResource) Read(ctx context.Context, req resource.ReadReques
 		return
 	}
 
+	params := r2.BucketLockGetParams{
+		AccountID: cloudflare.F(data.AccountID.ValueString()),
+	}
+
+	if !data.Jurisdiction.IsNull() && !data.Jurisdiction.IsUnknown() {
+		params.CfR2Jurisdiction = cloudflare.F(r2.BucketLockGetParamsCfR2Jurisdiction(data.Jurisdiction.ValueString()))
+	}
+
 	res := new(http.Response)
 	env := R2BucketLockResultEnvelope{*data}
 	_, err := r.client.R2.Buckets.Locks.Get(
 		ctx,
 		data.BucketName.ValueString(),
-		r2.BucketLockGetParams{
-			AccountID: cloudflare.F(data.AccountID.ValueString()),
-		},
-		option.WithHeader(consts.R2JurisdictionHTTPHeaderName, data.Jurisdiction.ValueString()),
+		params,
 		option.WithResponseBodyInto(&res),
 		option.WithMiddleware(logging.Middleware(ctx)),
 	)

@@ -6,8 +6,8 @@ import (
 	"os"
 	"testing"
 
-	"github.com/cloudflare/cloudflare-go/v7"
-	"github.com/cloudflare/cloudflare-go/v7/secrets_store"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/secrets_store"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
 	"github.com/hashicorp/terraform-plugin-testing/statecheck"
@@ -63,10 +63,10 @@ func TestAccCloudflareSecretsStore_Import(t *testing.T) {
 		ProtoV6ProviderFactories: acctest.TestAccProtoV6ProviderFactories,
 		Steps: []resource.TestStep{
 			{
-				Config:            testAccSecretsStoreConfig(accountID, storeName),
-				ResourceName:     resourceName,
-				ImportStateId:    fmt.Sprintf("%s/%s", accountID, storeID),
-				ImportState:      true,
+				Config:        testAccSecretsStoreConfig(accountID, storeName),
+				ResourceName:  resourceName,
+				ImportStateId: fmt.Sprintf("%s/%s", accountID, storeID),
+				ImportState:   true,
 				ImportStateCheck: func(states []*terraform.InstanceState) error {
 					if len(states) != 1 {
 						return fmt.Errorf("expected 1 state, got %d", len(states))

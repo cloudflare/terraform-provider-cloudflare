@@ -786,26 +786,6 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 						Description: "Whether observability is enabled for the Worker.",
 						Required:    true,
 					},
-					"agents": schema.SingleNestedAttribute{
-						Description: "Agents observability settings for the Worker.",
-						Optional:    true,
-						Attributes: map[string]schema.Attribute{
-							"enabled": schema.BoolAttribute{
-								Description: "Whether Agents observability is enabled for the Worker.",
-								Optional:    true,
-							},
-							"head_sampling_rate": schema.Float64Attribute{
-								Description: "The sampling rate for Agents observability. From 0 to 1 (1 = 100%, 0.1 = 10%). Defaults to the root head_sampling_rate.",
-								Optional:    true,
-							},
-							"persist": schema.BoolAttribute{
-								Description: "Whether Agents observability data is persisted for the Worker.",
-								Computed:    true,
-								Optional:    true,
-								Default:     booldefault.StaticBool(true),
-							},
-						},
-					},
 					"head_sampling_rate": schema.Float64Attribute{
 						Description: "The sampling rate for incoming requests. From 0 to 1 (1 = 100%, 0.1 = 10%). Default is 1.",
 						Optional:    true,

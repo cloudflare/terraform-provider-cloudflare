@@ -190,8 +190,25 @@ func ListDataSourceSchema(ctx context.Context) schema.Schema {
 									CustomType:  customfield.NewListType[types.String](ctx),
 									ElementType: types.StringType,
 								},
+								"system_extensions": schema.ListNestedAttribute{
+									Description: "System extensions that count as antivirus software. The check passes if any listed system extension is activated and enabled. macOS only, and required when the rule matches the `mac` platform.",
+									Computed:    true,
+									CustomType:  customfield.NewNestedObjectListType[ZeroTrustDevicePostureRulesInputSystemExtensionsDataSourceModel](ctx),
+									NestedObject: schema.NestedAttributeObject{
+										Attributes: map[string]schema.Attribute{
+											"bundle_id": schema.StringAttribute{
+												Description: "The bundle identifier of the system extension.",
+												Computed:    true,
+											},
+											"team_id": schema.StringAttribute{
+												Description: "The Apple Developer Team ID that signed the system extension.",
+												Computed:    true,
+											},
+										},
+									},
+								},
 								"update_window_days": schema.Float64Attribute{
-									Description: "Number of days that the antivirus should be updated within.",
+									Description: "Number of days that the antivirus should be updated within. Windows only.",
 									Computed:    true,
 								},
 								"compliance_status": schema.StringAttribute{

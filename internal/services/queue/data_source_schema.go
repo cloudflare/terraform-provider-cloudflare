@@ -8,10 +8,14 @@ import (
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/customfield"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/schemata"
 	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
+	"github.com/hashicorp/terraform-plugin-framework-validators/datasourcevalidator"
+	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
+	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
 var _ datasource.DataSourceWithConfigValidators = (*QueueDataSource)(nil)
@@ -38,7 +42,8 @@ func DataSourceSchema(ctx context.Context) schema.Schema {
 			},
 			"queue_id": schema.StringAttribute{
 				Description: "A Resource identifier.",
-				Required:    true,
+				Computed:    true,
+				Optional:    true,
 			},
 			"account_id": schema.StringAttribute{
 				Description: "A Resource identifier.",
@@ -156,20 +161,37 @@ func DataSourceSchema(ctx context.Context) schema.Schema {
 				},
 			},
 			"settings": schema.SingleNestedAttribute{
-				Computed:   true,
-				CustomType: customfield.NewNestedObjectType[QueueSettingsDataSourceModel](ctx),
+				Description: "Delivery and message retention settings for the queue.",
+				Computed:    true,
+				CustomType:  customfield.NewNestedObjectType[QueueSettingsDataSourceModel](ctx),
 				Attributes: map[string]schema.Attribute{
-					"delivery_delay": schema.Float64Attribute{
+					"delivery_delay": schema.Int64Attribute{
 						Description: "Number of seconds to delay delivery of all messages to consumers.",
 						Computed:    true,
+						Validators: []validator.Int64{
+							int64validator.Between(0, 86400),
+						},
 					},
 					"delivery_paused": schema.BoolAttribute{
-						Description: "Indicates if message delivery to consumers is currently paused.",
+						Description: "Indicates if this queue will attempt delivery of messages to any attached consumers.",
 						Computed:    true,
 					},
-					"message_retention_period": schema.Float64Attribute{
-						Description: "Number of seconds after which an unconsumed message will be delayed.",
+					"message_retention_period": schema.Int64Attribute{
+						Description: "Number of seconds to retain unconsumed messages before they expire. The maximum is 86400 seconds (24 hours) on the Workers Free plan.",
 						Computed:    true,
+						Validators: []validator.Int64{
+							int64validator.Between(60, 1209600),
+						},
+					},
+				},
+			},
+			"filter": schema.SingleNestedAttribute{
+				Optional: true,
+				Attributes: map[string]schema.Attribute{
+					"name": schema.ListAttribute{
+						Description: "Filter queues by exact name. Repeat this parameter to match any of the supplied names.",
+						Optional:    true,
+						ElementType: types.StringType,
 					},
 				},
 			},
@@ -182,5 +204,7 @@ func (d *QueueDataSource) Schema(ctx context.Context, req datasource.SchemaReque
 }
 
 func (d *QueueDataSource) ConfigValidators(_ context.Context) []datasource.ConfigValidator {
-	return []datasource.ConfigValidator{}
+	return []datasource.ConfigValidator{
+		datasourcevalidator.ExactlyOneOf(path.MatchRoot("queue_id"), path.MatchRoot("filter")),
+	}
 }

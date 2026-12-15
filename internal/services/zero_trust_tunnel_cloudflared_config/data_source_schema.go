@@ -129,6 +129,11 @@ func DataSourceSchema(ctx context.Context) schema.Schema {
 											Computed:    true,
 										},
 										"match_sn_ito_host": schema.BoolAttribute{
+											Description:        "Auto configure the Hostname on the origin server certificate. Deprecated: use `match_sni_to_host` instead.",
+											Computed:           true,
+											DeprecationMessage: "Use `match_sni_to_host` instead.",
+										},
+										"match_sni_to_host": schema.BoolAttribute{
 											Description: "Auto configure the Hostname on the origin server certificate.",
 											Computed:    true,
 										},
@@ -219,6 +224,11 @@ func DataSourceSchema(ctx context.Context) schema.Schema {
 								Computed:    true,
 							},
 							"match_sn_ito_host": schema.BoolAttribute{
+								Description:        "Auto configure the Hostname on the origin server certificate. Deprecated: use `match_sni_to_host` instead.",
+								Computed:           true,
+								DeprecationMessage: "Use `match_sni_to_host` instead.",
+							},
+							"match_sni_to_host": schema.BoolAttribute{
 								Description: "Auto configure the Hostname on the origin server certificate.",
 								Computed:    true,
 							},

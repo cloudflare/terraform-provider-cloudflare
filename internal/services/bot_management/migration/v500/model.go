@@ -38,7 +38,6 @@ type SourceCloudflareBotManagementModel struct {
 type TargetBotManagementModel struct {
 	ID                           types.String                                                      `tfsdk:"id"`
 	ZoneID                       types.String                                                      `tfsdk:"zone_id"`
-	AIBotsMigrationOptOut        types.Bool                                                        `tfsdk:"ai_bots_migration_opt_out"`
 	AIBotsProtection             types.String                                                      `tfsdk:"ai_bots_protection"`
 	AISearch                     types.String                                                      `tfsdk:"aisearch"`
 	AITraining                   types.String                                                      `tfsdk:"ai_training"`

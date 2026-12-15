@@ -138,6 +138,7 @@ type TargetV5IngressOriginRequestModel struct {
 	KeepAliveConnections   types.Int64          `tfsdk:"keep_alive_connections"`
 	KeepAliveTimeout       types.Int64          `tfsdk:"keep_alive_timeout"`
 	MatchSnItoHost         types.Bool           `tfsdk:"match_sn_ito_host"` // v5-only
+	MatchSniToHost         types.Bool           `tfsdk:"match_sni_to_host"` // v5-only
 	NoHappyEyeballs        types.Bool           `tfsdk:"no_happy_eyeballs"`
 	NoTLSVerify            types.Bool           `tfsdk:"no_tls_verify"`
 	OriginServerName       types.String         `tfsdk:"origin_server_name"`
@@ -158,6 +159,7 @@ type TargetV5OriginRequestModel struct {
 	KeepAliveConnections   types.Int64          `tfsdk:"keep_alive_connections"`
 	KeepAliveTimeout       types.Int64          `tfsdk:"keep_alive_timeout"`
 	MatchSnItoHost         types.Bool           `tfsdk:"match_sn_ito_host"` // v5-only
+	MatchSniToHost         types.Bool           `tfsdk:"match_sni_to_host"` // v5-only
 	NoHappyEyeballs        types.Bool           `tfsdk:"no_happy_eyeballs"`
 	NoTLSVerify            types.Bool           `tfsdk:"no_tls_verify"`
 	OriginServerName       types.String         `tfsdk:"origin_server_name"`

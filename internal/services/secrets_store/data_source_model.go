@@ -5,8 +5,8 @@ package secrets_store
 import (
 	"context"
 
-	"github.com/cloudflare/cloudflare-go/v7"
-	"github.com/cloudflare/cloudflare-go/v7/secrets_store"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/secrets_store"
 	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -45,6 +45,9 @@ func (m *SecretsStoreDataSourceModel) toListParams(_ context.Context) (params se
 	if !m.Filter.Order.IsNull() {
 		params.Order = cloudflare.F(secrets_store.StoreListParamsOrder(m.Filter.Order.ValueString()))
 	}
+	if !m.Filter.Search.IsNull() {
+		params.Search = cloudflare.F(m.Filter.Search.ValueString())
+	}
 
 	return
 }
@@ -52,4 +55,5 @@ func (m *SecretsStoreDataSourceModel) toListParams(_ context.Context) (params se
 type SecretsStoreFindOneByDataSourceModel struct {
 	Direction types.String `tfsdk:"direction" query:"direction,computed_optional"`
 	Order     types.String `tfsdk:"order" query:"order,computed_optional"`
+	Search    types.String `tfsdk:"search" query:"search,optional"`
 }

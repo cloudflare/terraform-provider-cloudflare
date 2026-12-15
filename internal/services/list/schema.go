@@ -78,8 +78,9 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 				Computed:    true,
 			},
 			"num_referencing_filters": schema.Float64Attribute{
-				Description: "The number of [filters](/api/resources/filters/) referencing the list.",
-				Computed:    true,
+				Description:        "Deprecated. Always returns 0. This field does not count Rulesets references.",
+				Computed:           true,
+				DeprecationMessage: "This attribute is deprecated.",
 			},
 			"items": schema.SetNestedAttribute{
 				Description:   "The items in the list. If set, this overwrites all items in the list. Do not use with `cloudflare_list_item`.",

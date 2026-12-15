@@ -483,7 +483,8 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 							Required: true,
 						},
 						"authorization": schema.StringAttribute{
-							Optional: true,
+							Description: "Names the Secrets Store secret that holds the collector's Authorization header value: `<id>_otel_<authorization>` on a gateway whose `secret_name_format` is `id`, `cf-aig-<internal_id>-otel-<authorization>` on `internal_id`.",
+							Optional:    true,
 						},
 						"content_type": schema.StringAttribute{
 							Description: `Available values: "json", "protobuf".`,
@@ -638,6 +639,17 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 			"modified_at": schema.StringAttribute{
 				Computed:   true,
 				CustomType: timetypes.RFC3339Type{},
+			},
+			"secret_name_format": schema.StringAttribute{
+				Description: "The naming scheme of the Secrets Store secrets this gateway reads. `id`: names start with the gateway's `id` and `_`, for example `my-gateway_openai_default`. `internal_id`: names start with `cf-aig-`, the gateway's internal ID and `-`, for example `cf-aig-59bbdef5-49fc-4cc1-a2bc-ea6c027dc7b9-openai-default`, and a custom provider's keys are named by its `id`. Set on create only. Without it, a new gateway gets the account's default. `internal_id` is not available to every account yet.\nAvailable values: \"id\", \"internal_id\".",
+				Computed:    true,
+				Validators: []validator.String{
+					stringvalidator.OneOfCaseInsensitive("id", "internal_id"),
+				},
+			},
+			"secret_name_prefix": schema.StringAttribute{
+				Description: "What every Secrets Store secret name this gateway reads starts with: `<id>_` on `secret_name_format` `id`, `cf-aig-<internal_id>-` on `internal_id`. The rest of a name also depends on `secret_name_format`.",
+				Computed:    true,
 			},
 		},
 	}

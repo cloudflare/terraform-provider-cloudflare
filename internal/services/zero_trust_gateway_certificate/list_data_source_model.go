@@ -5,8 +5,8 @@ package zero_trust_gateway_certificate
 import (
 	"context"
 
-	"github.com/cloudflare/cloudflare-go/v7"
-	"github.com/cloudflare/cloudflare-go/v7/zero_trust"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/zero_trust"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/customfield"
 	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -19,6 +19,8 @@ type ZeroTrustGatewayCertificatesResultListDataSourceEnvelope struct {
 
 type ZeroTrustGatewayCertificatesDataSourceModel struct {
 	AccountID types.String                                                                    `tfsdk:"account_id" path:"account_id,optional"`
+	KeyType   types.String                                                                    `tfsdk:"key_type" query:"key_type,optional"`
+	KeyTypeNe types.String                                                                    `tfsdk:"key_type_ne" query:"key_type_ne,optional"`
 	MaxItems  types.Int64                                                                     `tfsdk:"max_items"`
 	Result    customfield.NestedObjectList[ZeroTrustGatewayCertificatesResultDataSourceModel] `tfsdk:"result"`
 }
@@ -26,6 +28,13 @@ type ZeroTrustGatewayCertificatesDataSourceModel struct {
 func (m *ZeroTrustGatewayCertificatesDataSourceModel) toListParams(_ context.Context) (params zero_trust.GatewayCertificateListParams, diags diag.Diagnostics) {
 	params = zero_trust.GatewayCertificateListParams{
 		AccountID: cloudflare.F(m.AccountID.ValueString()),
+	}
+
+	if !m.KeyType.IsNull() {
+		params.KeyType = cloudflare.F(zero_trust.GatewayCertificateListParamsKeyType(m.KeyType.ValueString()))
+	}
+	if !m.KeyTypeNe.IsNull() {
+		params.KeyTypeNe = cloudflare.F(zero_trust.GatewayCertificateListParamsKeyTypeNe(m.KeyTypeNe.ValueString()))
 	}
 
 	return
@@ -41,6 +50,7 @@ type ZeroTrustGatewayCertificatesResultDataSourceModel struct {
 	InUse         types.Bool        `tfsdk:"in_use" json:"in_use,computed"`
 	IssuerOrg     types.String      `tfsdk:"issuer_org" json:"issuer_org,computed"`
 	IssuerRaw     types.String      `tfsdk:"issuer_raw" json:"issuer_raw,computed"`
+	KeyType       types.String      `tfsdk:"key_type" json:"key_type,computed"`
 	Region        types.String      `tfsdk:"region" json:"region,computed"`
 	Type          types.String      `tfsdk:"type" json:"type,computed"`
 	UpdatedAt     timetypes.RFC3339 `tfsdk:"updated_at" json:"updated_at,computed" format:"date-time"`

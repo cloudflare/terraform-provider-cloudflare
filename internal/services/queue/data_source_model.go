@@ -5,8 +5,8 @@ package queue
 import (
 	"context"
 
-	"github.com/cloudflare/cloudflare-go/v7"
-	"github.com/cloudflare/cloudflare-go/v7/queues"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/cfsdk/queues"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/customfield"
 	"github.com/hashicorp/terraform-plugin-framework-timetypes/timetypes"
 	"github.com/hashicorp/terraform-plugin-framework/diag"
@@ -19,7 +19,7 @@ type QueueResultDataSourceEnvelope struct {
 
 type QueueDataSourceModel struct {
 	ID                  types.String                                                `tfsdk:"id" path:"queue_id,computed"`
-	QueueID             types.String                                                `tfsdk:"queue_id" path:"queue_id,required"`
+	QueueID             types.String                                                `tfsdk:"queue_id" path:"queue_id,computed_optional"`
 	AccountID           types.String                                                `tfsdk:"account_id" path:"account_id,optional"`
 	ConsumersTotalCount types.Float64                                               `tfsdk:"consumers_total_count" json:"consumers_total_count,computed"`
 	CreatedOn           types.String                                                `tfsdk:"created_on" json:"created_on,computed"`
@@ -30,11 +30,28 @@ type QueueDataSourceModel struct {
 	Consumers           customfield.NestedObjectList[QueueConsumersDataSourceModel] `tfsdk:"consumers" json:"consumers,computed"`
 	Producers           customfield.NestedObjectList[QueueProducersDataSourceModel] `tfsdk:"producers" json:"producers,computed"`
 	Settings            customfield.NestedObject[QueueSettingsDataSourceModel]      `tfsdk:"settings" json:"settings,computed"`
+	Filter              *QueueFindOneByDataSourceModel                              `tfsdk:"filter"`
 }
 
 func (m *QueueDataSourceModel) toReadParams(_ context.Context) (params queues.QueueGetParams, diags diag.Diagnostics) {
 	params = queues.QueueGetParams{
 		AccountID: cloudflare.F(m.AccountID.ValueString()),
+	}
+
+	return
+}
+
+func (m *QueueDataSourceModel) toListParams(_ context.Context) (params queues.QueueListParams, diags diag.Diagnostics) {
+	mFilterName := []string{}
+	if m.Filter.Name != nil {
+		for _, item := range *m.Filter.Name {
+			mFilterName = append(mFilterName, item.ValueString())
+		}
+	}
+
+	params = queues.QueueListParams{
+		AccountID: cloudflare.F(m.AccountID.ValueString()),
+		Name:      cloudflare.F(mFilterName),
 	}
 
 	return
@@ -66,7 +83,11 @@ type QueueProducersDataSourceModel struct {
 }
 
 type QueueSettingsDataSourceModel struct {
-	DeliveryDelay          types.Float64 `tfsdk:"delivery_delay" json:"delivery_delay,computed"`
-	DeliveryPaused         types.Bool    `tfsdk:"delivery_paused" json:"delivery_paused,computed"`
-	MessageRetentionPeriod types.Float64 `tfsdk:"message_retention_period" json:"message_retention_period,computed"`
+	DeliveryDelay          types.Int64 `tfsdk:"delivery_delay" json:"delivery_delay,computed"`
+	DeliveryPaused         types.Bool  `tfsdk:"delivery_paused" json:"delivery_paused,computed"`
+	MessageRetentionPeriod types.Int64 `tfsdk:"message_retention_period" json:"message_retention_period,computed"`
+}
+
+type QueueFindOneByDataSourceModel struct {
+	Name *[]types.String `tfsdk:"name" query:"name,optional"`
 }

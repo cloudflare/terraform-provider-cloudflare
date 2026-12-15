@@ -13,6 +13,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
+	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
 var _ datasource.DataSourceWithConfigValidators = (*QueuesDataSource)(nil)
@@ -36,6 +37,11 @@ func ListDataSourceSchema(ctx context.Context) schema.Schema {
 			"account_id": schema.StringAttribute{
 				Description: "A Resource identifier.",
 				Optional:    true,
+			},
+			"name": schema.ListAttribute{
+				Description: "Filter queues by exact name. Repeat this parameter to match any of the supplied names.",
+				Optional:    true,
+				ElementType: types.StringType,
 			},
 			"max_items": schema.Int64Attribute{
 				Description: "Max items to fetch, default: 1000",
@@ -168,20 +174,27 @@ func ListDataSourceSchema(ctx context.Context) schema.Schema {
 							Computed: true,
 						},
 						"settings": schema.SingleNestedAttribute{
-							Computed:   true,
-							CustomType: customfield.NewNestedObjectType[QueuesSettingsDataSourceModel](ctx),
+							Description: "Delivery and message retention settings for the queue.",
+							Computed:    true,
+							CustomType:  customfield.NewNestedObjectType[QueuesSettingsDataSourceModel](ctx),
 							Attributes: map[string]schema.Attribute{
-								"delivery_delay": schema.Float64Attribute{
+								"delivery_delay": schema.Int64Attribute{
 									Description: "Number of seconds to delay delivery of all messages to consumers.",
 									Computed:    true,
+									Validators: []validator.Int64{
+										int64validator.Between(0, 86400),
+									},
 								},
 								"delivery_paused": schema.BoolAttribute{
-									Description: "Indicates if message delivery to consumers is currently paused.",
+									Description: "Indicates if this queue will attempt delivery of messages to any attached consumers.",
 									Computed:    true,
 								},
-								"message_retention_period": schema.Float64Attribute{
-									Description: "Number of seconds after which an unconsumed message will be delayed.",
+								"message_retention_period": schema.Int64Attribute{
+									Description: "Number of seconds to retain unconsumed messages before they expire. The maximum is 86400 seconds (24 hours) on the Workers Free plan.",
 									Computed:    true,
+									Validators: []validator.Int64{
+										int64validator.Between(60, 1209600),
+									},
 								},
 							},
 						},

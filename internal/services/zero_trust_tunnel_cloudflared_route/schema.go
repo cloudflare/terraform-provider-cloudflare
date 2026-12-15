@@ -20,7 +20,9 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
 		MarkdownDescription: schemata.Description{
 			Scopes: []string{
+				"Cloudflare One Networks Read",
 				"Cloudflare One Networks Write",
+				"Cloudflare Tunnel Read",
 				"Cloudflare Tunnel Write",
 			},
 		}.String(),

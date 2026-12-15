@@ -18,7 +18,7 @@ type R2BucketModel struct {
 	Location     types.String `tfsdk:"location" json:"location,computed_optional"`
 	StorageClass types.String `tfsdk:"storage_class" json:"storage_class,computed_optional"`
 	CreationDate types.String `tfsdk:"creation_date" json:"creation_date,computed"`
-	Jurisdiction types.String `tfsdk:"jurisdiction" json:"jurisdiction,computed_optional,no_refresh"`
+	Jurisdiction types.String `tfsdk:"jurisdiction" header:"cf-r2-jurisdiction,computed_optional"`
 	ForceDestroy types.Bool   `tfsdk:"force_destroy" json:"-,optional"`
 }
 
