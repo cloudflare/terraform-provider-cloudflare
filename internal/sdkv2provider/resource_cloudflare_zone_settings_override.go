@@ -68,8 +68,9 @@ func configuredZoneSettingKeys(d *schema.ResourceData) []string {
 // universal_ssl is skipped because it has its own endpoint (updateZoneSettingsResponseWithUniversalSSLSettings).
 //
 // A failed read is fatal only for keys in required. The batch endpoint returned whatever subset the
-// caller could see, so a setting the token can't read, or one the API has retired, is logged and
-// skipped rather than failing a resource that never configured it.
+// caller could see, so when the API rejects an unconfigured setting (403, 404, or 400 for one the
+// token can't read or the API has retired), it's logged and skipped. Timeouts, 5xx, and rate limits
+// stay fatal, so a transient failure can't leave a hole in initial_settings.
 func getZoneSettings(ctx context.Context, client *cloudflare.API, zoneID string, keys, required []string) (*cloudflare.ZoneSettingResponse, error) {
 	zoneSettings := &cloudflare.ZoneSettingResponse{Result: make([]cloudflare.ZoneSetting, 0, len(keys))}
 	for _, k := range keys {
@@ -82,7 +83,7 @@ func getZoneSettings(ctx context.Context, client *cloudflare.API, zoneID string,
 		}
 		setting, err := client.GetZoneSetting(ctx, cloudflare.ZoneIdentifier(zoneID), cloudflare.GetZoneSettingParams{Name: name})
 		if err != nil {
-			if contains(required, k) {
+			if contains(required, k) || !isZoneSettingRejected(err) {
 				return nil, errors.Wrap(err, fmt.Sprintf("Error reading setting %q for zone %q", name, zoneID))
 			}
 			tflog.Warn(ctx, fmt.Sprintf("skipping unconfigured setting %q for zone %q: %s", name, zoneID, err))
@@ -91,6 +92,16 @@ func getZoneSettings(ctx context.Context, client *cloudflare.API, zoneID string,
 		zoneSettings.Result = append(zoneSettings.Result, setting)
 	}
 	return zoneSettings, nil
+}
+
+// isZoneSettingRejected reports whether the API refused to return a setting, as opposed to a
+// transient failure that a retry could fix.
+func isZoneSettingRejected(err error) bool {
+	// cloudflare-go returns AuthenticationError for a 403 (and AuthorizationError for a 401).
+	var forbidden *cloudflare.AuthenticationError
+	var notFound *cloudflare.NotFoundError
+	var badRequest *cloudflare.RequestError
+	return errors.As(err, &forbidden) || errors.As(err, &notFound) || errors.As(err, &badRequest)
 }
 
 func resourceCloudflareZoneSettingsOverrideCreate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {

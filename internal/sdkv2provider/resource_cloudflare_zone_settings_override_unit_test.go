@@ -23,6 +23,8 @@ type fakeZoneSettingsAPI struct {
 	requests []string
 	// forbidden settings answer GET with a 403, like a setting the token can't read.
 	forbidden map[string]bool
+	// unavailable settings answer GET with a 503, like a transient failure.
+	unavailable map[string]bool
 	// requires maps a setting to one that must be written first, or its PATCH answers 400.
 	requires map[string]string
 	written  map[string]bool
@@ -51,6 +53,10 @@ func (f *fakeZoneSettingsAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	id := strings.TrimPrefix(r.URL.Path, prefix)
+	if r.Method == http.MethodGet && f.unavailable[id] {
+		f.fail(w, http.StatusServiceUnavailable)
+		return
+	}
 	if r.Method == http.MethodGet && f.forbidden[id] {
 		f.fail(w, http.StatusForbidden)
 		return
@@ -276,5 +282,20 @@ func TestUpdateSingleZoneSettingsStopsWhenNothingProgresses(t *testing.T) {
 	// One pass for both, one retry for the failure, then stop.
 	if len(fake.requests) != 3 {
 		t.Errorf("made %d requests, want 3: %v", len(fake.requests), fake.requests)
+	}
+}
+
+func TestGetZoneSettingsFailsOnTransientErrorForUnconfiguredSettings(t *testing.T) {
+	fake := &fakeZoneSettingsAPI{t: t, unavailable: map[string]bool{"mobile_redirect": true}}
+	srv := httptest.NewServer(fake)
+	t.Cleanup(srv.Close)
+	// No retries, so the 503 comes straight back instead of after cloudflare-go's backoff.
+	client, err := cloudflare.NewWithAPIToken("test-token", cloudflare.BaseURL(srv.URL), cloudflare.UsingRateLimit(1000), cloudflare.UsingRetryPolicy(0, 0, 0))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := getZoneSettings(context.Background(), client, testZoneSettingsZoneID, []string{"brotli", "mobile_redirect"}, []string{"brotli"}); err == nil {
+		t.Error("a 503 on an unconfigured setting should fail the read, not leave a gap in initial_settings")
 	}
 }
