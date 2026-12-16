@@ -13,6 +13,8 @@ import (
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/acctest"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/consts"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/utils"
+	"github.com/hashicorp/hcl/v2"
+	"github.com/hashicorp/hcl/v2/hclsyntax"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
@@ -40,13 +42,15 @@ func getPermissionGroupId(t *testing.T, accountID, label string) string {
 	return res.Result[0].ID
 }
 
-// getResourceGroupId returns the first resource group ID for the account.
-func getResourceGroupId(t *testing.T, accountID string) string {
+// getAccountWideResourceGroup retrieves the resource group ID for the account-wide
+// resource group.
+func getAccountWideResourceGroup(t *testing.T, accountID string) string {
 	t.Helper()
 	ctx := context.Background()
 	client := acctest.SharedClient()
 	res, err := client.IAM.ResourceGroups.List(ctx, iam.ResourceGroupListParams{
 		AccountID: cloudflare.F(accountID),
+		Name:      cloudflare.F("com.cloudflare.api.account." + accountID),
 	})
 	if err != nil {
 		t.Fatalf("Failed to list resource groups: %v", err)
@@ -174,7 +178,7 @@ func TestAccCloudflareUserGroup_WithPolicies(t *testing.T) {
 	resourceName := "cloudflare_user_group." + rnd
 
 	permGroupID := getPermissionGroupId(t, accountID, "admin")
-	resourceGroupID := getResourceGroupId(t, accountID)
+	resourceGroupID := getAccountWideResourceGroup(t, accountID)
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acctest.TestAccPreCheck_AccountID(t) },
@@ -188,7 +192,7 @@ func TestAccCloudflareUserGroup_WithPolicies(t *testing.T) {
 					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("policies"), knownvalue.ListSizeExact(1)),
 					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("policies").AtSliceIndex(0).AtMapKey("access"), knownvalue.StringExact("allow")),
 					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("policies").AtSliceIndex(0).AtMapKey("permission_groups"), knownvalue.ListSizeExact(1)),
-					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("policies").AtSliceIndex(0).AtMapKey("resource_groups"), knownvalue.ListSizeExact(1)),
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("policies").AtSliceIndex(0).AtMapKey("resource_groups"), knownvalue.StringExact(fmt.Sprintf(`[{"id":%q}]`, resourceGroupID))),
 				},
 			},
 			// Idempotency: re-apply is a no-op
@@ -211,6 +215,103 @@ func TestAccCloudflareUserGroup_WithPolicies(t *testing.T) {
 	})
 }
 
+// TestAccCloudflareUserGroup_WithInlineResources verifies that an inline scope
+// survives refresh and import without a pre-existing resource group.
+func TestAccCloudflareUserGroup_WithInlineResources(t *testing.T) {
+	t.Parallel()
+
+	if os.Getenv("TF_ACC") == "" {
+		t.Skip("TF_ACC must be set for acceptance tests")
+	}
+	accountID := os.Getenv("CLOUDFLARE_ACCOUNT_ID")
+	if accountID == "" {
+		t.Skip("CLOUDFLARE_ACCOUNT_ID must be set for acceptance tests")
+	}
+	rnd := utils.GenerateRandomResourceName()
+	resourceName := "cloudflare_user_group." + rnd
+	permGroupID := getPermissionGroupId(t, accountID, "admin_readonly")
+	config := testAccCloudflareUserGroupInlineResourcesConfig(rnd, accountID, permGroupID)
+	policyPath := tfjsonpath.New("policies").AtSliceIndex(0)
+	wantScope := fmt.Sprintf(`[{"scope":{"key":%q,"objects":[{"key":"*"}]}}]`, "com.cloudflare.api.account."+accountID)
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.TestAccPreCheck_AccountID(t) },
+		ProtoV6ProviderFactories: acctest.TestAccProtoV6ProviderFactories,
+		CheckDestroy:             testAccCheckCloudflareUserGroupDestroy,
+		Steps: []resource.TestStep{
+			{
+				Config: config,
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("policies"), knownvalue.ListSizeExact(1)),
+					statecheck.ExpectKnownValue(resourceName, policyPath.AtMapKey("access"), knownvalue.StringExact("allow")),
+					statecheck.ExpectKnownValue(resourceName, policyPath.AtMapKey("permission_groups").AtSliceIndex(0).AtMapKey("id"), knownvalue.StringExact(permGroupID)),
+					statecheck.ExpectKnownValue(resourceName, policyPath.AtMapKey("resource_groups"), knownvalue.StringExact(wantScope)),
+				},
+			},
+			{
+				Config: config,
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				ResourceName:        resourceName,
+				ImportState:         true,
+				ImportStateVerify:   true,
+				ImportStateIdPrefix: accountID + "/",
+			},
+		},
+	})
+}
+
+func TestAccCloudflareUserGroup_WithInlineResources_Granular(t *testing.T) {
+	t.Parallel()
+
+	if os.Getenv("TF_ACC") == "" {
+		t.Skip("TF_ACC must be set for acceptance tests")
+	}
+	accountID := os.Getenv("CLOUDFLARE_ACCOUNT_ID")
+	if accountID == "" {
+		t.Skip("CLOUDFLARE_ACCOUNT_ID must be set for acceptance tests")
+	}
+	rnd := utils.GenerateRandomResourceName()
+	resourceName := "cloudflare_user_group.user_group_inline_resources_granular"
+	permGroupID := getPermissionGroupId(t, accountID, "granular_workers_editor")
+	config := testAccCloudflareUserGroupInlineResourcesGranularConfig(rnd, accountID, permGroupID)
+	policyPath := tfjsonpath.New("policies").AtSliceIndex(0)
+	wantScope := fmt.Sprintf(`[{"scope":{"key":%q,"objects":[{"key":"*"}]}},{"scope":{"key":%q,"objects":[{"key":"*"}]}}]`,
+		"com.cloudflare.edge.worker.script.123", "com.cloudflare.edge.worker.script.456")
+
+	resource.Test(t, resource.TestCase{
+		PreCheck:                 func() { acctest.TestAccPreCheck_AccountID(t) },
+		ProtoV6ProviderFactories: acctest.TestAccProtoV6ProviderFactories,
+		CheckDestroy:             testAccCheckCloudflareUserGroupDestroy,
+		Steps: []resource.TestStep{
+			{
+				Config: config,
+				ConfigStateChecks: []statecheck.StateCheck{
+					statecheck.ExpectKnownValue(resourceName, tfjsonpath.New("policies"), knownvalue.ListSizeExact(1)),
+					statecheck.ExpectKnownValue(resourceName, policyPath.AtMapKey("access"), knownvalue.StringExact("allow")),
+					statecheck.ExpectKnownValue(resourceName, policyPath.AtMapKey("permission_groups").AtSliceIndex(0).AtMapKey("id"), knownvalue.StringExact(permGroupID)),
+					statecheck.ExpectKnownValue(resourceName, policyPath.AtMapKey("resource_groups"), knownvalue.StringExact(wantScope)),
+				},
+			},
+			{
+				Config: config,
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+			{
+				ResourceName:        resourceName,
+				ImportState:         true,
+				ImportStateVerify:   true,
+				ImportStateIdPrefix: accountID + "/",
+			},
+		},
+	})
+}
+
 // TestAccCloudflareUserGroup_UpdatePolicy tests swapping the permission group in a policy.
 // Single permission_group avoids list ordering drift.
 func TestAccCloudflareUserGroup_UpdatePolicy(t *testing.T) {
@@ -225,7 +326,7 @@ func TestAccCloudflareUserGroup_UpdatePolicy(t *testing.T) {
 
 	adminPermGroupID := getPermissionGroupId(t, accountID, "admin")
 	readonlyPermGroupID := getPermissionGroupId(t, accountID, "admin_readonly")
-	resourceGroupID := getResourceGroupId(t, accountID)
+	resourceGroupID := getAccountWideResourceGroup(t, accountID)
 
 	resource.Test(t, resource.TestCase{
 		PreCheck:                 func() { acctest.TestAccPreCheck_AccountID(t) },
@@ -292,12 +393,47 @@ func testAccCloudflareUserGroupWithPoliciesConfig(rnd, accountID, permGroupID, r
 	return acctest.LoadTestCase("usergroupwithpolicies.tf", rnd, accountID, permGroupID, resourceGroupID)
 }
 
+func testAccCloudflareUserGroupInlineResourcesConfig(rnd, accountID, permGroupID string) string {
+	return acctest.LoadTestCase("usergroup_inlineresources.tf", rnd, accountID, permGroupID)
+}
+
+func testAccCloudflareUserGroupInlineResourcesGranularConfig(rnd, accountID, permGroupID string) string {
+	return acctest.LoadTestCase("usergroup_inlineresources_granular.tf", rnd, accountID, permGroupID)
+}
+
 func testAccCloudflareUserGroupPoliciesChangedConfig(rnd, accountID, permGroupID, resourceGroupID string) string {
 	return acctest.LoadTestCase("usergrouppolicieschanged.tf", rnd, accountID, permGroupID, resourceGroupID)
 }
 
 func testAccCloudflareUserGroupInvalidAccessConfig(rnd, accountID string) string {
 	return acctest.LoadTestCase("usergroupinvalidaccess.tf", rnd, accountID)
+}
+
+func TestUserGroupPolicyFixtureResourceLabels(t *testing.T) {
+	const name = "fixture_user_group"
+	configs := map[string]string{
+		"with policies":    testAccCloudflareUserGroupWithPoliciesConfig(name, "account", "pg", "rg"),
+		"inline resources": testAccCloudflareUserGroupInlineResourcesConfig(name, "account", "pg"),
+		"policies changed": testAccCloudflareUserGroupPoliciesChangedConfig(name, "account", "pg", "rg"),
+		"invalid access":   testAccCloudflareUserGroupInvalidAccessConfig(name, "account"),
+	}
+	for fixture, config := range configs {
+		t.Run(fixture, func(t *testing.T) {
+			file, diags := hclsyntax.ParseConfig([]byte(config), "fixture.tf", hcl.InitialPos)
+			if diags.HasErrors() {
+				t.Fatal(diags)
+			}
+			body, diags := file.Body.Content(&hcl.BodySchema{Blocks: []hcl.BlockHeaderSchema{
+				{Type: "resource", LabelNames: []string{"type", "name"}},
+			}})
+			if diags.HasErrors() {
+				t.Fatal(diags)
+			}
+			if len(body.Blocks) != 1 || body.Blocks[0].Labels[0] != "cloudflare_user_group" || body.Blocks[0].Labels[1] != name {
+				t.Fatalf("expected resource cloudflare_user_group.%s in:\n%s", name, config)
+			}
+		})
+	}
 }
 
 // testAccCheckCloudflareUserGroupDestroy verifies the user group is gone from the API

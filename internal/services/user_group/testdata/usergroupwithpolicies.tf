@@ -3,13 +3,13 @@ resource "cloudflare_user_group" "%[1]s" {
   name       = "%[1]s"
   policies = [
     {
-      access            = "allow"
+      access = "allow"
       permission_groups = [
         { id = "%[3]s" }
       ]
-      resource_groups = [
+      resource_groups = jsonencode([
         { id = "%[4]s" }
-      ]
+      ])
     }
   ]
 }

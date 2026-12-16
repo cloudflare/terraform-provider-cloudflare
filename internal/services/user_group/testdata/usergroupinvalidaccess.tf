@@ -7,9 +7,9 @@ resource "cloudflare_user_group" "%[1]s" {
       permission_groups = [
         { id = "00000000000000000000000000000000" }
       ]
-      resource_groups = [
+      resource_groups = jsonencode([
         { id = "00000000000000000000000000000000" }
-      ]
+      ])
     }
   ]
 }

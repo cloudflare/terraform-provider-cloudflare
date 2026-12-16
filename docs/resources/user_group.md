@@ -16,6 +16,8 @@ Accepted Permissions
 
 ## Example Usage
 
+### Reference an existing resource group
+
 ```terraform
 resource "cloudflare_user_group" "example_user_group" {
   account_id = "023e105f4ecef8ad9ca31a8372d0c353"
@@ -27,9 +29,61 @@ resource "cloudflare_user_group" "example_user_group" {
     }, {
       id = "82e64a83756745bbbb1c9c2701bf816b"
     }]
-    resource_groups = [{
+    resource_groups = jsonencode([{
       id = "6d7f2f5f5b1d4a0e9081fdc98d432fd1"
-    }]
+    }])
+  }]
+}
+```
+
+`resource_groups` is a JSON string. The array can contain both inline definitions and references by ID. If upgrading from a provider version that accepts a Terraform list here, wrap that list in `jsonencode(...)`. The provider upgrades existing state automatically.
+
+### Define an inline account-wide resource group
+
+Use the account scope key with an object key of `*` to select all objects within that scope. Inline definitions use `scope` instead of `id`.
+
+```terraform
+resource "cloudflare_user_group" "inline_example" {
+  account_id = var.account_id
+  name       = "Account readers"
+  policies = [{
+    access            = "allow"
+    permission_groups = [{ id = var.account_read_permission_group_id }]
+    resource_groups   = jsonencode([{
+      scope = {
+        key     = "com.cloudflare.api.account.${var.account_id}"
+        objects = [{ key = "*" }]
+      }
+    }])
+  }]
+}
+```
+
+### Scope a policy to specific Workers scripts
+
+Use one inline definition per script. Each wildcard applies only within its script scope, not to all scripts in the account. Use a permission group that supports Workers script scopes.
+
+```terraform
+resource "cloudflare_user_group" "workers_readers" {
+  account_id = var.account_id
+  name       = "Selected Workers readers"
+  policies = [{
+    access            = "allow"
+    permission_groups = [{ id = var.workers_read_permission_group_id }]
+    resource_groups = jsonencode([
+      {
+        scope = {
+          key     = "com.cloudflare.edge.worker.script.${var.first_worker_script_id}"
+          objects = [{ key = "*" }]
+        }
+      },
+      {
+        scope = {
+          key     = "com.cloudflare.edge.worker.script.${var.second_worker_script_id}"
+          objects = [{ key = "*" }]
+        }
+      }
+    ])
   }]
 }
 ```
@@ -60,7 +114,8 @@ Required:
 - `access` (String) Allow or deny operations against the resources.
 Available values: "allow", "deny".
 - `permission_groups` (Attributes List) A set of permission groups that are specified to the policy. (see [below for nested schema](#nestedatt--policies--permission_groups))
-- `resource_groups` (Attributes List) A set of resource groups that are specified to the policy. (see [below for nested schema](#nestedatt--policies--resource_groups))
+
+- `resource_groups` (String) A JSON array of resource group references (`id`) or inline definitions (`scope` with `key` and `objects`).
 
 <a id="nestedatt--policies--permission_groups"></a>
 ### Nested Schema for `policies.permission_groups`
@@ -70,13 +125,6 @@ Required:
 - `id` (String) Permission Group identifier tag.
 
 
-<a id="nestedatt--policies--resource_groups"></a>
-### Nested Schema for `policies.resource_groups`
-
-Required:
-
-- `id` (String) Resource Group identifier tag.
-
 ## Import
 
 Import is supported using the following syntax:
@@ -84,5 +132,3 @@ Import is supported using the following syntax:
 ```shell
 $ terraform import cloudflare_user_group.example '<account_id>/<user_group_id>'
 ```
-
-
