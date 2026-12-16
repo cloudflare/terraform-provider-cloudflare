@@ -19,7 +19,7 @@ var _ resource.ResourceWithConfigValidators = (*UserGroupResource)(nil)
 
 func ResourceSchema(ctx context.Context) schema.Schema {
 	return schema.Schema{
-		Version: 500,
+		Version: 501,
 		MarkdownDescription: schemata.Description{
 			Scopes: []string{
 				"Account Settings Read",
@@ -66,17 +66,10 @@ func ResourceSchema(ctx context.Context) schema.Schema {
 								},
 							},
 						},
-						"resource_groups": schema.ListNestedAttribute{
-							Description: "A set of resource groups that are specified to the policy.",
+						"resource_groups": schema.StringAttribute{
+							Description: "A JSON array of resource group references or inline definitions. Each entry is either an object with an id or an object with a scope (key and objects with keys). Use jsonencode to construct this value.",
 							Required:    true,
-							NestedObject: schema.NestedAttributeObject{
-								Attributes: map[string]schema.Attribute{
-									"id": schema.StringAttribute{
-										Description: "Resource Group identifier tag.",
-										Required:    true,
-									},
-								},
-							},
+							Validators:  []validator.String{resourceGroupsValidator{}},
 						},
 					},
 				},
