@@ -66,7 +66,11 @@ func configuredZoneSettingKeys(d *schema.ResourceData) []string {
 // getZoneSettings reads each setting from GET /zones/{zone_id}/settings/{setting_id}. The Zone
 // Settings Batch endpoint (GET /zones/{zone_id}/settings) reaches end of life on 2027-03-31.
 // universal_ssl is skipped because it has its own endpoint (updateZoneSettingsResponseWithUniversalSSLSettings).
-func getZoneSettings(ctx context.Context, client *cloudflare.API, zoneID string, keys []string) (*cloudflare.ZoneSettingResponse, error) {
+//
+// A failed read is fatal only for keys in required. The batch endpoint returned whatever subset the
+// caller could see, so a setting the token can't read, or one the API has retired, is logged and
+// skipped rather than failing a resource that never configured it.
+func getZoneSettings(ctx context.Context, client *cloudflare.API, zoneID string, keys, required []string) (*cloudflare.ZoneSettingResponse, error) {
 	zoneSettings := &cloudflare.ZoneSettingResponse{Result: make([]cloudflare.ZoneSetting, 0, len(keys))}
 	for _, k := range keys {
 		if k == "universal_ssl" {
@@ -78,7 +82,11 @@ func getZoneSettings(ctx context.Context, client *cloudflare.API, zoneID string,
 		}
 		setting, err := client.GetZoneSetting(ctx, cloudflare.ZoneIdentifier(zoneID), cloudflare.GetZoneSettingParams{Name: name})
 		if err != nil {
-			return nil, errors.Wrap(err, fmt.Sprintf("Error reading setting %q for zone %q", name, zoneID))
+			if contains(required, k) {
+				return nil, errors.Wrap(err, fmt.Sprintf("Error reading setting %q for zone %q", name, zoneID))
+			}
+			tflog.Warn(ctx, fmt.Sprintf("skipping unconfigured setting %q for zone %q: %s", name, zoneID, err))
+			continue
 		}
 		zoneSettings.Result = append(zoneSettings.Result, setting)
 	}
@@ -94,7 +102,7 @@ func resourceCloudflareZoneSettingsOverrideCreate(ctx context.Context, d *schema
 	tflog.Info(ctx, fmt.Sprintf("Creating zone settings resource for zone ID: %s", d.Id()))
 
 	// do extra initial read to get initial_settings before updating
-	zoneSettings, err := getZoneSettings(ctx, client, d.Id(), sortedZoneSettingKeys())
+	zoneSettings, err := getZoneSettings(ctx, client, d.Id(), sortedZoneSettingKeys(), configuredZoneSettingKeys(d))
 	if err != nil {
 		return diag.FromErr(errors.Wrap(err, fmt.Sprintf("Error reading initial settings for zone %q", d.Id())))
 	}
@@ -160,7 +168,7 @@ func resourceCloudflareZoneSettingsOverrideRead(ctx context.Context, d *schema.R
 
 	// Only configured settings end up in state, so only those are read.
 	configuredKeys := configuredZoneSettingKeys(d)
-	zoneSettings, err := getZoneSettings(ctx, client, d.Id(), configuredKeys)
+	zoneSettings, err := getZoneSettings(ctx, client, d.Id(), configuredKeys, configuredKeys)
 	if err != nil {
 		return diag.FromErr(errors.Wrap(err, fmt.Sprintf("Error reading settings for zone %q", d.Id())))
 	}
@@ -297,15 +305,33 @@ func mergeReadOnlyZoneSettings(previous, fetchedKeys, fetchedReadOnly []string) 
 
 // updateSingleZoneSettings writes each setting with PATCH /zones/{zone_id}/settings/{setting_id}, in
 // the order given. universal_ssl must already be removed (updateUniversalSSLSetting).
+//
+// The batch endpoint validated all changes together; one PATCH at a time exposes every intermediate
+// state, so a setting that depends on another (min_tls_version 1.3 needs tls_1_3 on) can be rejected
+// if it's written first. Failed writes are retried after the rest, for as long as each pass makes
+// progress, and the last error is returned once a pass fixes nothing.
 func updateSingleZoneSettings(ctx context.Context, zoneSettings []cloudflare.ZoneSetting, client *cloudflare.API, zoneID string) error {
-	for _, setting := range zoneSettings {
-		_, err := client.UpdateZoneSetting(ctx, cloudflare.ZoneIdentifier(zoneID), cloudflare.UpdateZoneSettingParams{
-			Name:  setting.ID,
-			Value: setting.Value,
-		})
-		if err != nil {
-			return errors.Wrap(err, fmt.Sprintf("Error updating setting %q for zone %q", setting.ID, zoneID))
+	pending := zoneSettings
+	for len(pending) > 0 {
+		var failed []cloudflare.ZoneSetting
+		var lastErr error
+		for _, setting := range pending {
+			_, err := client.UpdateZoneSetting(ctx, cloudflare.ZoneIdentifier(zoneID), cloudflare.UpdateZoneSettingParams{
+				Name:  setting.ID,
+				Value: setting.Value,
+			})
+			if err != nil {
+				failed = append(failed, setting)
+				lastErr = errors.Wrap(err, fmt.Sprintf("Error updating setting %q for zone %q", setting.ID, zoneID))
+			}
 		}
+		if len(failed) == len(pending) {
+			return lastErr
+		}
+		if len(failed) > 0 {
+			tflog.Debug(ctx, fmt.Sprintf("retrying %d zone settings for zone %q after the rest were written", len(failed), zoneID))
+		}
+		pending = failed
 	}
 	return nil
 }

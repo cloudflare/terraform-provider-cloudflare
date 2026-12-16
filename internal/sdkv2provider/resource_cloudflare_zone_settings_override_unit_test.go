@@ -21,6 +21,22 @@ type fakeZoneSettingsAPI struct {
 	t        *testing.T
 	mu       sync.Mutex
 	requests []string
+	// forbidden settings answer GET with a 403, like a setting the token can't read.
+	forbidden map[string]bool
+	// requires maps a setting to one that must be written first, or its PATCH answers 400.
+	requires map[string]string
+	written  map[string]bool
+}
+
+func (f *fakeZoneSettingsAPI) fail(w http.ResponseWriter, status int) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	_ = json.NewEncoder(w).Encode(map[string]interface{}{
+		"success":  false,
+		"errors":   []interface{}{map[string]interface{}{"code": 1000, "message": "rejected"}},
+		"messages": []interface{}{},
+		"result":   nil,
+	})
 }
 
 func (f *fakeZoneSettingsAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -35,6 +51,26 @@ func (f *fakeZoneSettingsAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 	id := strings.TrimPrefix(r.URL.Path, prefix)
+	if r.Method == http.MethodGet && f.forbidden[id] {
+		f.fail(w, http.StatusForbidden)
+		return
+	}
+	if r.Method == http.MethodPatch {
+		f.mu.Lock()
+		dep, ok := f.requires[id]
+		blocked := ok && !f.written[dep]
+		if !blocked {
+			if f.written == nil {
+				f.written = map[string]bool{}
+			}
+			f.written[id] = true
+		}
+		f.mu.Unlock()
+		if blocked {
+			f.fail(w, http.StatusBadRequest)
+			return
+		}
+	}
 	value := interface{}("on")
 	if r.Method == http.MethodPatch {
 		var body struct {
@@ -69,7 +105,7 @@ func newFakeZoneSettingsClient(t *testing.T) (*cloudflare.API, *fakeZoneSettings
 func TestGetZoneSettingsUsesPerSettingEndpoint(t *testing.T) {
 	client, fake := newFakeZoneSettingsClient(t)
 
-	got, err := getZoneSettings(context.Background(), client, testZoneSettingsZoneID, []string{"brotli", "universal_ssl", "zero_rtt", "nel"})
+	got, err := getZoneSettings(context.Background(), client, testZoneSettingsZoneID, []string{"brotli", "universal_ssl", "zero_rtt", "nel"}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -99,7 +135,7 @@ func TestGetZoneSettingsAllKeysAvoidsBatchEndpoint(t *testing.T) {
 	client, fake := newFakeZoneSettingsClient(t)
 
 	keys := sortedZoneSettingKeys()
-	got, err := getZoneSettings(context.Background(), client, testZoneSettingsZoneID, keys)
+	got, err := getZoneSettings(context.Background(), client, testZoneSettingsZoneID, keys, keys)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -186,5 +222,59 @@ func TestMergeReadOnlyZoneSettings(t *testing.T) {
 				t.Errorf("merge = %v, want %v", got, tc.want)
 			}
 		})
+	}
+}
+
+func TestGetZoneSettingsSkipsUnreadableUnconfiguredSettings(t *testing.T) {
+	client, fake := newFakeZoneSettingsClient(t)
+	fake.forbidden = map[string]bool{"mobile_redirect": true}
+
+	got, err := getZoneSettings(context.Background(), client, testZoneSettingsZoneID, []string{"brotli", "mobile_redirect"}, []string{"brotli"})
+	if err != nil {
+		t.Fatalf("an unconfigured setting failed the read: %s", err)
+	}
+	if len(got.Result) != 1 || got.Result[0].ID != "brotli" {
+		t.Errorf("got %v, want only brotli", got.Result)
+	}
+
+	if _, err := getZoneSettings(context.Background(), client, testZoneSettingsZoneID, []string{"mobile_redirect"}, []string{"mobile_redirect"}); err == nil {
+		t.Error("a configured setting that can't be read should fail the read")
+	}
+}
+
+func TestUpdateSingleZoneSettingsRetriesDependentSettings(t *testing.T) {
+	client, fake := newFakeZoneSettingsClient(t)
+	// min_tls_version sorts before tls_1_3 but can't be 1.3 until tls_1_3 is on.
+	fake.requires = map[string]string{"min_tls_version": "tls_1_3"}
+
+	err := updateSingleZoneSettings(context.Background(), []cloudflare.ZoneSetting{
+		{ID: "min_tls_version", Value: "1.3"},
+		{ID: "tls_1_3", Value: "on"},
+	}, client, testZoneSettingsZoneID)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	p := "PATCH /zones/" + testZoneSettingsZoneID + "/settings/"
+	want := []string{p + "min_tls_version", p + "tls_1_3", p + "min_tls_version"}
+	if !reflect.DeepEqual(fake.requests, want) {
+		t.Errorf("requests = %v, want %v", fake.requests, want)
+	}
+}
+
+func TestUpdateSingleZoneSettingsStopsWhenNothingProgresses(t *testing.T) {
+	client, fake := newFakeZoneSettingsClient(t)
+	fake.requires = map[string]string{"min_tls_version": "never_written"}
+
+	err := updateSingleZoneSettings(context.Background(), []cloudflare.ZoneSetting{
+		{ID: "brotli", Value: "on"},
+		{ID: "min_tls_version", Value: "1.3"},
+	}, client, testZoneSettingsZoneID)
+	if err == nil || !strings.Contains(err.Error(), "min_tls_version") {
+		t.Fatalf("err = %v, want an error naming min_tls_version", err)
+	}
+	// One pass for both, one retry for the failure, then stop.
+	if len(fake.requests) != 3 {
+		t.Errorf("made %d requests, want 3: %v", len(fake.requests), fake.requests)
 	}
 }

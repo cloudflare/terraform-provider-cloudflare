@@ -130,7 +130,7 @@ func testAccCheckCloudflareZoneSettings(n string) resource.TestCheckFunc {
 		}
 
 		client := testAccProvider.Meta().(*cloudflare.API)
-		foundZone, err := getZoneSettings(context.Background(), client, rs.Primary.ID, []string{"brotli", "challenge_ttl", "security_level"})
+		foundZone, err := getZoneSettings(context.Background(), client, rs.Primary.ID, []string{"brotli", "challenge_ttl", "security_level"}, []string{"brotli", "challenge_ttl", "security_level"})
 		if err != nil {
 			return err
 		}
@@ -161,7 +161,7 @@ func testAccGetInitialZoneSettings(t *testing.T, zoneID string, settings map[str
 	return func(s *terraform.State) error {
 		client := testAccProvider.Meta().(*cloudflare.API)
 
-		foundZone, err := getZoneSettings(context.Background(), client, zoneID, sortedZoneSettingKeys())
+		foundZone, err := getZoneSettings(context.Background(), client, zoneID, sortedZoneSettingKeys(), nil)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -185,7 +185,7 @@ func testAccCheckInitialZoneSettings(zoneID string, initialSettings map[string]i
 	return func(s *terraform.State) error {
 		client := testAccProvider.Meta().(*cloudflare.API)
 
-		foundZone, err := getZoneSettings(context.Background(), client, zoneID, sortedZoneSettingKeys())
+		foundZone, err := getZoneSettings(context.Background(), client, zoneID, sortedZoneSettingKeys(), nil)
 		if err != nil {
 			return err
 		}
