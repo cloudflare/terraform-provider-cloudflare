@@ -66,8 +66,8 @@ resource "cloudflare_zone_settings_override" "test" {
 
 ### Read-Only
 
-- `id` (String) The ID of this resource.
 - `configured_settings` (List of String) The settings set in configuration as of the last apply. Refresh reads only these.
+- `id` (String) The ID of this resource.
 - `initial_settings` (List of Object) (see [below for nested schema](#nestedatt--initial_settings))
 - `initial_settings_read_at` (String)
 - `readonly_settings` (List of String)

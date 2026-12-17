@@ -350,11 +350,19 @@ func TestExpandOverriddenZoneSettingsRewritesZeroRTTWhenTLS13Changes(t *testing.
 		tls13, zeroRTT string
 		want           []string
 	}{
-		"tls_1_3 changed":   {tls13: "on", zeroRTT: "on", want: []string{"tls_1_3", "0rtt"}},
-		"tls_1_3 unchanged": {tls13: "off", zeroRTT: "on", want: []string{}},
+		"tls_1_3 changed":               {tls13: "on", zeroRTT: "on", want: []string{"tls_1_3", "0rtt"}},
+		"tls_1_3 unchanged":             {tls13: "off", zeroRTT: "on", want: []string{}},
+		"zero_rtt in state, not config": {tls13: "on", want: []string{"tls_1_3"}},
 	} {
 		t.Run(name, func(t *testing.T) {
 			r := resourceCloudflareZoneSettingsOverride()
+			ty := r.CoreConfigSchema().ImpliedType()
+			settings := map[string]cty.Value{"tls_1_3": cty.StringVal(tc.tls13)}
+			raw := map[string]interface{}{"tls_1_3": tc.tls13}
+			if tc.zeroRTT != "" {
+				settings["zero_rtt"] = cty.StringVal(tc.zeroRTT)
+				raw["zero_rtt"] = tc.zeroRTT
+			}
 			state := &terraform.InstanceState{ID: testZoneSettingsZoneID, Attributes: map[string]string{
 				"id":                  testZoneSettingsZoneID,
 				"zone_id":             testZoneSettingsZoneID,
@@ -364,12 +372,19 @@ func TestExpandOverriddenZoneSettingsRewritesZeroRTTWhenTLS13Changes(t *testing.
 			}}
 			cfg := terraform.NewResourceConfigRaw(map[string]interface{}{
 				"zone_id":  testZoneSettingsZoneID,
-				"settings": []interface{}{map[string]interface{}{"tls_1_3": tc.tls13, "zero_rtt": tc.zeroRTT}},
+				"settings": []interface{}{raw},
 			})
 			diff, err := r.Diff(context.Background(), state, cfg, nil)
 			if err != nil {
 				t.Fatal(err)
 			}
+			if diff == nil {
+				diff = &terraform.InstanceDiff{}
+			}
+			diff.RawConfig = objectWith(ty, map[string]cty.Value{
+				"zone_id":  cty.StringVal(testZoneSettingsZoneID),
+				"settings": cty.ListVal([]cty.Value{objectWith(ty.AttributeType("settings").ElementType(), settings)}),
+			})
 			d, err := schema.InternalMap(r.Schema).Data(state, diff)
 			if err != nil {
 				t.Fatal(err)

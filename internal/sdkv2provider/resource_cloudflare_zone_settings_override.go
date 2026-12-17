@@ -490,10 +490,11 @@ func expandOverriddenZoneSettings(d *schema.ResourceData, settingsKey string, re
 
 	keyFormat := fmt.Sprintf("%s.0.%%s", settingsKey)
 
-	// Writing tls_1_3 resets 0-RTT, so a set zero_rtt is written again after it (zero_rtt sorts after
-	// tls_1_3) even when only tls_1_3 changed. Otherwise the next plan shows zero_rtt drift.
-	_, zeroRTTSet := d.GetOk(fmt.Sprintf(keyFormat, "zero_rtt"))
-	rewriteZeroRTT := zeroRTTSet && d.HasChange(fmt.Sprintf(keyFormat, "tls_1_3"))
+	// Writing tls_1_3 resets 0-RTT, so a configured zero_rtt is written again after it (zero_rtt sorts
+	// after tls_1_3) even when only tls_1_3 changed. Otherwise the next plan shows zero_rtt drift.
+	// State can't say whether zero_rtt is configured (see configuredZoneSettingKeysFromConfig).
+	configured, ok := configuredZoneSettingKeysFromConfig(d)
+	rewriteZeroRTT := ok && contains(configured, "zero_rtt") && d.HasChange(fmt.Sprintf(keyFormat, "tls_1_3"))
 
 	for _, k := range sortedZoneSettingKeys() {
 		// we only update if the user set the value non-empty before, and its different from the read value

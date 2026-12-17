@@ -1,3 +1,3 @@
 ```release-note:bug
-resource/cloudflare_zone_settings_override: read and write each setting through `/zones/{zone_id}/settings/{setting_id}` instead of the Zone Settings Batch endpoint, which reaches end of life on 2027-03-31. Refresh reads only the settings in configuration, recorded in the new `configured_settings` attribute at apply; until a resource's next apply, refresh reads every setting
+resource/cloudflare_zone_settings_override: read and write each setting through `/zones/{zone_id}/settings/{setting_id}` instead of the Zone Settings Batch endpoint, which reaches end of life on 2027-03-31. Refresh reads the settings in configuration, recorded in the new `configured_settings` attribute at apply, plus any listed in `readonly_settings`. Until a resource's next apply, refresh reads every setting
 ```
