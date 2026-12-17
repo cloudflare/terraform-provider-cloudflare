@@ -205,9 +205,9 @@ func flattenZoneSettings(ctx context.Context, d *schema.ResourceData, settings [
 		}
 
 		if s.ID == "nel" || s.ID == "aegis" {
-			cfg[s.ID] = []interface{}{s.Value.(map[string]interface{})}
+			cfg[s.ID] = []interface{}{filterZoneSettingObject(ctx, s.ID, s.Value)}
 		} else if s.ID == "security_header" {
-			cfg[s.ID] = []interface{}{s.Value.(map[string]interface{})["strict_transport_security"]}
+			cfg[s.ID] = []interface{}{filterZoneSettingObject(ctx, s.ID, s.Value.(map[string]interface{})["strict_transport_security"])}
 		} else if listValues, ok := s.Value.([]interface{}); ok {
 			cfg[s.ID] = listValues
 		} else if strValue, ok := s.Value.(string); ok {
@@ -222,6 +222,30 @@ func flattenZoneSettings(ctx context.Context, d *schema.ResourceData, settings [
 	tflog.Debug(ctx, fmt.Sprintf("Flattened Cloudflare Zone Settings: %#v", cfg))
 
 	return []map[string]interface{}{cfg}
+}
+
+// filterZoneSettingObject drops fields the API returns for an object-valued setting (nel, aegis,
+// security_header) that the setting's nested schema doesn't define. The API can add fields to these
+// objects at any time (nel now returns success_fraction), and setting an unknown field fails
+// d.Set for the whole settings or initial_settings block.
+func filterZoneSettingObject(ctx context.Context, id string, value interface{}) interface{} {
+	obj, ok := value.(map[string]interface{})
+	if !ok {
+		return value
+	}
+	elem, ok := resourceCloudflareZoneSettingsSchema[id].Elem.(*schema.Resource)
+	if !ok {
+		return value
+	}
+	filtered := make(map[string]interface{}, len(obj))
+	for k, v := range obj {
+		if _, known := elem.Schema[k]; !known {
+			tflog.Debug(ctx, fmt.Sprintf("Ignoring field %q of zone setting %q, not in schema", k, id))
+			continue
+		}
+		filtered[k] = v
+	}
+	return filtered
 }
 
 func settingInSchema(val string) bool {
