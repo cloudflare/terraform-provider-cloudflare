@@ -2,6 +2,7 @@ package sdkv2provider
 
 import (
 	"context"
+	stderrors "errors"
 	"fmt"
 	"log"
 	"reflect"
@@ -177,9 +178,13 @@ func resourceCloudflareZoneSettingsOverrideRead(ctx context.Context, d *schema.R
 
 	d.Set(consts.ZoneIDSchemaKey, d.Id())
 
-	// Only configured settings end up in state, so only those are read.
+	// Only configured settings end up in state, so only those must be read. Settings that were read-only
+	// last time are read too, so one that becomes editable (a plan upgrade) leaves readonly_settings
+	// before the user configures it.
 	configuredKeys := configuredZoneSettingKeys(d)
-	zoneSettings, err := getZoneSettings(ctx, client, d.Id(), configuredKeys, configuredKeys)
+	previousReadOnly := expandInterfaceToStringList(d.Get("readonly_settings"))
+	readKeys := withReadOnlyZoneSettingKeys(configuredKeys, previousReadOnly)
+	zoneSettings, err := getZoneSettings(ctx, client, d.Id(), readKeys, configuredKeys)
 	if err != nil {
 		return diag.FromErr(errors.Wrap(err, fmt.Sprintf("Error reading settings for zone %q", d.Id())))
 	}
@@ -205,7 +210,7 @@ func resourceCloudflareZoneSettingsOverrideRead(ctx context.Context, d *schema.R
 		log.Printf("[WARN] Error setting settings for zone %q: %s", d.Id(), err)
 	}
 
-	readOnly := mergeReadOnlyZoneSettings(expandInterfaceToStringList(d.Get("readonly_settings")), configuredKeys, flattenReadOnlyZoneSettings(ctx, zoneSettings.Result))
+	readOnly := mergeReadOnlyZoneSettings(previousReadOnly, readKeys, flattenReadOnlyZoneSettings(ctx, zoneSettings.Result))
 	if err := d.Set("readonly_settings", readOnly); err != nil {
 		log.Printf("[WARN] Error setting readonly_settings for zone %q: %s", d.Id(), err)
 	}
@@ -298,16 +303,39 @@ func flattenReadOnlyZoneSettings(ctx context.Context, settings []cloudflare.Zone
 	return ids
 }
 
+// readOnlyZoneSettingKey maps a readonly_settings entry (the API's setting ID) to its schema key.
+func readOnlyZoneSettingKey(id string) string {
+	if id == "0rtt" {
+		return "zero_rtt"
+	}
+	return id
+}
+
+// withReadOnlyZoneSettingKeys adds the schema keys of earlier read-only settings to keys, in schema
+// key order.
+func withReadOnlyZoneSettingKeys(keys, readOnly []string) []string {
+	out := make([]string, 0, len(keys)+len(readOnly))
+	for _, k := range sortedZoneSettingKeys() {
+		if contains(keys, k) {
+			out = append(out, k)
+			continue
+		}
+		for _, id := range readOnly {
+			if readOnlyZoneSettingKey(id) == k {
+				out = append(out, k)
+				break
+			}
+		}
+	}
+	return out
+}
+
 // mergeReadOnlyZoneSettings keeps earlier read-only entries for settings that weren't fetched, so the
 // full list Create stores doesn't shrink on every Read, and takes the rest from what was just read.
 func mergeReadOnlyZoneSettings(previous, fetchedKeys, fetchedReadOnly []string) []string {
 	merged := make([]string, 0, len(previous)+len(fetchedReadOnly))
 	for _, id := range previous {
-		key := id
-		if key == "0rtt" {
-			key = "zero_rtt"
-		}
-		if !contains(fetchedKeys, key) {
+		if !contains(fetchedKeys, readOnlyZoneSettingKey(id)) {
 			merged = append(merged, id)
 		}
 	}
@@ -319,32 +347,51 @@ func mergeReadOnlyZoneSettings(previous, fetchedKeys, fetchedReadOnly []string) 
 //
 // The batch endpoint validated all changes together; one PATCH at a time exposes every intermediate
 // state, so a setting that depends on another (min_tls_version 1.3 needs tls_1_3 on) can be rejected
-// if it's written first. Failed writes are retried after the rest, for as long as each pass makes
-// progress, and the last error is returned once a pass fixes nothing.
+// if it's written first. A write the API rejects as invalid (cloudflare.RequestError: 400, 409, 422)
+// is retried after the rest, for as long as each pass writes something. Other errors aren't retried
+// here: cloudflare-go already retries 429 and 5xx, and 401, 403 and 404 won't fix themselves.
+//
+// Unlike the batch endpoint, the writes aren't all-or-nothing, so the error names every setting that
+// failed and says how many others were applied.
 func updateSingleZoneSettings(ctx context.Context, zoneSettings []cloudflare.ZoneSetting, client *cloudflare.API, zoneID string) error {
+	var failures []error
 	pending := zoneSettings
 	for len(pending) > 0 {
-		var failed []cloudflare.ZoneSetting
-		var lastErr error
+		var retry []cloudflare.ZoneSetting
+		var retryErrs []error
+		written := 0
 		for _, setting := range pending {
 			_, err := client.UpdateZoneSetting(ctx, cloudflare.ZoneIdentifier(zoneID), cloudflare.UpdateZoneSettingParams{
 				Name:  setting.ID,
 				Value: setting.Value,
 			})
-			if err != nil {
-				failed = append(failed, setting)
-				lastErr = errors.Wrap(err, fmt.Sprintf("Error updating setting %q for zone %q", setting.ID, zoneID))
+			if err == nil {
+				written++
+				continue
+			}
+			wrapped := errors.Wrap(err, fmt.Sprintf("Error updating setting %q for zone %q", setting.ID, zoneID))
+			var invalid *cloudflare.RequestError
+			if errors.As(err, &invalid) {
+				retry = append(retry, setting)
+				retryErrs = append(retryErrs, wrapped)
+			} else {
+				failures = append(failures, wrapped)
 			}
 		}
-		if len(failed) == len(pending) {
-			return lastErr
+		if written == 0 {
+			failures = append(failures, retryErrs...)
+			break
 		}
-		if len(failed) > 0 {
-			tflog.Debug(ctx, fmt.Sprintf("retrying %d zone settings for zone %q after the rest were written", len(failed), zoneID))
+		if len(retry) > 0 {
+			tflog.Debug(ctx, fmt.Sprintf("retrying %d zone settings for zone %q after the rest were written", len(retry), zoneID))
 		}
-		pending = failed
+		pending = retry
 	}
-	return nil
+	if len(failures) == 0 {
+		return nil
+	}
+	return fmt.Errorf("%d of %d zone settings failed to update for zone %q, and the other %d were applied: %w",
+		len(failures), len(zoneSettings), zoneID, len(zoneSettings)-len(failures), stderrors.Join(failures...))
 }
 
 func updateUniversalSSLSetting(ctx context.Context, zoneSettings []cloudflare.ZoneSetting, client *cloudflare.API, zoneID string) ([]cloudflare.ZoneSetting, error) {
@@ -398,10 +445,15 @@ func expandOverriddenZoneSettings(d *schema.ResourceData, settingsKey string, re
 
 	keyFormat := fmt.Sprintf("%s.0.%%s", settingsKey)
 
+	// Writing tls_1_3 resets 0-RTT, so a set zero_rtt is written again after it (zero_rtt sorts after
+	// tls_1_3) even when only tls_1_3 changed. Otherwise the next plan shows zero_rtt drift.
+	_, zeroRTTSet := d.GetOk(fmt.Sprintf(keyFormat, "zero_rtt"))
+	rewriteZeroRTT := zeroRTTSet && d.HasChange(fmt.Sprintf(keyFormat, "tls_1_3"))
+
 	for _, k := range sortedZoneSettingKeys() {
 		// we only update if the user set the value non-empty before, and its different from the read value
 		// note that if user removes an attribute, we don't do anything
-		if settingValue, ok := d.GetOkExists(fmt.Sprintf(keyFormat, k)); ok && d.HasChange(fmt.Sprintf(keyFormat, k)) {
+		if settingValue, ok := d.GetOkExists(fmt.Sprintf(keyFormat, k)); ok && (d.HasChange(fmt.Sprintf(keyFormat, k)) || (k == "zero_rtt" && rewriteZeroRTT)) {
 			zoneSettingValue, err := expandZoneSetting(d, keyFormat, k, settingValue, readOnlySettings)
 			if err != nil {
 				return zoneSettings, err

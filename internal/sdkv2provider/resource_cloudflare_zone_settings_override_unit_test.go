@@ -11,6 +11,8 @@ import (
 	"testing"
 
 	cloudflare "github.com/cloudflare/cloudflare-go"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 )
 
 const testZoneSettingsZoneID = "023e105f4ecef8ad9ca31a8372d0c353"
@@ -21,7 +23,7 @@ type fakeZoneSettingsAPI struct {
 	t        *testing.T
 	mu       sync.Mutex
 	requests []string
-	// forbidden settings answer GET with a 403, like a setting the token can't read.
+	// forbidden settings answer with a 403, like a setting the token can't read or write.
 	forbidden map[string]bool
 	// unavailable settings answer GET with a 503, like a transient failure.
 	unavailable map[string]bool
@@ -57,7 +59,7 @@ func (f *fakeZoneSettingsAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) 
 		f.fail(w, http.StatusServiceUnavailable)
 		return
 	}
-	if r.Method == http.MethodGet && f.forbidden[id] {
+	if f.forbidden[id] {
 		f.fail(w, http.StatusForbidden)
 		return
 	}
@@ -297,5 +299,87 @@ func TestGetZoneSettingsFailsOnTransientErrorForUnconfiguredSettings(t *testing.
 
 	if _, err := getZoneSettings(context.Background(), client, testZoneSettingsZoneID, []string{"brotli", "mobile_redirect"}, []string{"brotli"}); err == nil {
 		t.Error("a 503 on an unconfigured setting should fail the read, not leave a gap in initial_settings")
+	}
+}
+
+func TestUpdateSingleZoneSettingsDoesNotRetryForbiddenAndReportsEveryFailure(t *testing.T) {
+	client, fake := newFakeZoneSettingsClient(t)
+	fake.forbidden = map[string]bool{"brotli": true}
+	fake.requires = map[string]string{"min_tls_version": "never_written"}
+
+	err := updateSingleZoneSettings(context.Background(), []cloudflare.ZoneSetting{
+		{ID: "brotli", Value: "on"},
+		{ID: "min_tls_version", Value: "1.3"},
+		{ID: "polish", Value: "lossless"},
+	}, client, testZoneSettingsZoneID)
+	if err == nil {
+		t.Fatal("want an error")
+	}
+	for _, want := range []string{`"brotli"`, `"min_tls_version"`, "2 of 3", "the other 1 were applied"} {
+		if !strings.Contains(err.Error(), want) {
+			t.Errorf("error %q doesn't mention %s", err, want)
+		}
+	}
+
+	p := "PATCH /zones/" + testZoneSettingsZoneID + "/settings/"
+	// brotli's 403 isn't retried; min_tls_version's 400 is, once.
+	want := []string{p + "brotli", p + "min_tls_version", p + "polish", p + "min_tls_version"}
+	if !reflect.DeepEqual(fake.requests, want) {
+		t.Errorf("requests = %v, want %v", fake.requests, want)
+	}
+}
+
+func TestWithReadOnlyZoneSettingKeys(t *testing.T) {
+	got := withReadOnlyZoneSettingKeys([]string{"tls_1_3", "brotli"}, []string{"0rtt", "brotli", "not_in_schema"})
+	want := []string{"brotli", "tls_1_3", "zero_rtt"}
+	if !reflect.DeepEqual(got, want) {
+		t.Errorf("got %v, want %v", got, want)
+	}
+}
+
+func TestExpandOverriddenZoneSettingsRewritesZeroRTTWhenTLS13Changes(t *testing.T) {
+	ids := func(settings []cloudflare.ZoneSetting) []string {
+		out := make([]string, 0, len(settings))
+		for _, s := range settings {
+			out = append(out, s.ID)
+		}
+		return out
+	}
+	for name, tc := range map[string]struct {
+		tls13, zeroRTT string
+		want           []string
+	}{
+		"tls_1_3 changed":   {tls13: "on", zeroRTT: "on", want: []string{"tls_1_3", "0rtt"}},
+		"tls_1_3 unchanged": {tls13: "off", zeroRTT: "on", want: []string{}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			r := resourceCloudflareZoneSettingsOverride()
+			state := &terraform.InstanceState{ID: testZoneSettingsZoneID, Attributes: map[string]string{
+				"id":                  testZoneSettingsZoneID,
+				"zone_id":             testZoneSettingsZoneID,
+				"settings.#":          "1",
+				"settings.0.tls_1_3":  "off",
+				"settings.0.zero_rtt": "on",
+			}}
+			cfg := terraform.NewResourceConfigRaw(map[string]interface{}{
+				"zone_id":  testZoneSettingsZoneID,
+				"settings": []interface{}{map[string]interface{}{"tls_1_3": tc.tls13, "zero_rtt": tc.zeroRTT}},
+			})
+			diff, err := r.Diff(context.Background(), state, cfg, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			d, err := schema.InternalMap(r.Schema).Data(state, diff)
+			if err != nil {
+				t.Fatal(err)
+			}
+			got, err := expandOverriddenZoneSettings(d, "settings", nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !reflect.DeepEqual(ids(got), tc.want) {
+				t.Errorf("wrote %v, want %v", ids(got), tc.want)
+			}
+		})
 	}
 }

@@ -130,7 +130,8 @@ func testAccCheckCloudflareZoneSettings(n string) resource.TestCheckFunc {
 		}
 
 		client := testAccProvider.Meta().(*cloudflare.API)
-		foundZone, err := getZoneSettings(context.Background(), client, rs.Primary.ID, []string{"brotli", "challenge_ttl", "security_level"}, []string{"brotli", "challenge_ttl", "security_level"})
+		keys := []string{"brotli", "challenge_ttl", "security_level"}
+		foundZone, err := getZoneSettings(context.Background(), client, rs.Primary.ID, keys, keys)
 		if err != nil {
 			return err
 		}
