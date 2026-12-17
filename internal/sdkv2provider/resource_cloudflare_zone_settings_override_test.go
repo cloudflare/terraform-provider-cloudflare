@@ -85,6 +85,39 @@ func TestAccCloudflareZoneSettingsOverride_RemoveAttributes(t *testing.T) {
 	})
 }
 
+// testAccCheckCloudflareZoneSettingAtAPI reads one setting from the per-setting endpoint and checks its value.
+// For object settings, want lists only the fields to check, so fields the API adds later don't fail the test.
+func testAccCheckCloudflareZoneSettingAtAPI(n, setting string, want interface{}) resource.TestCheckFunc {
+	return func(s *terraform.State) error {
+		rs, ok := s.RootModule().Resources[n]
+		if !ok {
+			return fmt.Errorf("not found: %s", n)
+		}
+		client := testAccProvider.Meta().(*cloudflare.API)
+		got, err := client.GetZoneSetting(context.Background(), cloudflare.ZoneIdentifier(rs.Primary.ID),
+			cloudflare.GetZoneSettingParams{Name: setting})
+		if err != nil {
+			return err
+		}
+		if wantObj, ok := want.(map[string]interface{}); ok {
+			gotObj, ok := got.Value.(map[string]interface{})
+			if !ok {
+				return fmt.Errorf("setting %q at API: got %#v, want an object", setting, got.Value)
+			}
+			for k, v := range wantObj {
+				if !reflect.DeepEqual(gotObj[k], v) {
+					return fmt.Errorf("setting %q at API: %s = %#v, want %#v", setting, k, gotObj[k], v)
+				}
+			}
+			return nil
+		}
+		if !reflect.DeepEqual(got.Value, want) {
+			return fmt.Errorf("setting %q at API: got %#v, want %#v", setting, got.Value, want)
+		}
+		return nil
+	}
+}
+
 func testAccCheckCloudflareZoneSettings(n string) resource.TestCheckFunc {
 	return func(s *terraform.State) error {
 		rs, ok := s.RootModule().Resources[n]
@@ -228,7 +261,7 @@ func TestAccCloudflareZoneSettingsOverride_NEL(t *testing.T) {
 			{
 				Config: testAccCheckCloudflareZoneSettingsOverrideNEL(rnd, zoneID),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckCloudflareZoneSettings(name),
+					testAccCheckCloudflareZoneSettingAtAPI(name, "nel", map[string]interface{}{"enabled": true}),
 					resource.TestCheckResourceAttr(name, "settings.0.nel.0.enabled", "true"),
 				),
 			},
@@ -333,7 +366,7 @@ func TestAccCloudflareZoneSettingsOverride_SpeedBrain(t *testing.T) {
 			{
 				Config: testAccCheckCloudflareZoneSettingsOverrideSpeedBrain(rnd, zoneID),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckCloudflareZoneSettings(name),
+					testAccCheckCloudflareZoneSettingAtAPI(name, "speed_brain", "on"),
 					resource.TestCheckResourceAttr(name, "settings.0.speed_brain", "on"),
 				),
 			},
@@ -363,7 +396,7 @@ func TestAccCloudflareZoneSettingsOverride_ReplaceInsecureJS(t *testing.T) {
 			{
 				Config: testAccCheckCloudflareZoneSettingsOverrideReplaceInsecureJS(rnd, zoneID),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckCloudflareZoneSettings(name),
+					testAccCheckCloudflareZoneSettingAtAPI(name, "replace_insecure_js", "on"),
 					resource.TestCheckResourceAttr(name, "settings.0.replace_insecure_js", "on"),
 				),
 			},
@@ -393,7 +426,7 @@ func TestAccCloudflareZoneSettingsOverride_SSLAutomaticMode(t *testing.T) {
 			{
 				Config: testAccCheckCloudflareZoneSettingsOverrideSSLAutomaticMode(rnd, zoneID),
 				Check: resource.ComposeTestCheckFunc(
-					testAccCheckCloudflareZoneSettings(name),
+					testAccCheckCloudflareZoneSettingAtAPI(name, "ssl_automatic_mode", "auto"),
 					resource.TestCheckResourceAttr(name, "settings.0.ssl_automatic_mode", "auto"),
 				),
 			},
