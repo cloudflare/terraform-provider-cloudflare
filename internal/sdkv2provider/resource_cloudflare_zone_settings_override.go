@@ -11,6 +11,7 @@ import (
 
 	cloudflare "github.com/cloudflare/cloudflare-go"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/consts"
+	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-log/tflog"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
@@ -62,6 +63,44 @@ func configuredZoneSettingKeys(d *schema.ResourceData) []string {
 		}
 	}
 	return keys
+}
+
+// configuredZoneSettingKeysFromConfig returns the setting keys set in the configuration itself. State
+// can't tell these apart: settings is Optional+Computed, and the batch Read stored every setting the
+// API returned. Read never sees the configuration, so Update stores these keys in configured_settings.
+// ok is false when the configuration isn't available.
+func configuredZoneSettingKeysFromConfig(d *schema.ResourceData) (keys []string, ok bool) {
+	cfg := d.GetRawConfig()
+	if cfg.IsNull() || !cfg.IsKnown() {
+		return nil, false
+	}
+	keys = make([]string, 0)
+	settings := cfg.GetAttr("settings")
+	if settings.IsNull() || !settings.IsKnown() || settings.LengthInt() == 0 {
+		return keys, true
+	}
+	block := settings.Index(cty.NumberIntVal(0))
+	for _, k := range sortedZoneSettingKeys() {
+		v := block.GetAttr(k)
+		if v.IsNull() {
+			continue
+		}
+		// An absent nested block (security_header, minify) is an empty list, not null.
+		if v.IsKnown() && (v.Type().IsListType() || v.Type().IsSetType()) && v.LengthInt() == 0 {
+			continue
+		}
+		keys = append(keys, k)
+	}
+	return keys, true
+}
+
+// refreshZoneSettingKeys returns the keys Read must refresh: configured_settings once an apply has
+// stored it, or every key in state before then (resources created or imported by an earlier version).
+func refreshZoneSettingKeys(d *schema.ResourceData) []string {
+	if keys := expandInterfaceToStringList(d.Get("configured_settings")); len(keys) > 0 {
+		return keys
+	}
+	return configuredZoneSettingKeys(d)
 }
 
 // getZoneSettings reads each setting from GET /zones/{zone_id}/settings/{setting_id}. The Zone
@@ -181,7 +220,7 @@ func resourceCloudflareZoneSettingsOverrideRead(ctx context.Context, d *schema.R
 	// Only configured settings end up in state, so only those must be read. Settings that were read-only
 	// last time are read too, so one that becomes editable (a plan upgrade) leaves readonly_settings
 	// before the user configures it.
-	configuredKeys := configuredZoneSettingKeys(d)
+	configuredKeys := refreshZoneSettingKeys(d)
 	previousReadOnly := expandInterfaceToStringList(d.Get("readonly_settings"))
 	readKeys := withReadOnlyZoneSettingKeys(configuredKeys, previousReadOnly)
 	zoneSettings, err := getZoneSettings(ctx, client, d.Id(), readKeys, configuredKeys)
@@ -418,6 +457,12 @@ func updateUniversalSSLSetting(ctx context.Context, zoneSettings []cloudflare.Zo
 
 func resourceCloudflareZoneSettingsOverrideUpdate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
 	client := meta.(*cloudflare.API)
+
+	if keys, ok := configuredZoneSettingKeysFromConfig(d); ok {
+		if err := d.Set("configured_settings", keys); err != nil {
+			return diag.FromErr(err)
+		}
+	}
 
 	if cfg, ok := d.GetOkExists("settings"); ok && cfg != nil && len(cfg.([]interface{})) > 0 {
 		readOnlySettings := expandInterfaceToStringList(d.Get("readonly_settings"))

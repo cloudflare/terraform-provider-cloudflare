@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	cloudflare "github.com/cloudflare/cloudflare-go"
+	"github.com/hashicorp/go-cty/cty"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 )
@@ -381,5 +382,66 @@ func TestExpandOverriddenZoneSettingsRewritesZeroRTTWhenTLS13Changes(t *testing.
 				t.Errorf("wrote %v, want %v", ids(got), tc.want)
 			}
 		})
+	}
+}
+
+// objectWith builds a value of an object type with the given attributes, and null (or, for lists
+// and sets, empty, the way Terraform sends an absent block) for the rest.
+func objectWith(ty cty.Type, vals map[string]cty.Value) cty.Value {
+	attrs := make(map[string]cty.Value, len(ty.AttributeTypes()))
+	for name, at := range ty.AttributeTypes() {
+		switch {
+		case vals[name] != cty.NilVal:
+			attrs[name] = vals[name]
+		case at.IsListType():
+			attrs[name] = cty.ListValEmpty(at.ElementType())
+		case at.IsSetType():
+			attrs[name] = cty.SetValEmpty(at.ElementType())
+		default:
+			attrs[name] = cty.NullVal(at)
+		}
+	}
+	return cty.ObjectVal(attrs)
+}
+
+func TestConfiguredZoneSettingKeysFromConfig(t *testing.T) {
+	r := resourceCloudflareZoneSettingsOverride()
+	ty := r.CoreConfigSchema().ImpliedType()
+	settingsTy := ty.AttributeType("settings").ElementType()
+
+	state := &terraform.InstanceState{ID: testZoneSettingsZoneID, Attributes: map[string]string{"id": testZoneSettingsZoneID, "zone_id": testZoneSettingsZoneID}}
+	diff := &terraform.InstanceDiff{RawConfig: objectWith(ty, map[string]cty.Value{
+		"zone_id": cty.StringVal(testZoneSettingsZoneID),
+		"settings": cty.ListVal([]cty.Value{objectWith(settingsTy, map[string]cty.Value{
+			"tls_1_3":  cty.StringVal("on"),
+			"zero_rtt": cty.StringVal("on"),
+		})}),
+	})}
+	d, err := schema.InternalMap(r.Schema).Data(state, diff)
+	if err != nil {
+		t.Fatal(err)
+	}
+	keys, ok := configuredZoneSettingKeysFromConfig(d)
+	if !ok || !reflect.DeepEqual(keys, []string{"tls_1_3", "zero_rtt"}) {
+		t.Errorf("got %v, %v; want [tls_1_3 zero_rtt], true (absent blocks like security_header don't count)", keys, ok)
+	}
+
+	if _, ok := configuredZoneSettingKeysFromConfig(r.Data(state)); ok {
+		t.Error("without a configuration (Read), ok should be false")
+	}
+}
+
+func TestRefreshZoneSettingKeysPrefersConfiguredSettings(t *testing.T) {
+	r := resourceCloudflareZoneSettingsOverride()
+	d := r.Data(&terraform.InstanceState{ID: testZoneSettingsZoneID, Attributes: map[string]string{
+		"id":                    testZoneSettingsZoneID,
+		"settings.#":            "1",
+		"settings.0.brotli":     "on",
+		"settings.0.tls_1_3":    "on",
+		"configured_settings.#": "1",
+		"configured_settings.0": "tls_1_3",
+	}})
+	if got := refreshZoneSettingKeys(d); !reflect.DeepEqual(got, []string{"tls_1_3"}) {
+		t.Errorf("got %v, want [tls_1_3]", got)
 	}
 }
