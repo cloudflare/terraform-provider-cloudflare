@@ -31,7 +31,7 @@ type customCertHostnameServer struct {
 	t        *testing.T
 	mu       sync.Mutex
 	exists   bool
-	metadata map[string]string
+	metadata map[string]any
 	uploads  int
 	patches  []map[string]any
 }
@@ -47,13 +47,13 @@ func (s *customCertHostnameServer) ServeHTTP(w http.ResponseWriter, r *http.Requ
 		body := s.decode(r)
 		s.recordUpload(body)
 		s.exists = true
-		s.metadata = stringMap(body["custom_metadata"])
+		s.metadata = metadataMap(body["custom_metadata"])
 	case r.Method == http.MethodPatch && r.URL.Path == base+"/"+customCertHostnameID:
 		body := s.decode(r)
 		s.patches = append(s.patches, body)
 		s.recordUpload(body)
 		if _, ok := body["custom_metadata"]; ok {
-			s.metadata = stringMap(body["custom_metadata"])
+			s.metadata = metadataMap(body["custom_metadata"])
 		}
 	case r.Method == http.MethodGet && r.URL.Path == base+"/"+customCertHostnameID:
 		if !s.exists {
@@ -149,14 +149,14 @@ func (s *customCertHostnameServer) response() string {
 }`, customCertHostnameID, customCertPackID, metadata, customCertHostnameID)
 }
 
-func stringMap(v any) map[string]string {
+func metadataMap(v any) map[string]any {
 	m, _ := v.(map[string]any)
 	if m == nil {
 		return nil
 	}
-	out := map[string]string{}
+	out := make(map[string]any, len(m))
 	for k, val := range m {
-		out[k], _ = val.(string)
+		out[k] = val
 	}
 	return out
 }
@@ -275,6 +275,78 @@ func TestCustomHostnameCustomCertificateNoDrift(t *testing.T) {
 			defer srv.mu.Unlock()
 			if srv.uploads != 2 {
 				return fmt.Errorf("certificate uploaded %d times, want 2", srv.uploads)
+			}
+			return nil
+		},
+	})
+}
+
+// TestCustomHostnameCustomMetadataKeyRemoval covers GitHub #7538: removing a
+// key from custom_metadata without changing ssl must send the full desired
+// custom_metadata map (not an RFC 7396 null tombstone) so sibling keys are not
+// wiped by Cloudflare's full-map replacement PATCH semantics.
+func TestCustomHostnameCustomMetadataKeyRemoval(t *testing.T) {
+	srv := &customCertHostnameServer{t: t}
+	server := httptest.NewServer(srv)
+	defer server.Close()
+	t.Setenv("CLOUDFLARE_BASE_URL", server.URL)
+	t.Setenv("CLOUDFLARE_API_TOKEN", strings.Repeat("x", 40))
+	t.Setenv("CLOUDFLARE_API_KEY", "")
+	t.Setenv("CLOUDFLARE_EMAIL", "")
+
+	name := "cloudflare_custom_hostname.test"
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: acctest.TestAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: customCertHostnameConfig("", `custom_metadata = { provisioned_by = "terraform", target = "app", extra_key = "remove-me" }`),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(name, "custom_metadata.provisioned_by", "terraform"),
+					resource.TestCheckResourceAttr(name, "custom_metadata.target", "app"),
+					resource.TestCheckResourceAttr(name, "custom_metadata.extra_key", "remove-me"),
+				),
+			},
+			{
+				Config: customCertHostnameConfig("", `custom_metadata = { provisioned_by = "terraform", target = "app" }`),
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr(name, "custom_metadata.provisioned_by", "terraform"),
+					resource.TestCheckResourceAttr(name, "custom_metadata.target", "app"),
+					resource.TestCheckNoResourceAttr(name, "custom_metadata.extra_key"),
+					func(*terraform.State) error {
+						srv.mu.Lock()
+						defer srv.mu.Unlock()
+						if len(srv.patches) != 1 {
+							return fmt.Errorf("got %d PATCH requests, want 1", len(srv.patches))
+						}
+						if ssl, ok := srv.patches[0]["ssl"]; ok {
+							return fmt.Errorf("PATCH for metadata key removal re-sent ssl: %v", ssl)
+						}
+						cm, ok := srv.patches[0]["custom_metadata"].(map[string]any)
+						if !ok {
+							return fmt.Errorf("PATCH did not include custom_metadata object: %v", srv.patches[0])
+						}
+						if _, hasNullKey := cm["extra_key"]; hasNullKey {
+							return fmt.Errorf("PATCH sent null tombstone for removed key: %v", cm)
+						}
+						if cm["provisioned_by"] != "terraform" || cm["target"] != "app" || len(cm) != 2 {
+							return fmt.Errorf("PATCH custom_metadata = %v, want {provisioned_by:terraform target:app}", cm)
+						}
+						return nil
+					},
+				),
+			},
+			{
+				Config: customCertHostnameConfig("", `custom_metadata = { provisioned_by = "terraform", target = "app" }`),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{plancheck.ExpectEmptyPlan()},
+				},
+			},
+		},
+		CheckDestroy: func(*terraform.State) error {
+			srv.mu.Lock()
+			defer srv.mu.Unlock()
+			if srv.uploads != 1 {
+				return fmt.Errorf("certificate uploaded %d times, want 1", srv.uploads)
 			}
 			return nil
 		},
