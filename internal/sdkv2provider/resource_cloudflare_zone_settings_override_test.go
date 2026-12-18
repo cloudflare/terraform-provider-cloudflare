@@ -257,9 +257,18 @@ func TestAccCloudflareZoneSettingsOverride_NEL(t *testing.T) {
 	resource.Test(t, resource.TestCase{
 		PreCheck:          func() { testAccPreCheck(t) },
 		ProviderFactories: providerFactories,
+		// Toggle the value so the test fails if nel is never written: a single step passes whenever the
+		// zone already has the configured value.
 		Steps: []resource.TestStep{
 			{
-				Config: testAccCheckCloudflareZoneSettingsOverrideNEL(rnd, zoneID),
+				Config: testAccCheckCloudflareZoneSettingsOverrideNEL(rnd, zoneID, false),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckCloudflareZoneSettingAtAPI(name, "nel", map[string]interface{}{"enabled": false}),
+					resource.TestCheckResourceAttr(name, "settings.0.nel.0.enabled", "false"),
+				),
+			},
+			{
+				Config: testAccCheckCloudflareZoneSettingsOverrideNEL(rnd, zoneID, true),
 				Check: resource.ComposeTestCheckFunc(
 					testAccCheckCloudflareZoneSettingAtAPI(name, "nel", map[string]interface{}{"enabled": true}),
 					resource.TestCheckResourceAttr(name, "settings.0.nel.0.enabled", "true"),
@@ -269,16 +278,16 @@ func TestAccCloudflareZoneSettingsOverride_NEL(t *testing.T) {
 	})
 }
 
-func testAccCheckCloudflareZoneSettingsOverrideNEL(rnd, zoneID string) string {
+func testAccCheckCloudflareZoneSettingsOverrideNEL(rnd, zoneID string, enabled bool) string {
 	return fmt.Sprintf(`
 resource "cloudflare_zone_settings_override" "%[1]s" {
   zone_id = "%[2]s"
   settings {
     nel {
-      enabled = true
-	}
+      enabled = %[3]t
+    }
   }
-}`, rnd, zoneID)
+}`, rnd, zoneID, enabled)
 }
 
 func TestAccCloudflareZoneSettingsOverride_Aegis(t *testing.T) {

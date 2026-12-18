@@ -1,0 +1,3 @@
+```release-note:bug
+resource/cloudflare_zone_settings_override: `nel` is now written to the zone on create, update and destroy; previously changes to it were silently ignored
+```
