@@ -43,7 +43,7 @@ func (m CustomHostnameModel) MarshalJSONForUpdate(state CustomHostnameModel) (da
 		// For SSL updates, use full marshaling instead of patch to include all required fields
 		return apijson.MarshalRoot(m)
 	}
-	return apijson.MarshalForPatch(m, state)
+	return marshalForPatch(m, state)
 }
 
 type CustomHostnameSSLModel struct {
