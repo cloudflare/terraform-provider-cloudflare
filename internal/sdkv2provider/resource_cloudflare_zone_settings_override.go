@@ -331,6 +331,10 @@ func resourceCloudflareZoneSettingsOverrideUpdate(ctx context.Context, d *schema
 			return diag.FromErr(err)
 		}
 
+		if err = recordInitialUniversalSSLSetting(ctx, d, client); err != nil {
+			return diag.FromErr(err)
+		}
+
 		if zoneSettings, err = updateUniversalSSLSetting(ctx, zoneSettings, client, d.Id()); err != nil {
 			return diag.FromErr(err)
 		}
@@ -346,6 +350,40 @@ func resourceCloudflareZoneSettingsOverrideUpdate(ctx context.Context, d *schema
 	}
 
 	return resourceCloudflareZoneSettingsOverrideRead(ctx, d, meta)
+}
+
+// recordInitialUniversalSSLSetting saves the zone's current Universal SSL value in initial_settings
+// when universal_ssl is first added to the config after create, so Delete can restore it. Create
+// reads Universal SSL only when the config sets it at create time, so without this the initial value
+// stays empty and Delete skips the revert.
+func recordInitialUniversalSSLSetting(ctx context.Context, d *schema.ResourceData, client *cloudflare.API) error {
+	if _, ok := d.GetOk("settings.0.universal_ssl"); !ok || !d.HasChange("settings.0.universal_ssl") {
+		return nil
+	}
+	if d.Get("initial_settings.0.universal_ssl").(string) != "" {
+		return nil
+	}
+
+	ussl, err := client.UniversalSSLSettingDetails(ctx, d.Id())
+	if err != nil {
+		return errors.Wrap(err, fmt.Sprintf("Error reading initial Universal SSL settings for zone %q", d.Id()))
+	}
+
+	// d.Set takes only top-level keys, so copy the existing initial_settings block and set it whole.
+	initial := map[string]interface{}{}
+	if list, ok := d.Get("initial_settings").([]interface{}); ok && len(list) > 0 {
+		if m, ok := list[0].(map[string]interface{}); ok {
+			for k, v := range m {
+				initial[k] = v
+			}
+		}
+	}
+	initial["universal_ssl"] = stringFromBool(ussl.Enabled)
+
+	if err := d.Set("initial_settings", []interface{}{initial}); err != nil {
+		return errors.Wrap(err, fmt.Sprintf("Error saving initial Universal SSL setting for zone %q", d.Id()))
+	}
+	return nil
 }
 
 func expandOverriddenZoneSettings(d *schema.ResourceData, settingsKey string, readOnlySettings []string) ([]cloudflare.ZoneSetting, error) {
