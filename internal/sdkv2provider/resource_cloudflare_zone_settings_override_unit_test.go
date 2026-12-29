@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"reflect"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -31,6 +32,8 @@ type fakeZoneSettingsAPI struct {
 	// requires maps a setting to one that must be written first, or its PATCH answers 400.
 	requires map[string]string
 	written  map[string]bool
+	// values overrides the "on" that GET returns for a setting.
+	values map[string]interface{}
 }
 
 func (f *fakeZoneSettingsAPI) fail(w http.ResponseWriter, status int) {
@@ -48,6 +51,15 @@ func (f *fakeZoneSettingsAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) 
 	f.mu.Lock()
 	f.requests = append(f.requests, r.Method+" "+r.URL.Path)
 	f.mu.Unlock()
+
+	if r.Method == http.MethodGet && r.URL.Path == "/zones/"+testZoneSettingsZoneID {
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]interface{}{
+			"success": true,
+			"result":  map[string]interface{}{"id": testZoneSettingsZoneID, "status": "active", "type": "full"},
+		})
+		return
+	}
 
 	prefix := "/zones/" + testZoneSettingsZoneID + "/settings/"
 	if !strings.HasPrefix(r.URL.Path, prefix) {
@@ -81,6 +93,9 @@ func (f *fakeZoneSettingsAPI) ServeHTTP(w http.ResponseWriter, r *http.Request) 
 		}
 	}
 	value := interface{}("on")
+	if v, ok := f.values[id]; ok {
+		value = v
+	}
 	if r.Method == http.MethodPatch {
 		var body struct {
 			Value interface{} `json:"value"`
@@ -446,17 +461,160 @@ func TestConfiguredZoneSettingKeysFromConfig(t *testing.T) {
 	}
 }
 
-func TestRefreshZoneSettingKeysPrefersConfiguredSettings(t *testing.T) {
-	r := resourceCloudflareZoneSettingsOverride()
-	d := r.Data(&terraform.InstanceState{ID: testZoneSettingsZoneID, Attributes: map[string]string{
+// zoneSettingsState builds resource data from state alone, the way Read and Delete see it.
+func zoneSettingsState(configured []string, settings, initial map[string]string) *schema.ResourceData {
+	attrs := map[string]string{
 		"id":                    testZoneSettingsZoneID,
+		"zone_id":               testZoneSettingsZoneID,
 		"settings.#":            "1",
-		"settings.0.brotli":     "on",
-		"settings.0.tls_1_3":    "on",
-		"configured_settings.#": "1",
-		"configured_settings.0": "tls_1_3",
-	}})
-	if got := refreshZoneSettingKeys(d); !reflect.DeepEqual(got, []string{"tls_1_3"}) {
-		t.Errorf("got %v, want [tls_1_3]", got)
+		"initial_settings.#":    "1",
+		"configured_settings.#": strconv.Itoa(len(configured)),
+	}
+	for i, k := range configured {
+		attrs["configured_settings."+strconv.Itoa(i)] = k
+	}
+	for k, v := range settings {
+		attrs["settings.0."+k] = v
+	}
+	for k, v := range initial {
+		attrs["initial_settings.0."+k] = v
+	}
+	return resourceCloudflareZoneSettingsOverride().Data(&terraform.InstanceState{ID: testZoneSettingsZoneID, Attributes: attrs})
+}
+
+// Read stores a setting it doesn't fetch as "" or 0, which must not happen to values used later.
+func TestZoneSettingsReadKeepsValuesNeededLater(t *testing.T) {
+	for name, tc := range map[string]struct {
+		configured        []string
+		settings, initial map[string]string
+		api               map[string]interface{}
+		key               string
+		want              interface{}
+	}{
+		"setting removed from config that destroy must revert": {
+			configured: []string{"ssl"},
+			settings:   map[string]string{"brotli": "on", "ssl": "full"},
+			initial:    map[string]string{"brotli": "off", "ssl": "full"},
+			api:        map[string]interface{}{"brotli": "on", "ssl": "full"},
+			key:        "brotli",
+			want:       "on",
+		},
+		"browser_cache_ttl, so a change to 0 shows a diff": {
+			configured: []string{"ssl"},
+			settings:   map[string]string{"browser_cache_ttl": "0", "ssl": "full"},
+			initial:    map[string]string{"browser_cache_ttl": "14400", "ssl": "full"},
+			api:        map[string]interface{}{"browser_cache_ttl": 14400, "ssl": "full"},
+			key:        "browser_cache_ttl",
+			want:       14400,
+		},
+		"polish enabled outside Terraform, so webp is written": {
+			configured: []string{"webp"},
+			settings:   map[string]string{"polish": "", "webp": "on"},
+			initial:    map[string]string{"polish": "off", "webp": "on"},
+			api:        map[string]interface{}{"browser_cache_ttl": 14400, "polish": "lossless", "webp": "on"},
+			key:        "polish",
+			want:       "lossless",
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			client, fake := newFakeZoneSettingsClient(t)
+			fake.values = tc.api
+			d := zoneSettingsState(tc.configured, tc.settings, tc.initial)
+			if diags := resourceCloudflareZoneSettingsOverrideRead(context.Background(), d, client); diags.HasError() {
+				t.Fatal(diags)
+			}
+			// Check the state Terraform saves: d itself still falls back to the previous state for omitted keys.
+			saved := resourceCloudflareZoneSettingsOverride().Data(d.State())
+			if got := saved.Get("settings.0." + tc.key); got != tc.want {
+				t.Errorf("%s = %#v after Read, want %#v", tc.key, got, tc.want)
+			}
+		})
+	}
+}
+
+// Without configured_settings, state can't say which settings are configured, so none are required.
+func TestZoneSettingsReadToleratesUnreadableSettingWithoutConfiguredSettings(t *testing.T) {
+	client, fake := newFakeZoneSettingsClient(t)
+	fake.forbidden = map[string]bool{"waf": true}
+	d := zoneSettingsState(nil, map[string]string{"brotli": "on", "waf": "on"}, nil)
+	if diags := resourceCloudflareZoneSettingsOverrideRead(context.Background(), d, client); diags.HasError() {
+		t.Errorf("an unreadable setting failed the refresh: %v", diags)
+	}
+}
+
+func TestExpandRevertibleZoneSettings(t *testing.T) {
+	for name, tc := range map[string]struct {
+		configured, readOnly, want []string
+		settings, initial          map[string]string
+	}{
+		"restores configured zero_rtt after tls_1_3": {
+			configured: []string{"tls_1_3", "zero_rtt"},
+			settings:   map[string]string{"tls_1_3": "on", "zero_rtt": "on"},
+			initial:    map[string]string{"tls_1_3": "zrt", "zero_rtt": "on"},
+			want:       []string{"tls_1_3", "0rtt"},
+		},
+		"leaves unconfigured zero_rtt alone": {
+			configured: []string{"tls_1_3"},
+			settings:   map[string]string{"tls_1_3": "on", "zero_rtt": "on"},
+			initial:    map[string]string{"tls_1_3": "zrt", "zero_rtt": "on"},
+			want:       []string{"tls_1_3"},
+		},
+		"doesn't rewrite a read-only zero_rtt": {
+			configured: []string{"tls_1_3", "zero_rtt"},
+			readOnly:   []string{"0rtt"},
+			settings:   map[string]string{"tls_1_3": "on", "zero_rtt": "on"},
+			initial:    map[string]string{"tls_1_3": "zrt", "zero_rtt": "on"},
+			want:       []string{"tls_1_3"},
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			got, err := expandRevertibleZoneSettings(zoneSettingsState(tc.configured, tc.settings, tc.initial), tc.readOnly)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var ids []string
+			for _, s := range got {
+				ids = append(ids, s.ID)
+			}
+			if !reflect.DeepEqual(ids, tc.want) {
+				t.Errorf("reverted %v, want %v", ids, tc.want)
+			}
+		})
+	}
+}
+
+func TestRefreshZoneSettingKeys(t *testing.T) {
+	for name, tc := range map[string]struct {
+		configured, wantKeys, wantRequired []string
+		settings, initial                  map[string]string
+	}{
+		"skips unconfigured settings at their initial value": {
+			configured:   []string{"tls_1_3"},
+			settings:     map[string]string{"brotli": "on", "tls_1_3": "on"},
+			initial:      map[string]string{"brotli": "on", "tls_1_3": "on"},
+			wantKeys:     []string{"browser_cache_ttl", "tls_1_3"},
+			wantRequired: []string{"tls_1_3"},
+		},
+		"doesn't require a removed setting that still needs reverting": {
+			configured:   []string{"ssl"},
+			settings:     map[string]string{"brotli": "on", "ssl": "full"},
+			initial:      map[string]string{"brotli": "off", "ssl": "full"},
+			wantKeys:     []string{"brotli", "browser_cache_ttl", "ssl"},
+			wantRequired: []string{"ssl"},
+		},
+		"reads all of state, requiring none, without configured_settings": {
+			settings: map[string]string{"brotli": "on", "tls_1_3": "on"},
+			wantKeys: []string{"brotli", "tls_1_3"},
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			keys, required := refreshZoneSettingKeys(zoneSettingsState(tc.configured, tc.settings, tc.initial))
+			if !reflect.DeepEqual(keys, tc.wantKeys) {
+				t.Errorf("keys = %v, want %v", keys, tc.wantKeys)
+			}
+			if !reflect.DeepEqual(required, tc.wantRequired) {
+				t.Errorf("required = %v, want %v", required, tc.wantRequired)
+			}
+		})
 	}
 }

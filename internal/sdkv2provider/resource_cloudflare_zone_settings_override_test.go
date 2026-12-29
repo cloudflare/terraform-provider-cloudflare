@@ -85,6 +85,71 @@ func TestAccCloudflareZoneSettingsOverride_RemoveAttributes(t *testing.T) {
 	})
 }
 
+// Removing one setting while changing another runs Update with a smaller configured_settings. Destroy must
+// still revert the removed setting.
+func TestAccCloudflareZoneSettingsOverride_RemoveOneAttribute(t *testing.T) {
+	zoneID := os.Getenv("CLOUDFLARE_ZONE_ID")
+	rnd := generateRandomResourceName()
+	name := "cloudflare_zone_settings_override." + rnd
+
+	initialSettings := make(map[string]interface{})
+	resource.Test(t, resource.TestCase{
+		PreCheck:          func() { testAccPreCheck(t) },
+		ProviderFactories: providerFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: testAccCheckCloudflareZoneSettingsOverrideConfigEmpty(rnd, zoneID),
+				Check: resource.ComposeTestCheckFunc(
+					testAccGetInitialZoneSettings(t, zoneID, initialSettings),
+					func(*terraform.State) error {
+						if initialSettings["challenge_ttl"] == float64(2700) {
+							return fmt.Errorf("challenge_ttl is already 2700, so this test can't tell whether destroy reverts it")
+						}
+						return nil
+					},
+				),
+			},
+			{
+				Config: testAccCheckCloudflareZoneSettingsOverrideConfigTwo(rnd, zoneID),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckCloudflareZoneSettingAtAPI(name, "challenge_ttl", float64(2700)),
+					testAccCheckCloudflareZoneSettingAtAPI(name, "security_level", "high"),
+				),
+			},
+			{
+				Config: testAccCheckCloudflareZoneSettingsOverrideConfigOne(rnd, zoneID),
+				Check: resource.ComposeTestCheckFunc(
+					testAccCheckCloudflareZoneSettingAtAPI(name, "security_level", "low"),
+					resource.TestCheckResourceAttr(name, "configured_settings.#", "1"),
+					resource.TestCheckResourceAttr(name, "settings.0.challenge_ttl", "2700"),
+				),
+			},
+		},
+		CheckDestroy: testAccCheckInitialZoneSettings(zoneID, initialSettings),
+	})
+}
+
+func testAccCheckCloudflareZoneSettingsOverrideConfigTwo(rnd, zoneID string) string {
+	return fmt.Sprintf(`
+resource "cloudflare_zone_settings_override" "%[1]s" {
+	zone_id = "%[2]s"
+	settings {
+		challenge_ttl = 2700
+		security_level = "high"
+	}
+}`, rnd, zoneID)
+}
+
+func testAccCheckCloudflareZoneSettingsOverrideConfigOne(rnd, zoneID string) string {
+	return fmt.Sprintf(`
+resource "cloudflare_zone_settings_override" "%[1]s" {
+	zone_id = "%[2]s"
+	settings {
+		security_level = "low"
+	}
+}`, rnd, zoneID)
+}
+
 // testAccCheckCloudflareZoneSettingAtAPI reads one setting from the per-setting endpoint and checks its value.
 // For object settings, want lists only the fields to check, so fields the API adds later don't fail the test.
 func testAccCheckCloudflareZoneSettingAtAPI(n, setting string, want interface{}) resource.TestCheckFunc {

@@ -94,13 +94,36 @@ func configuredZoneSettingKeysFromConfig(d *schema.ResourceData) (keys []string,
 	return keys, true
 }
 
-// refreshZoneSettingKeys returns the keys Read must refresh: configured_settings once an apply has
-// stored it, or every key in state before then (resources created or imported by an earlier version).
-func refreshZoneSettingKeys(d *schema.ResourceData) []string {
-	if keys := expandInterfaceToStringList(d.Get("configured_settings")); len(keys) > 0 {
-		return keys
+// refreshZoneSettingKeys returns the keys Read fetches, and the subset that must be readable.
+//
+// Read stores a setting it doesn't fetch as "" or 0, so besides configured_settings it fetches those
+// whose real value is needed later:
+//   - settings that still need reverting on destroy, even if they've left the configuration
+//   - browser_cache_ttl, where 0 is a valid value and would otherwise hide a change to 0
+//   - polish when webp is configured, because webp is only written when polish is on
+//
+// While configured_settings is empty (no update has stored it, or nothing is configured), Read fetches
+// every key in state. None are required then, because state can't say which ones are configured.
+func refreshZoneSettingKeys(d *schema.ResourceData) (keys, required []string) {
+	configured := expandInterfaceToStringList(d.Get("configured_settings"))
+	if len(configured) == 0 {
+		return configuredZoneSettingKeys(d), nil
 	}
-	return configuredZoneSettingKeys(d)
+	for _, k := range sortedZoneSettingKeys() {
+		if contains(configured, k) ||
+			k == "browser_cache_ttl" ||
+			(k == "polish" && contains(configured, "webp")) ||
+			zoneSettingNeedsRevert(d, k) {
+			keys = append(keys, k)
+		}
+	}
+	return keys, configured
+}
+
+// zoneSettingNeedsRevert reports whether a setting has a value in state that differs from its initial one.
+func zoneSettingNeedsRevert(d *schema.ResourceData, k string) bool {
+	current, ok := d.GetOk(fmt.Sprintf("settings.0.%s", k))
+	return ok && !schemaValueEquals(d.Get(fmt.Sprintf("initial_settings.0.%s", k)), current)
 }
 
 // getZoneSettings reads each setting from GET /zones/{zone_id}/settings/{setting_id}. The Zone
@@ -217,13 +240,12 @@ func resourceCloudflareZoneSettingsOverrideRead(ctx context.Context, d *schema.R
 
 	d.Set(consts.ZoneIDSchemaKey, d.Id())
 
-	// Only configured settings end up in state, so only those must be read. Settings that were read-only
-	// last time are read too, so one that becomes editable (a plan upgrade) leaves readonly_settings
-	// before the user configures it.
-	configuredKeys := refreshZoneSettingKeys(d)
+	// Settings that were read-only last time are read too, so one that becomes editable (a plan upgrade)
+	// leaves readonly_settings before the user configures it.
+	refreshKeys, requiredKeys := refreshZoneSettingKeys(d)
 	previousReadOnly := expandInterfaceToStringList(d.Get("readonly_settings"))
-	readKeys := withReadOnlyZoneSettingKeys(configuredKeys, previousReadOnly)
-	zoneSettings, err := getZoneSettings(ctx, client, d.Id(), readKeys, configuredKeys)
+	readKeys := withReadOnlyZoneSettingKeys(refreshKeys, previousReadOnly)
+	zoneSettings, err := getZoneSettings(ctx, client, d.Id(), readKeys, requiredKeys)
 	if err != nil {
 		return diag.FromErr(errors.Wrap(err, fmt.Sprintf("Error reading settings for zone %q", d.Id())))
 	}
@@ -593,17 +615,23 @@ func expandRevertibleZoneSettings(d *schema.ResourceData, readOnlySettings []str
 
 	keyFormat := fmt.Sprintf("%s.0.%%s", "initial_settings")
 
+	// Reverting tls_1_3 resets 0-RTT, so turn a configured zero_rtt back on after it if it was on initially.
+	configured := expandInterfaceToStringList(d.Get("configured_settings"))
+	rewriteZeroRTT := contains(configured, "zero_rtt") &&
+		!contains(readOnlySettings, "0rtt") &&
+		d.Get("initial_settings.0.zero_rtt") == "on" &&
+		zoneSettingNeedsRevert(d, "tls_1_3")
+
 	for _, k := range sortedZoneSettingKeys() {
-		initialKey := fmt.Sprintf("initial_settings.0.%s", k)
-		initialVal := d.Get(initialKey)
-		currentKey := fmt.Sprintf("settings.0.%s", k)
+		initialVal := d.Get(fmt.Sprintf("initial_settings.0.%s", k))
+		// if the value was never set we don't need to revert it
+		revert := zoneSettingNeedsRevert(d, k) || (k == "zero_rtt" && rewriteZeroRTT)
 
 		if k == "zero_rtt" {
 			k = "0rtt"
 		}
 
-		// if the value was never set we don't need to revert it
-		if currentVal, ok := d.GetOk(currentKey); ok && !schemaValueEquals(initialVal, currentVal) {
+		if revert {
 			zoneSettingValue, err := expandZoneSetting(d, keyFormat, k, initialVal, readOnlySettings)
 			if err != nil {
 				return zoneSettings, err
