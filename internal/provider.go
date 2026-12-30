@@ -330,6 +330,7 @@ import (
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/utils"
 	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
+	"github.com/hashicorp/terraform-plugin-framework/ephemeral"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/provider"
 	"github.com/hashicorp/terraform-plugin-framework/provider/schema"
@@ -338,7 +339,10 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
-var _ provider.ProviderWithConfigValidators = (*CloudflareProvider)(nil)
+var (
+	_ provider.ProviderWithConfigValidators   = (*CloudflareProvider)(nil)
+	_ provider.ProviderWithEphemeralResources = (*CloudflareProvider)(nil)
+)
 
 // CloudflareProvider defines the provider implementation.
 type CloudflareProvider struct {
@@ -507,6 +511,7 @@ func (p *CloudflareProvider) Configure(ctx context.Context, req provider.Configu
 	resp.DataSourceData = client
 	resp.ResourceData = client
 	resp.ActionData = client
+	resp.EphemeralResourceData = client
 }
 
 func (p *CloudflareProvider) ConfigValidators(_ context.Context) []provider.ConfigValidator {
@@ -1314,6 +1319,12 @@ func (p *CloudflareProvider) DataSources(ctx context.Context) []func() datasourc
 		token_validation_rules.NewTokenValidationRulesDataSource,
 		token_validation_rules.NewTokenValidationRulesListDataSource,
 		field_extractor.NewFieldExtractorDataSource,
+	}
+}
+
+func (p *CloudflareProvider) EphemeralResources(ctx context.Context) []func() ephemeral.EphemeralResource {
+	return []func() ephemeral.EphemeralResource{
+		zero_trust_tunnel_cloudflared_token.NewZeroTrustTunnelCloudflaredTokenEphemeralResource,
 	}
 }
 
