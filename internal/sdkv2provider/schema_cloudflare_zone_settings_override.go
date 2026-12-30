@@ -48,6 +48,15 @@ func resourceCloudflareZoneSettingsOverrideSchema() map[string]*schema.Schema {
 			},
 		},
 
+		"configured_settings": {
+			Type:        schema.TypeList,
+			Computed:    true,
+			Description: "The settings set in configuration as of the resource's last update. Refresh reads these, plus any others the provider needs. If empty, refresh reads every setting in state.",
+			Elem: &schema.Schema{
+				Type: schema.TypeString,
+			},
+		},
+
 		"zone_status": {
 			Type:     schema.TypeString,
 			Computed: true,
