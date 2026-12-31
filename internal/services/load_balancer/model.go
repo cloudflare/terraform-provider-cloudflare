@@ -41,11 +41,22 @@ type LoadBalancerModel struct {
 }
 
 func (m LoadBalancerModel) MarshalJSON() (data []byte, err error) {
+	m.clearUnsetProxiedTTL()
 	return apijson.MarshalRoot(m)
 }
 
 func (m LoadBalancerModel) MarshalJSONForUpdate(state LoadBalancerModel) (data []byte, err error) {
+	m.clearUnsetProxiedTTL()
 	return apijson.MarshalForUpdate(m, state)
+}
+
+// clearUnsetProxiedTTL drops a zero or missing ttl for proxied load balancers.
+// The API rejects ttl=0 ("must be >= 1 sec") even though ttl does not apply to
+// proxied balancers; imported resources can carry ttl=0 in state forever.
+func (m *LoadBalancerModel) clearUnsetProxiedTTL() {
+	if m.Proxied.ValueBool() && m.TTL.ValueFloat64() < 1 {
+		m.TTL = types.Float64Null()
+	}
 }
 
 type LoadBalancerAdaptiveRoutingModel struct {
