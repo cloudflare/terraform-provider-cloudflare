@@ -33,7 +33,7 @@ get_product_group_services() {
             echo "zone zone_subscription"
             ;;
         zone-settings)
-            echo "zone_setting zone_cache_reserve zone_cache_variants zone_dnssec zone_hold zone_lockdown"
+            echo "zone_setting zone_cache_reserve zone_cache_variants zone_crawler_hints zone_dnssec zone_hold zone_lockdown"
             ;;
         dns)
             echo "dns_record dns_settings_internal_view dns_zone_transfers_acl dns_zone_transfers_tsig"
@@ -313,6 +313,7 @@ declare -a ALL_SERVICES=(
     "resource=./internal/services/zone"
     "resource=./internal/services/zone_cache_reserve"
     "resource=./internal/services/zone_cache_variants"
+    "resource=./internal/services/zone_crawler_hints"
     "resource=./internal/services/zone_dnssec"
     "resource=./internal/services/zone_hold"
     "resource=./internal/services/zone_lockdown"
