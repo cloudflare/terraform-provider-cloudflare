@@ -319,6 +319,7 @@ import (
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/services/zone_auto_origin_tls_kex"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/services/zone_cache_reserve"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/services/zone_cache_variants"
+	"github.com/cloudflare/terraform-provider-cloudflare/internal/services/zone_crawler_hints"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/services/zone_dns_settings"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/services/zone_dnssec"
 	"github.com/cloudflare/terraform-provider-cloudflare/internal/services/zone_hold"
@@ -539,6 +540,7 @@ func (p *CloudflareProvider) Resources(ctx context.Context) []func() resource.Re
 		zone_cache_reserve.NewResource,
 		tiered_cache.NewResource,
 		zone_cache_variants.NewResource,
+		zone_crawler_hints.NewResource,
 		regional_tiered_cache.NewResource,
 		origin_cloud_region.NewResource,
 		certificate_pack.NewResource,
@@ -853,6 +855,7 @@ func (p *CloudflareProvider) DataSources(ctx context.Context) []func() datasourc
 		zone_cache_reserve.NewZoneCacheReserveDataSource,
 		tiered_cache.NewTieredCacheDataSource,
 		zone_cache_variants.NewZoneCacheVariantsDataSource,
+		zone_crawler_hints.NewZoneCrawlerHintsDataSource,
 		regional_tiered_cache.NewRegionalTieredCacheDataSource,
 		origin_cloud_region.NewOriginCloudRegionDataSource,
 		origin_cloud_region.NewOriginCloudRegionsDataSource,
